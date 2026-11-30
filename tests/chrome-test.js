@@ -1,5 +1,28 @@
-/* Wesal TV v1.3.10 — real-Chrome suite (Chrome-for-Testing).
+/* Wesal TV v1.3.11 — real-Chrome suite (Chrome-for-Testing).
    Proves, against the Xtream-shaped fixture (tests/fixture-server.js):
+   v1.3.11 ITEM 1 — a speed trial can NEVER surface the play-error
+     screen: twin shapes (a) playlist 200 but segments 404 and
+     (b) playlist 200-but-garbage both end in a SILENT revert to the
+     original stream at 1x; the failed twin is cached, so a second
+     press shows the «speed unavailable» status toast and issues NO
+     new twin request; no twin request happens before a press.
+   v1.3.11 ITEM 2 — the START phase: a live stream whose first
+     frame is delayed ~8s starts with exactly ONE pipeline start;
+     a stream that 404s twice then succeeds recovers via backoff
+     restarts and plays, the error screen never appearing between.
+   v1.3.11 ITEM 3 — designed name tiles: per-name gradient, the
+     name centered in the middle band, and ZERO overlap between the
+     heart box and the name text box on a long-named no-icon tile.
+   v1.3.11 (owner emphasis) — word-level Arabicization: «Max Kids
+     HD» renders «ماكس أطفال» in the Arabic UI, «Beout Q» stays
+     as-is, and the English UI is untouched; broken server icons on
+     the live/movies/series surfaces land on designed name tiles.
+   v1.3.11 ITEM 4 — the mini player with real playback: shrink
+     keeps the same stream/element playing while browsing, grow
+     restores fullscreen with position continuous, close releases
+     the stream; live shrinks and keeps playing too.
+   (Standing 1.3.10 coverage below: ITEM 3 speed twins, ITEM 1
+   heart geometry, ITEM 2 logo pack.)
    ITEM 3 — speed on a LIVE .ts stream:
      a) channel 1 (its .m3u8 twin EXISTS and plays with audio):
         after pressing speed, playback is on the hls.js/MSE
@@ -154,6 +177,261 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await sleep(1300);
   const s2 = await videoState();
   assert('ch2 speed: playback alive and advancing after revert', !s2.paused && s2.ct > ct1, { ct1, ct2: s2.ct, paused: s2.paused });
+
+  /* ================= v1.3.11 ================= */
+  async function waitHits(pathname, n, timeout) {
+    const t0 = Date.now();
+    while (Date.now() - t0 < (timeout || 10000)) {
+      if ((srv.hits[pathname] || 0) >= n) return true;
+      await sleep(120);
+    }
+    return false;
+  }
+  /* sticky in-page watcher: did the play-error screen or the retry
+     pill EVER become visible since installation? */
+  async function watchErrors() {
+    await page.evaluate(() => {
+      window.__errSeen = false;
+      new MutationObserver(() => {
+        const e = document.getElementById('play-error');
+        if (e && !e.classList.contains('hidden')) window.__errSeen = true;
+        const r = document.getElementById('player-retry');
+        if (r && !r.classList.contains('hidden')) window.__errSeen = true;
+      }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    });
+    return { seen: async () => !!(await page.evaluate(() => window.__errSeen).catch(() => false)) };
+  }
+  async function waitReverted(srcPart, timeout) {
+    const t0 = Date.now();
+    for (;;) {
+      const st = await videoState();
+      if (st.src.includes(srcPart) && !st.paused && st.rate === 1 && st.readyState >= 2) return st;
+      if (Date.now() - t0 > (timeout || 30000)) return null;
+      await sleep(300);
+    }
+  }
+  async function toBrowse() {
+    await back();
+    await page.waitForSelector('#screen-browse.active', { timeout: 10000 });
+  }
+
+  /* ===== ITEM 3: designed name tiles + heart clearance ===== */
+  await toBrowse();
+  await page.click('.side-row[data-cat="10"]');
+  await page.waitForSelector('.tile[data-id="8"]', { timeout: 10000 });
+  const geo = await page.evaluate(() => {
+    const tile = document.querySelector('.tile[data-id="8"]');
+    const nt = tile.querySelector('.nt-name');
+    const heart = tile.querySelector('.fav-heart');
+    const range = document.createRange();
+    range.selectNodeContents(nt);
+    const tr = range.getBoundingClientRect();
+    const hr = heart.getBoundingClientRect();
+    const thumbR = tile.querySelector('.thumb').getBoundingClientRect();
+    return {
+      bg: nt.style.background || '',
+      overlap: !(tr.right <= hr.left || tr.left >= hr.right || tr.bottom <= hr.top || tr.top >= hr.bottom),
+      centerOff: Math.abs((tr.top + tr.bottom) / 2 - (thumbR.top + thumbR.bottom) / 2),
+      thumbH: thumbR.height
+    };
+  });
+  assert('name tile carries a designed per-name gradient', /linear-gradient/.test(geo.bg), geo.bg.slice(0, 70));
+  assert('heart NEVER overlaps the name text (the owner photo case)', geo.overlap === false, geo);
+  assert('name text sits in the middle band of the image area', geo.centerOff < geo.thumbH * 0.30, geo);
+  const gradPair = await page.evaluate(() => {
+    const a = document.querySelector('.tile[data-id="8"] .nt-name');
+    const b = document.querySelector('.tile[data-id="9"] .nt-name');
+    return [a ? a.style.background : '', b ? b.style.background : ''];
+  });
+  assert('two different names get two different gradients', !!gradPair[0] && !!gradPair[1] && gradPair[0] !== gradPair[1], gradPair);
+  const t9name = await page.textContent('.tile[data-id="9"] .tname');
+  assert('«Max Kids HD» renders «ماكس أطفال» (word-level Arabicization)', (t9name || '').trim() === 'ماكس أطفال', t9name);
+  const brokenLanded = await page.waitForFunction(() => {
+    const t = document.querySelector('.tile[data-id="10"]');
+    return t && !t.querySelector('img') && t.querySelector('.thumb').classList.contains('nt-on') &&
+      /linear-gradient/.test(t.querySelector('.thumb').style.background || '');
+  }, null, { timeout: 10000 }).then(() => true).catch(() => false);
+  assert('broken server icon lands on the DESIGNED name tile (gradient painted)', brokenLanded);
+  await page.click('.side-row[data-cat="11"]');
+  await page.waitForSelector('.tile[data-id="12"]', { timeout: 10000 });
+  const t12name = await page.textContent('.tile[data-id="12"] .tname');
+  assert('«Beout Q» (no mappable words) stays as-is', (t12name || '').trim() === 'Beout Q', t12name);
+  await page.click('.side-row[data-cat="10"]');
+  await page.waitForSelector('.tile[data-id="6"]', { timeout: 10000 });
+
+  /* ===== ITEM 1a: twin playlist 200, segments 404 ===== */
+  await page.click('.tile[data-id="6"]');
+  await waitPlaying('/live/u/p/6.ts');
+  assert('no twin request before an explicit speed press', (srv.hits['/live/u/p/6.m3u8'] || 0) === 0, srv.hits['/live/u/p/6.m3u8']);
+  const watch6 = await watchErrors();
+  await page.evaluate(() => document.getElementById('pb-speed').click());
+  assert('bad-segments twin: trial engaged the twin', await waitHits('/live/u/p/6.m3u8', 1, 8000));
+  const rev6 = await waitReverted('/live/u/p/6.ts');
+  assert('bad-segments twin: silent revert to the original stream at 1x', !!rev6, rev6);
+  assert('bad-segments twin: play-error UI NEVER appeared', !(await watch6.seen()));
+  const twinHits6 = srv.hits['/live/u/p/6.m3u8'] || 0;
+  await page.evaluate(() => document.getElementById('pb-speed').click());
+  const toast6 = await page.waitForFunction(
+    () => (document.getElementById('player-status').textContent || '').includes('السرعة غير متاحة'),
+    null, { timeout: 6000 }).then(() => true).catch(() => false);
+  assert('second press: «السرعة غير متاحة لهذه القناة» status toast', toast6);
+  assert('second press: NO new twin request (failure cached for the session)',
+    (srv.hits['/live/u/p/6.m3u8'] || 0) === twinHits6, { before: twinHits6, after: srv.hits['/live/u/p/6.m3u8'] });
+  assert('error UI still never appeared after the second press', !(await watch6.seen()));
+  await toBrowse();
+
+  /* ===== ITEM 1b: twin playlist 200-but-garbage ===== */
+  await page.click('.tile[data-id="7"]');
+  await waitPlaying('/live/u/p/7.ts');
+  const watch7 = await watchErrors();
+  await page.evaluate(() => document.getElementById('pb-speed').click());
+  assert('garbage twin: trial engaged', await waitHits('/live/u/p/7.m3u8', 1, 8000));
+  const rev7 = await waitReverted('/live/u/p/7.ts');
+  assert('garbage twin: silent revert to the original stream at 1x', !!rev7, rev7);
+  assert('garbage twin: play-error UI NEVER appeared', !(await watch7.seen()));
+  await toBrowse();
+
+  /* ===== ITEM 2: count PIPELINE STARTS at the app level (video.src
+     assignments) — raw HTTP hits also count the browser's own
+     media-stack retries/probes, which are not app restarts ===== */
+  await page.evaluate(() => {
+    window.__srcSets = {};
+    const v = document.querySelector('video');
+    let p = Object.getPrototypeOf(v), desc = null;
+    while (p && !desc) { desc = Object.getOwnPropertyDescriptor(p, 'src'); if (!desc) p = Object.getPrototypeOf(p); }
+    Object.defineProperty(p, 'src', {
+      configurable: true, enumerable: desc.enumerable, get: desc.get,
+      set: function (val) {
+        const k = String(val);
+        window.__srcSets[k] = (window.__srcSets[k] || 0) + 1;
+        return desc.set.call(this, val);
+      }
+    });
+  });
+  const srcSets = (part) => page.evaluate((pt) => {
+    let n = 0;
+    for (const k in window.__srcSets) if (k.includes(pt)) n += window.__srcSets[k];
+    return n;
+  }, part);
+
+  /* ===== ITEM 2a: first frame delayed ~8s — exactly ONE start ===== */
+  await page.click('.tile[data-id="4"]');
+  await waitPlaying('/live/u/p/4.ts', 30000);
+  assert('delayed start: plays with exactly ONE pipeline start (no watchdog kill)',
+    (await srcSets('/live/u/p/4.ts')) === 1, await srcSets('/live/u/p/4.ts'));
+  await toBrowse();
+
+  /* ===== ITEM 2b: 404 twice, then success — backoff, no error screen ===== */
+  const watch5 = await watchErrors();
+  await page.click('.tile[data-id="5"]');
+  await waitPlaying('/live/u/p/5.ts', 30000);
+  assert('flaky start: succeeds on the third attempt', (await srcSets('/live/u/p/5.ts')) === 3, await srcSets('/live/u/p/5.ts'));
+  assert('flaky start: error screen never appeared between attempts', !(await watch5.seen()));
+  await toBrowse();
+
+  /* ===== pictures audit: movies + series broken posters ===== */
+  await back();
+  await page.waitForSelector('#screen-home.active', { timeout: 10000 });
+  await page.click('.home-tile[data-nav="movies"]');
+  await page.waitForSelector('.tile[data-id="901"]', { timeout: 10000 });
+  const movieLanded = await page.waitForFunction(() => {
+    const t = document.querySelector('.tile[data-id="901"]');
+    return t && !t.querySelector('img') && t.querySelector('.thumb').classList.contains('nt-on');
+  }, null, { timeout: 10000 }).then(() => true).catch(() => false);
+  assert('movies: broken poster lands on the designed name tile', movieLanded);
+  await back();
+  await page.waitForSelector('#screen-home.active', { timeout: 10000 });
+  await page.click('.home-tile[data-nav="series"]');
+  await page.waitForSelector('.tile[data-id="950"]', { timeout: 10000 });
+  const seriesLanded = await page.waitForFunction(() => {
+    const t = document.querySelector('.tile[data-id="950"]');
+    return t && !t.querySelector('img') && t.querySelector('.thumb').classList.contains('nt-on');
+  }, null, { timeout: 10000 }).then(() => true).catch(() => false);
+  assert('series: broken cover lands on the designed name tile', seriesLanded);
+
+  /* ===== ITEM 4: mini player (VOD, then live) ===== */
+  await back();
+  await page.waitForSelector('#screen-home.active', { timeout: 10000 });
+  await page.click('.home-tile[data-nav="movies"]');
+  await page.waitForSelector('.tile[data-id="900"]', { timeout: 10000 });
+  await page.click('.tile[data-id="900"]');
+  await waitPlaying('/movie/u/p/900.mp4');
+  const mini0 = await videoState();
+  await page.evaluate(() => document.getElementById('pb-shrink').click());
+  await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
+  const mini1 = await page.evaluate(() => {
+    const v = document.querySelector('video');
+    return { parent: v.parentNode.id, focusedCls: (document.querySelector('.focused') || {}).className || '' };
+  });
+  const miniS1 = await videoState();
+  assert('mini: video reparented into the mini frame', mini1.parent === 'mini-frame', mini1);
+  assert('mini: SAME stream (currentSrc unchanged), still playing', miniS1.src === mini0.src && !miniS1.paused, { a: mini0.src, b: miniS1.src });
+  await sleep(1500);
+  const miniS2 = await videoState();
+  assert('mini: position keeps advancing while browsing', miniS2.ct > miniS1.ct, { a: miniS1.ct, b: miniS2.ct });
+  assert('mini: browse focus is live (a tile/side-row holds focus)', /tile|side-row/.test(mini1.focusedCls), mini1.focusedCls);
+  await page.evaluate(() => document.getElementById('mini-frame').click());
+  await page.waitForSelector('#screen-player.active', { timeout: 8000 });
+  const miniS3 = await videoState();
+  const mini3parent = await page.evaluate(() => document.querySelector('video').parentNode.id);
+  assert('mini: grow restores fullscreen, video back home, position continuous',
+    mini3parent === 'screen-player' && !miniS3.paused && miniS3.src === mini0.src && miniS3.ct >= miniS2.ct - 1,
+    { parent: mini3parent, ct: miniS3.ct });
+  /* shrink again, then close via remote-style focus navigation */
+  await page.evaluate(() => document.getElementById('pb-shrink').click());
+  await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
+  let closeFocused = false;
+  for (let i = 0; i < 24 && !closeFocused; i++) {
+    const fid = await page.evaluate(() => (document.querySelector('.focused') || {}).id || '');
+    if (fid === 'mini-close') { closeFocused = true; break; }
+    /* inside the frame's button row (RTL: grow sits right, close
+       left), walk left; everywhere else walk down toward the frame */
+    await page.keyboard.press((fid === 'mini-frame' || fid === 'mini-grow') ? 'ArrowLeft' : 'ArrowDown');
+    await sleep(120);
+  }
+  assert('mini: إغلاق reachable by remote focus navigation', closeFocused);
+  if (closeFocused) await page.evaluate(() => document.getElementById('mini-close').click());
+  await sleep(300);
+  /* release is proven by the media element's state: src attribute
+     gone, networkState back to NETWORK_EMPTY (0), readyState 0,
+     paused. (currentSrc is a historical record in spec terms — it
+     keeps the last URL even after a full release, verified against
+     raw element semantics.) */
+  const mini4 = await page.evaluate(() => {
+    const v = document.querySelector('video');
+    return {
+      on: document.getElementById('mini-player').classList.contains('on'), paused: v.paused,
+      attr: v.getAttribute('src'), ns: v.networkState, rs: v.readyState, parent: v.parentNode.id
+    };
+  });
+  assert('mini: close stops playback and releases the stream',
+    !mini4.on && mini4.paused && mini4.attr === null && mini4.ns === 0 && mini4.rs === 0 && mini4.parent === 'screen-player', mini4);
+  /* live mini: shrink a live channel, it keeps playing */
+  await back();
+  await page.waitForSelector('#screen-home.active', { timeout: 10000 });
+  await page.click('.home-tile[data-nav="live"]');
+  await page.waitForSelector('.tile[data-id="1"]', { timeout: 10000 });
+  await page.click('.tile[data-id="1"]');
+  await waitPlaying('/live/u/p/1.ts');
+  await page.evaluate(() => document.getElementById('pb-shrink').click());
+  await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
+  const miniLive = await page.evaluate(() => {
+    const v = document.querySelector('video');
+    return { parent: v.parentNode.id, paused: v.paused };
+  });
+  assert('mini: LIVE shrinks and keeps playing', miniLive.parent === 'mini-frame' && !miniLive.paused, miniLive);
+  await page.evaluate(() => document.getElementById('mini-frame').click());
+  await page.waitForSelector('#screen-player.active', { timeout: 8000 });
+  assert('mini: live grow restores the fullscreen player', true);
+  await toBrowse();
+
+  /* ===== word pass: the English UI is untouched ===== */
+  await page.evaluate(() => { localStorage.setItem('wesaltv_lang', 'en'); location.reload(); });
+  await page.waitForSelector('#screen-home.active', { timeout: 20000 });
+  await page.click('.home-tile[data-nav="live"]');
+  await page.waitForSelector('.tile[data-id="9"]', { timeout: 15000 });
+  const enName = await page.textContent('.tile[data-id="9"] .tname');
+  assert('EN UI untouched by the word pass («Max Kids HD» stays)', (enName || '').trim() === 'Max Kids HD', enName);
 
   console.log('\nCHROME: ' + passed + ' passed, ' + failed + ' failed');
   await browser.close();

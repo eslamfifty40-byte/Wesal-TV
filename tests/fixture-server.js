@@ -30,10 +30,46 @@ const CATS = [
 const ITEMS = {
   '10': [
     { stream_id: 1, name: 'Fixture News One', stream_icon: '', category_id: '10', container_extension: 'ts' },
-    { stream_id: 3, name: 'CBC HD', stream_icon: '', category_id: '10', container_extension: 'ts' }
+    { stream_id: 3, name: 'CBC HD', stream_icon: '', category_id: '10', container_extension: 'ts' },
+    /* v1.3.11 (item 2): first frame delayed ~8s — exactly ONE
+       pipeline start may happen, no restart, then it plays */
+    { stream_id: 4, name: 'Delayed Start Channel', stream_icon: '', category_id: '10', container_extension: 'ts' },
+    /* v1.3.11 (item 2): hard-errors (404) on the first two starts,
+       succeeds on the third — backoff restarts, no error screen */
+    { stream_id: 5, name: 'Flaky Start Channel', stream_icon: '', category_id: '10', container_extension: 'ts' },
+    /* v1.3.11 (item 1): twin playlist is 200 but its segments 404 */
+    { stream_id: 6, name: 'Bad Segments Channel', stream_icon: '', category_id: '10', container_extension: 'ts' },
+    /* v1.3.11 (item 1): twin playlist is 200-but-garbage */
+    { stream_id: 7, name: 'Garbage Twin Channel', stream_icon: '', category_id: '10', container_extension: 'ts' },
+    /* v1.3.11 (item 3): long name, no icon — designed name tile +
+       heart-clearance geometry */
+    { stream_id: 8, name: 'A Very Long Named Channel With No Icon At All', stream_icon: '', category_id: '10', container_extension: 'ts' },
+    /* v1.3.11 (owner emphasis): word-level Arabicization fixture */
+    { stream_id: 9, name: 'Max Kids HD', stream_icon: '', category_id: '10', container_extension: 'ts' },
+    /* v1.3.11 (pictures audit): server icon URL exists but 404s —
+       the tile must still land on the designed name tile */
+    { stream_id: 10, name: 'Broken Icon Channel', stream_icon: 'ORIGIN/broken-icon.png', category_id: '10', container_extension: 'ts' }
   ],
   '11': [
-    { stream_id: 2, name: 'Fixture Sports Two', stream_icon: '', category_id: '11', container_extension: 'ts' }
+    { stream_id: 2, name: 'Fixture Sports Two', stream_icon: '', category_id: '11', container_extension: 'ts' },
+    /* v1.3.11 (owner emphasis): no mappable words — stays as-is */
+    { stream_id: 12, name: 'Beout Q', stream_icon: '', category_id: '11', container_extension: 'ts' }
+  ]
+};
+/* v1.3.11: VOD + series surfaces for the pictures audit and the
+   mini-player test. ORIGIN in icon URLs is replaced with the
+   request's own host at serve time. */
+const VOD_CATS = [{ category_id: '20', category_name: 'Movies' }];
+const VOD_ITEMS = {
+  '20': [
+    { stream_id: 900, name: 'Fixture Movie', stream_icon: '', category_id: '20', container_extension: 'mp4' },
+    { stream_id: 901, name: 'Broken Poster Movie', stream_icon: 'ORIGIN/broken-icon.png', category_id: '20', container_extension: 'mp4' }
+  ]
+};
+const SER_CATS = [{ category_id: '30', category_name: 'Series' }];
+const SER_ITEMS = {
+  '30': [
+    { series_id: 950, name: 'Broken Cover Series', cover: 'ORIGIN/broken-icon.png', category_id: '30' }
   ]
 };
 
@@ -59,9 +95,11 @@ function sendFile(req, res, file, type) {
 }
 
 function createFixtureServer() {
-  return http.createServer((req, res) => {
+  const hits = {};
+  const srv = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x');
     const p = u.pathname;
+    hits[p] = (hits[p] || 0) + 1;
     if (p === '/player_api.php') {
       const action = u.searchParams.get('action');
       const cat = u.searchParams.get('category_id');
@@ -69,9 +107,12 @@ function createFixtureServer() {
       if (!action) body = { user_info: { auth: 1, status: 'Active', exp_date: '4102444800' }, server_info: {} };
       else if (action === 'get_live_categories') body = CATS;
       else if (action === 'get_live_streams') body = ITEMS[cat] || [];
-      else if (action === 'get_vod_categories' || action === 'get_series_categories') body = [];
+      else if (action === 'get_vod_categories') body = VOD_CATS;
+      else if (action === 'get_vod_streams') body = VOD_ITEMS[cat] || [];
+      else if (action === 'get_series_categories') body = SER_CATS;
+      else if (action === 'get_series') body = SER_ITEMS[cat] || [];
       else body = [];
-      const s = JSON.stringify(body);
+      const s = JSON.stringify(body).split('ORIGIN').join('http://' + req.headers.host);
       res.writeHead(200, { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(s) });
       return res.end(s);
     }
@@ -80,6 +121,44 @@ function createFixtureServer() {
     if (p === '/live/u/p/1.ts' || p === '/live/u/p/3.ts') return sendFile(req, res, path.join(MEDIA, '1.ts'), 'video/mp4');
     if (p === '/live/u/p/2.ts') return sendFile(req, res, path.join(MEDIA, '2.ts'), 'video/mp4');
     if (p === '/live/u/p/2.m3u8') { res.writeHead(404); return res.end('no twin'); }
+    /* v1.3.11 (item 2): delayed first frame — the FIRST request
+       waits ~8s for its response (a slow-starting channel), later
+       requests answer at once: a browser's internal range
+       re-requests must not each pay the full delay again, or the
+       delay multiplies into something no real server does */
+    if (p === '/live/u/p/4.ts') {
+      if (hits[p] === 1) {
+        return setTimeout(() => sendFile(req, res, path.join(MEDIA, '1.ts'), 'video/mp4'), 8000);
+      }
+      return sendFile(req, res, path.join(MEDIA, '1.ts'), 'video/mp4');
+    }
+    /* v1.3.11 (item 2): 404 on starts 1-2, media from start 3 on */
+    if (p === '/live/u/p/5.ts') {
+      if (hits[p] <= 2) { res.writeHead(404, { 'Cache-Control': 'no-store' }); return res.end('not yet'); }
+      return sendFile(req, res, path.join(MEDIA, '2.ts'), 'video/mp4');
+    }
+    /* v1.3.11 (item 1): twin playlist 200, segments 404 */
+    if (p === '/live/u/p/6.ts') return sendFile(req, res, path.join(MEDIA, '1.ts'), 'video/mp4');
+    if (p === '/live/u/p/6.m3u8') {
+      const pl = '#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:10\n#EXT-X-MEDIA-SEQUENCE:0\n' +
+        '#EXTINF:10.0,\nbadseg0.ts\n#EXTINF:10.0,\nbadseg1.ts\n';
+      res.writeHead(200, { 'Content-Type': 'application/vnd.apple.mpegurl', 'Content-Length': Buffer.byteLength(pl) });
+      return res.end(pl);
+    }
+    /* v1.3.11 (item 1): twin playlist 200-but-garbage */
+    if (p === '/live/u/p/7.ts') return sendFile(req, res, path.join(MEDIA, '1.ts'), 'video/mp4');
+    if (p === '/live/u/p/7.m3u8') {
+      const g = 'this is definitely not a playlist, just garbage text';
+      res.writeHead(200, { 'Content-Type': 'application/vnd.apple.mpegurl', 'Content-Length': Buffer.byteLength(g) });
+      return res.end(g);
+    }
+    if (p === '/live/u/p/8.ts' || p === '/live/u/p/9.ts' || p === '/live/u/p/10.ts' || p === '/live/u/p/12.ts') {
+      return sendFile(req, res, path.join(MEDIA, '1.ts'), 'video/mp4');
+    }
+    if (p === '/movie/u/p/900.mp4' || p === '/movie/u/p/901.mp4') {
+      return sendFile(req, res, path.join(MEDIA, 'base.mp4'), 'video/mp4');
+    }
+    if (p === '/broken-icon.png') { res.writeHead(404); return res.end('no icon'); }
     if (p.startsWith('/app/')) {
       const rel = p.slice(5);
       const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json' };
@@ -89,6 +168,8 @@ function createFixtureServer() {
     if (/^\/app\/seg\d+\.ts$/.test(p)) return sendFile(req, res, path.join(MEDIA, 'hls1', path.basename(p)), 'video/mp2t');
     res.writeHead(404); res.end('nf');
   });
+  srv.hits = hits;   /* v1.3.11: per-path request counters for the suites */
+  return srv;
 }
 
 module.exports = { createFixtureServer };

@@ -1,4 +1,8 @@
-/* Wesal TV v1.3.10 — jsdom functional suite (items 2 + 4).
+/* Wesal TV v1.3.11 — jsdom functional suite (items 2 + 4 of
+   1.3.10; 1.3.11 adds: i18n parity incl. the new keys, the
+   word-level Arabicization pass, the designed name tile, a
+   per-surface pictures audit with forcibly-broken icons, and the
+   mini-player DOM flow).
    Boots the REAL app (index.html + portraits.js + logos.js + app.js
    inlined) against a fake Xtream server (stubbed XMLHttpRequest)
    and drives it the way the owner does: home tiles, sidebar rows,
@@ -34,7 +38,9 @@ const LIVE_ITEMS = {
     { stream_id: 501, name: 'Al Jazeera', stream_icon: '', category_id: '10', container_extension: 'ts' },
     { stream_id: 503, name: 'CBC HD', stream_icon: '', category_id: '10', container_extension: 'ts' },
     { stream_id: 504, name: '[EG] Al Nahar', stream_icon: '', category_id: '10', container_extension: 'ts' },
-    { stream_id: 505, name: 'Unknown Channel XYZ', stream_icon: '', category_id: '10', container_extension: 'ts' }
+    { stream_id: 505, name: 'Unknown Channel XYZ', stream_icon: '', category_id: '10', container_extension: 'ts' },
+    { stream_id: 506, name: 'Max Kids HD', stream_icon: '', category_id: '10', container_extension: 'ts' },
+    { stream_id: 507, name: 'Beout Q', stream_icon: '', category_id: '10', container_extension: 'ts' }
   ],
   '11': [
     { stream_id: 502, name: 'beIN Sports 1', stream_icon: 'http://img.example/bein.png', category_id: '11', container_extension: 'ts' }
@@ -42,7 +48,10 @@ const LIVE_ITEMS = {
   '12': []
 };
 const VOD_CATS = [{ category_id: '20', category_name: 'Movies' }];
-const VOD_ITEMS = [{ stream_id: 601, name: 'Some Movie', stream_icon: '', category_id: '20', container_extension: 'mp4' }];
+const VOD_ITEMS = [
+  { stream_id: 601, name: 'Some Movie', stream_icon: '', category_id: '20', container_extension: 'mp4' },
+  { stream_id: 602, name: 'Max Kids Movie', stream_icon: '', category_id: '20', container_extension: 'mp4' }
+];
 const SER_CATS = [{ category_id: '30', category_name: 'Series' }];
 const SER_ITEMS = [{ series_id: 701, name: 'Some Series', cover: '', category_id: '30' }];
 
@@ -156,6 +165,50 @@ function back() {
   assert('unknown channel keeps its name', t505.querySelector('.tname').textContent === 'Unknown Channel XYZ');
   assert('unknown channel has no img (name tile)', !t505.querySelector('img'));
 
+  /* ---------- v1.3.11: designed name tile + word-level Arabicization ---------- */
+  const nt505 = t505.querySelector('.nt-name');
+  assert('name tile is DESIGNED (per-name gradient inline)', !!nt505 && /linear-gradient\(160deg, hsl\(/.test(nt505.getAttribute('style') || ''),
+    nt505 && nt505.getAttribute('style'));
+  const t506 = tileById('506'), t507 = tileById('507');
+  assert('«Max Kids HD» word-Arabized to «ماكس أطفال»', t506.querySelector('.tname').textContent === 'ماكس أطفال',
+    t506.querySelector('.tname').textContent);
+  assert('«Beout Q» (no mappable words) stays as-is', t507.querySelector('.tname').textContent === 'Beout Q',
+    t507.querySelector('.tname').textContent);
+  /* the two name tiles carry DIFFERENT gradients (name-derived) */
+  const nt506 = t506.querySelector('.nt-name');
+  assert('name-tile gradient is name-derived (differs per name)',
+    !!nt506 && nt505 && nt506.getAttribute('style') !== nt505.getAttribute('style'));
+
+  /* ---------- v1.3.11: i18n parity — all 30 tables, identical keys.
+     app.js is an IIFE, so STRINGS is not a window global: evaluate
+     the literal straight out of the source instead ---------- */
+  const appSrc = fs.readFileSync(path.join(__dirname, '..', 'app', 'app.js'), 'utf8');
+  const sMatch = appSrc.match(/var STRINGS = (\{[\s\S]*?\n\});/);
+  const tables = eval('(' + sMatch[1] + ')');
+  const codes = Object.keys(tables);
+  const refKeys = Object.keys(tables.ar).sort().join(',');
+  assert('30 language tables present', codes.length === 30, codes.length);
+  assert('every table has the identical key set (incl. speed_unavailable/mini_*)',
+    codes.every(c => Object.keys(tables[c]).sort().join(',') === refKeys) &&
+    ['speed_unavailable', 'mini_shrink', 'mini_grow', 'mini_close'].every(k => k in tables.ar));
+
+  /* ---------- v1.3.11: pictures audit helper — forcibly break every
+     icon on a surface; each tile must land on a designed name tile
+     (never a bare/empty image area) ---------- */
+  function auditSurface(label, rootEl) {
+    const tiles = rootEl.querySelectorAll('.tile');
+    let okAll = tiles.length > 0, detail = '';
+    tiles.forEach(tl => {
+      let img = tl.querySelector('img'), guard = 0;
+      while (img && guard++ < 4) { window.tileImgErr(img); img = tl.querySelector('img'); }
+      const thumb = tl.querySelector('.thumb');
+      const landed = !!tl.querySelector('.nt-name') || (thumb && thumb.classList.contains('nt-on'));
+      if (!landed) { okAll = false; detail = 'tile ' + tl.getAttribute('data-id') + ' bare'; }
+    });
+    assert('pictures audit [' + label + ']: every tile lands on icon/logo/portrait/name-tile', okAll, detail);
+  }
+  auditSurface('live browse grid', $('browse-grid'));
+
   /* ---------- hearts: section keys on tiles ---------- */
   assert('news tile heart keyed live', t501.querySelector('.fav-heart').getAttribute('data-hk') === 'live');
   /* legacy favs (seeded) light the right hearts: 501 in Live, 502 in Sport */
@@ -175,6 +228,7 @@ function back() {
   await new Promise(r => setTimeout(r, 400));   /* let any wrong tile land */
   assert('Live session favs contain only Al Jazeera (legacy sports entry filed away)',
     !!tileById('501') && !tileById('502'));
+  auditSurface('live favorites (snap tiles)', $('browse-grid'));
   /* heart the movie too, then check Movies favs isolation */
   back(); /* -> home */
   await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home again');
@@ -227,6 +281,61 @@ function back() {
   sideRow('history').click();
   await waitFor(() => tileById('502'), 6000, 'sport history renders');
   assert('Sport history shows the match, not news', !!tileById('502') && !tileById('501'));
+
+  /* ---------- v1.3.11: pictures audit on the remaining surfaces ---------- */
+  back();
+  await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home 5');
+  document.querySelector('.home-tile[data-nav="movies"]').click();
+  await waitFor(() => tileById('602'), 6000, 'movies render');
+  assert('movie TITLES are never word-translated', tileById('602').querySelector('.tname').textContent === 'Max Kids Movie',
+    tileById('602').querySelector('.tname').textContent);
+  auditSurface('movies grid', $('browse-grid'));
+  back();
+  await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home 6');
+  document.querySelector('.home-tile[data-nav="series"]').click();
+  await waitFor(() => tileById('701'), 6000, 'series render');
+  auditSurface('series grid', $('browse-grid'));
+  back();
+  await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home 7');
+  document.querySelector('.home-btn[data-nav="search"]').click();
+  await waitFor(() => $('screen-search').classList.contains('active'), 6000, 'search opens');
+  $('search-input').value = 'Max';
+  $('search-input').dispatchEvent(new window.Event('input', { bubbles: true }));
+  await waitFor(() => $('search-grid').querySelector('.tile'), 6000, 'search results render');
+  auditSurface('search results', $('search-grid'));
+  back();
+  await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home 8');
+  document.querySelector('.home-tile[data-nav="live"]').click();
+  await waitFor(() => sideRow('history'), 6000, 'live browse 3');
+  sideRow('history').click();
+  await waitFor(() => tileById('501'), 6000, 'live history 2');
+  auditSurface('live history (snap tiles)', $('browse-grid'));
+
+  /* ---------- v1.3.11 (item 4): mini-player DOM flow ---------- */
+  back();
+  await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home 9');
+  document.querySelector('.home-tile[data-nav="movies"]').click();
+  await waitFor(() => tileById('601'), 6000, 'movies again');
+  tileById('601').click();
+  await waitFor(() => $('screen-player').classList.contains('active'), 6000, 'player for mini');
+  const vid = document.querySelector('video');
+  assert('mini: stream loaded before shrink', (vid.getAttribute('src') || '').includes('/movie/u/p/601'),
+    vid.getAttribute('src'));
+  $('pb-shrink').click();
+  assert('mini: frame shown after shrink', $('mini-player').classList.contains('on'));
+  assert('mini: SAME video element reparented into the frame', vid.parentNode === $('mini-frame'));
+  assert('mini: back on the browse screen', $('screen-browse').classList.contains('active'));
+  assert('mini: stream NOT released by shrink', (vid.getAttribute('src') || '').includes('/movie/u/p/601'));
+  $('mini-grow').click();
+  assert('mini: grow returns to the player screen', $('screen-player').classList.contains('active'));
+  assert('mini: video element back home', vid.parentNode === $('screen-player'));
+  assert('mini: frame hidden after grow', !$('mini-player').classList.contains('on'));
+  $('pb-shrink').click();
+  assert('mini: shrink again', $('mini-player').classList.contains('on') && vid.parentNode === $('mini-frame'));
+  $('mini-close').click();
+  assert('mini: close releases the stream', !vid.getAttribute('src'), vid.getAttribute('src'));
+  assert('mini: close hides the frame and homes the video',
+    !$('mini-player').classList.contains('on') && vid.parentNode === $('screen-player'));
 
   console.log('\nFUNCTESTS: ' + passed + ' passed, ' + failed + ' failed');
   window.close();

@@ -4,4 +4,4 @@ Wesal TV player app for smart TVs (LG webOS first; same web code targets Samsung
 
 - `app/` — the application source (vanilla JS + hls.js), app id com.wesal.tv
 - `build_ipk.py` — packages the webOS .ipk
-- `WESAL-TV.ipk` — latest installable build (v1.3.5)
+- `WESAL-TV.ipk` — latest installable build (v1.3.6)

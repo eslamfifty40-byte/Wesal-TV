@@ -5024,6 +5024,11 @@ function focusableAncestor(el) {
    - for 1.5s after ANY remote keypress, keys win: ignore hovers.
    lastKeyAt is stamped at the top of the keydown handler. */
 var lastHoverX = -1, lastHoverY = -1;
+/* last RECORDED pointer position across all pointer events — the
+   player-bar wake uses it to tell a real pointer move (a wake
+   gesture) from a layout-induced re-hover at identical coordinates
+   (the bar sliding out from under a parked pointer) */
+var lastPtrX = -1, lastPtrY = -1;
 var lastKeyAt = 0;
 /* v1.3.6 (item 2a): screens built around text inputs get NO
    hover-focus at all. On the TV the phone-remote pointer parks or
@@ -5037,15 +5042,24 @@ var FORM_SCREENS = { 'screen-accounts': true, 'screen-add-account': true,
                      'screen-edit-account': true, 'screen-search': true };
 document.addEventListener('mouseover', function (ev) {
   if (dragState) return;              /* no focus churn mid-drag */
-  if (activeScreen === 'screen-player' && playerCtx) { try { showPlayerBar(); } catch (e) {} }
+  var hx = (typeof ev.clientX === 'number') ? ev.clientX : -1;
+  var hy = (typeof ev.clientY === 'number') ? ev.clientY : -1;
+  /* v1.3.6: the bar wakes on pointer MOVEMENT only. When the bar
+     auto-hides it slides out from under the parked pointer and the
+     browser fires a fresh mouseover (on the video) at the SAME
+     coordinates — counting that as a wake gesture made the bar
+     re-open itself forever and the popup with it (proven in the
+     real-Chrome probe: popup closed at the 4s tick, bar instantly
+     back). Identical coordinates = not a gesture. */
+  var ptrMoved = (hx !== lastPtrX || hy !== lastPtrY);
+  if (ptrMoved) { lastPtrX = hx; lastPtrY = hy; }
+  if (ptrMoved && activeScreen === 'screen-player' && playerCtx) { try { showPlayerBar(); } catch (e) {} }
   if (FORM_SCREENS[activeScreen]) return;               /* no hover-focus on form screens */
   /* v1.3.6 (item 2e): a hover fired because a PROGRAMMATIC scroll
      (focus-follow, drag, scrollbar jump) moved content under the
      stationary pointer is not pointer movement — ignore hovers for
      300ms after any such scroll */
   if (Date.now() - lastProgScrollAt < 300) return;
-  var hx = (typeof ev.clientX === 'number') ? ev.clientX : -1;
-  var hy = (typeof ev.clientY === 'number') ? ev.clientY : -1;
   if (hx === lastHoverX && hy === lastHoverY) return;   /* parked pointer */
   if (Date.now() - lastKeyAt < 1500) return;            /* remote is driving */
   lastHoverX = hx; lastHoverY = hy;
@@ -5062,7 +5076,8 @@ document.addEventListener('mouseover', function (ev) {
      refuse to pull focus away from a text input being edited */
   setFocus(el, false);
 });
-document.addEventListener('mousemove', function () {
+document.addEventListener('mousemove', function (ev) {
+  if (ev && typeof ev.clientX === 'number') { lastPtrX = ev.clientX; lastPtrY = ev.clientY; }
   if (activeScreen === 'screen-player' && playerCtx) { try { showPlayerBar(); } catch (e) {} }
 });
 /* ---- drag-to-scroll ---- */

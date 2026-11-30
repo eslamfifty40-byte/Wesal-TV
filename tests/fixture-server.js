@@ -123,11 +123,11 @@ const VOD_ITEMS = {
        press must revert SILENTLY to the file at 1x */
     { stream_id: 903, name: 'No Twin Movie', stream_icon: '', category_id: '20', container_extension: 'mp4' },
     /* v1.3.22: the ONLY artwork is a PORTRAIT poster (the owner's
-       «الكلاب السبعة» case) — the detail backdrop must switch to
-       the two-layer treatment (contain over a blurred fill) */
+       «الكلاب السبعة» case) — v1.3.24: the detail backdrop is a
+       single cover layer with the crop anchored to the TOP */
     { stream_id: 904, name: 'Portrait Poster Movie', stream_icon: 'ORIGIN/fixture-portrait.png', category_id: '20', container_extension: 'mp4' },
     /* v1.3.22: a genuine WIDE server backdrop — the detail
-       backdrop must keep the single cover layer, no fill */
+       backdrop keeps the plain cover layer, centered */
     { stream_id: 905, name: 'Wide Backdrop Movie', stream_icon: '', category_id: '20', container_extension: 'mp4' }
   ]
 };

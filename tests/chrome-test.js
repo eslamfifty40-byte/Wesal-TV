@@ -1,4 +1,16 @@
 /* Wesal TV v1.3.19 — real-Chrome suite (Chrome-for-Testing).
+   v1.3.24 adds: the DETAIL BACKDROP re-specified by the owner
+   after he rejected BOTH earlier treatments on his TV — ONE
+   layer only (no fill element in the DOM), cover-fit spanning
+   the full screen width; 904's portrait poster is anchored to
+   the TOP (object-position 50% 0%) so the figures stay in
+   frame; 905's wide backdrop keeps cover + center; ONE shade
+   (the 0.55/0.88 veil) for every detail page; 901's broken
+   poster hides the single layer. The portrait-phone detail
+   gets the same single layer. Detail geometry (title/plot
+   rects) stays locked to the 1.3.22 values. This REPLACES the
+   1.3.22 two-layer section and the 1.3.23 fill-strength
+   assertions below.
    v1.3.23 adds: PORTRAIT ACCOUNTS with the real meta machinery —
    a no-session context boots straight to the accounts screen
    (the owner's phone photo): meta device-width, no overflow,
@@ -6,23 +18,16 @@
    add button landed on-screen (the screen USED, not crammed
    into a top strip), the add form from that path, and the edit
    form in portrait via settings > account > edit.
-   v1.3.23 (addendum) adds: the detail backdrop FILL STRENGTH —
-   904's fill box covers the full screen at computed opacity
-   >= 0.8 with a light 10–14px blur, the portrait shade is the
-   lightened text-plateau + veil (the wide 905 shade keeps the
-   heavy 0.88 veil), and the title/plot rects are locked to
-   their 1.3.22 values (the change is paint-only).
+   v1.3.23 (addendum) added the detail backdrop FILL STRENGTH
+   treatment — REPLACED by v1.3.24 above (the owner rejected
+   the blurred fill on his TV); only its title/plot geometry
+   lock survives, carried into the 1.3.24 section.
    v1.3.22 adds: SEASONS FIRST — a series tile lands on its
    episodes screen directly (single-season 950 straight to its
    episodes; two-season 953 on the seasons list, season -> its
    episodes, Back unwinding list -> section), the episode resume
-   riding the home continue pill; and the DETAIL BACKDROP's
-   two-layer portrait treatment — 904's portrait-only poster
-   goes contain over a blurred cover fill (drawn size fills the
-   screen height, whole picture in frame), 905's genuine wide
-   backdrop keeps the single cover layer, 901's broken poster
-   hides both layers; the portrait-phone detail gets the same
-   treatment.
+   riding the home continue pill. (Its DETAIL BACKDROP two-layer
+   treatment was replaced by v1.3.24 above.)
    v1.3.21 adds: the PRE-HOME section — the accounts screen's
    QR caption UNDER the code (centered, fully on screen,
    unclipped; the beside layout clipped it at the edge in the
@@ -1598,13 +1603,18 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await back();
   await page.waitForSelector('#screen-home.active', { timeout: 10000 });
 
-  /* ===== v1.3.22: detail backdrop — portrait poster vs wide backdrop =====
-     904's ONLY artwork is a portrait poster (the owner's
-     «الكلاب السبعة» case): cover-cropping it cut the people out
-     of the frame. The two-layer treatment must show the WHOLE
-     picture (contain) over a blurred cover fill. 905 carries a
-     genuine wide backdrop: single cover layer, unchanged. 901's
-     poster 404s: both layers hidden, flat fallback. */
+  /* ===== v1.3.24: detail backdrop — ONE layer, cover, top-anchored portrait =====
+     The owner rejected BOTH earlier treatments on his TV
+     (1.3.22's contain letterbox + blurred fill; 1.3.23's
+     stronger fill — the blur read as «the picture hidden»).
+     His final spec: ONE backdrop picture only, spanning the
+     FULL SCREEN WIDTH as a real background (cover), and for
+     portrait artwork the crop anchored to the TOP so the
+     figures stay in frame. 904's ONLY artwork is a portrait
+     poster (the owner's «الكلاب السبعة» case). 905 carries a
+     genuine wide backdrop: cover + center, unchanged. ONE
+     shade for every detail page (the 0.55/0.88 veil). 901's
+     poster 404s: the single layer hides, flat fallback. */
   await page.click('.home-tile[data-nav="movies"]');
   await page.waitForSelector('.tile[data-id="904"]', { timeout: 10000 });
   await page.click('.tile[data-id="904"]');
@@ -1615,66 +1625,40 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }, { timeout: 10000 });
   const bdP = await page.evaluate(() => {
     const bd = document.getElementById('detail-backdrop');
-    const fill = document.getElementById('detail-backdrop-fill');
-    const cs = getComputedStyle(bd), cf = getComputedStyle(fill);
+    const cs = getComputedStyle(bd);
     const r = bd.getBoundingClientRect();
-    const scale = Math.min(r.width / bd.naturalWidth, r.height / bd.naturalHeight);
-    return { fit: cs.objectFit, fillFit: cf.objectFit, filter: cf.filter,
-             fillDisp: fill.style.display, sameSrc: fill.getAttribute('src') === bd.getAttribute('src'),
-             nw: bd.naturalWidth, nh: bd.naturalHeight,
-             drawnW: Math.round(bd.naturalWidth * scale), drawnH: Math.round(bd.naturalHeight * scale),
-             boxW: Math.round(r.width), boxH: Math.round(r.height) };
-  });
-  assert('backdrop: a PORTRAIT poster switches the main layer to CONTAIN (whole picture, people in frame)',
-    bdP.fit === 'contain' && bdP.nh > bdP.nw, JSON.stringify(bdP));
-  assert('backdrop: the contained poster fills the screen height and fits inside the width',
-    bdP.drawnH === bdP.boxH && bdP.drawnW <= bdP.boxW, JSON.stringify(bdP));
-  assert('backdrop: the fill layer shows the SAME image, cover-fit and blurred, under the shade',
-    bdP.sameSrc && bdP.fillDisp !== 'none' && bdP.fillFit === 'cover' && /blur/.test(bdP.filter),
-    JSON.stringify(bdP));
-  /* v1.3.23 (addendum): the fill must READ as the picture, edge
-     to edge — the owner rejected the 1.3.22 look (the fill at
-     opacity 0.5 under the 0.55–0.88 veil read as empty dark
-     space around the poster). The fill box covers the full
-     screen, its computed opacity is >= 0.8, its blur is light
-     (10–14px), and the portrait shade is the lightened two-layer
-     one (text-side plateau + light veil — NOT the old 0.88
-     veil). The change is paint-only: the title/plot rects are
-     locked to the values measured on the shipped 1.3.22 code. */
-  const bdP2 = await page.evaluate(() => {
-    const fill = document.getElementById('detail-backdrop-fill');
-    const fr = fill.getBoundingClientRect();
-    const cf = getComputedStyle(fill);
-    const m = /blur\(([0-9.]+)px\)/.exec(cf.filter || '');
     const R = (id) => {
-      const r = document.getElementById(id).getBoundingClientRect();
-      return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) };
+      const q = document.getElementById(id).getBoundingClientRect();
+      return { x: Math.round(q.x), y: Math.round(q.y), w: Math.round(q.width), h: Math.round(q.height) };
     };
-    return {
-      iw: window.innerWidth, ih: window.innerHeight,
-      fx: Math.round(fr.x), fy: Math.round(fr.y),
-      fright: Math.round(fr.right), fbottom: Math.round(fr.bottom),
-      fop: parseFloat(cf.opacity), blur: m ? parseFloat(m[1]) : -1,
-      shadeBg: getComputedStyle(document.querySelector('.detail-shade')).backgroundImage,
-      title: R('detail-title'), plot: R('detail-plot')
-    };
+    return { fit: cs.objectFit, pos: cs.objectPosition,
+             fillInDom: !!document.getElementById('detail-backdrop-fill'),
+             nw: bd.naturalWidth, nh: bd.naturalHeight,
+             bx: Math.round(r.x), by: Math.round(r.y),
+             bright: Math.round(r.right), bbottom: Math.round(r.bottom),
+             iw: window.innerWidth, ih: window.innerHeight,
+             shadeBg: getComputedStyle(document.querySelector('.detail-shade')).backgroundImage,
+             title: R('detail-title'), plot: R('detail-plot'), poster: R('detail-poster') };
   });
-  assert('backdrop v1.3.23: the fill box covers the FULL screen (edge to edge, incl. its scale bleed)',
-    bdP2.fx <= 0 && bdP2.fy <= 0 && bdP2.fright >= bdP2.iw && bdP2.fbottom >= bdP2.ih,
-    JSON.stringify(bdP2));
-  assert('backdrop v1.3.23: the fill paints at near-full strength (computed opacity >= 0.8)',
-    bdP2.fop >= 0.8, JSON.stringify(bdP2));
-  assert('backdrop v1.3.23: the fill blur is light (10–14px — the picture itself, softly out of focus)',
-    bdP2.blur >= 10 && bdP2.blur <= 14, JSON.stringify(bdP2));
-  assert('backdrop v1.3.23: the portrait shade is the lightened plateau + veil (no 0.88 heavy veil)',
-    bdP2.shadeBg.indexOf('rgba(11, 18, 32, 0.42)') !== -1 && bdP2.shadeBg.indexOf('0.88') === -1,
-    bdP2.shadeBg);
+  assert('backdrop v1.3.24: NO fill element exists in the DOM — one backdrop picture only',
+    !bdP.fillInDom, JSON.stringify(bdP));
+  assert('backdrop v1.3.24: a PORTRAIT poster stays COVER-fit (full screen width, no letterbox)',
+    bdP.fit === 'cover' && bdP.nh > bdP.nw, JSON.stringify(bdP));
+  assert('backdrop v1.3.24: the portrait cover crop is anchored to the TOP (computed object-position 50% 0%)',
+    bdP.pos === '50% 0%', JSON.stringify(bdP));
+  assert('backdrop v1.3.24: the backdrop box spans the FULL screen (edge to edge)',
+    bdP.bx <= 0 && bdP.by <= 0 && bdP.bright >= bdP.iw && bdP.bbottom >= bdP.ih,
+    JSON.stringify(bdP));
+  assert('backdrop v1.3.24: the portrait shade is the SAME single veil as wide (the 0.55/0.88 gradient, no split)',
+    bdP.shadeBg.indexOf('rgba(11, 18, 32, 0.88)') !== -1 && bdP.shadeBg.indexOf('0.42') === -1,
+    bdP.shadeBg);
   const nearRect = (a, b) => Math.abs(a.x - b.x) <= 2 && Math.abs(a.y - b.y) <= 2 &&
     Math.abs(a.w - b.w) <= 2 && Math.abs(a.h - b.h) <= 2;
-  assert('backdrop v1.3.23: title/plot geometry is UNCHANGED from 1.3.22 (paint-only change)',
-    nearRect(bdP2.title, { x: 72, y: 139, w: 772, h: 68 }) &&
-    nearRect(bdP2.plot, { x: 72, y: 466, w: 772, h: 95 }),
-    JSON.stringify(bdP2));
+  assert('backdrop v1.3.24: title/plot/poster geometry is UNCHANGED from 1.3.22 (paint-only change)',
+    nearRect(bdP.title, { x: 72, y: 139, w: 772, h: 68 }) &&
+    nearRect(bdP.plot, { x: 72, y: 466, w: 772, h: 95 }) &&
+    bdP.poster.w === 320 && bdP.poster.h === 480,
+    JSON.stringify(bdP));
   await back();
   await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
   await page.click('.tile[data-id="905"]');
@@ -1685,14 +1669,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }, { timeout: 10000 });
   const bdW = await page.evaluate(() => {
     const bd = document.getElementById('detail-backdrop');
-    const fill = document.getElementById('detail-backdrop-fill');
-    return { fit: getComputedStyle(bd).objectFit, portrait: bd.classList.contains('is-portrait'),
-             fillDisp: fill.style.display,
+    const cs = getComputedStyle(bd);
+    return { fit: cs.objectFit, pos: cs.objectPosition, portrait: bd.classList.contains('is-portrait'),
+             fillInDom: !!document.getElementById('detail-backdrop-fill'),
              shadeBg: getComputedStyle(document.querySelector('.detail-shade')).backgroundImage };
   });
-  assert('backdrop: a genuine WIDE backdrop keeps the single COVER layer — no portrait treatment, fill hidden',
-    bdW.fit === 'cover' && !bdW.portrait && bdW.fillDisp === 'none', JSON.stringify(bdW));
-  assert('backdrop v1.3.23: the WIDE shade is unchanged (the heavy 0.55/0.88 veil stays)',
+  assert('backdrop v1.3.24: a genuine WIDE backdrop keeps COVER + CENTER — no portrait anchor, no fill',
+    bdW.fit === 'cover' && bdW.pos === '50% 50%' && !bdW.portrait && !bdW.fillInDom,
+    JSON.stringify(bdW));
+  assert('backdrop v1.3.24: the WIDE shade is the same single veil (the 0.55/0.88 gradient stays)',
     bdW.shadeBg.indexOf('rgba(11, 18, 32, 0.88)') !== -1, bdW.shadeBg);
   await back();
   await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
@@ -1704,11 +1689,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }, { timeout: 10000 });
   const bdE = await page.evaluate(() => ({
     bd: document.getElementById('detail-backdrop').style.display,
-    fill: document.getElementById('detail-backdrop-fill').style.display,
+    fillInDom: !!document.getElementById('detail-backdrop-fill'),
     title: document.getElementById('detail-title').textContent
   }));
-  assert('backdrop: a broken image hides BOTH layers; the detail page still renders (flat fallback)',
-    bdE.bd === 'none' && bdE.fill === 'none' && bdE.title.length > 0, JSON.stringify(bdE));
+  assert('backdrop v1.3.24: a broken image hides the single layer; the detail page still renders (flat fallback)',
+    bdE.bd === 'none' && !bdE.fillInDom && bdE.title.length > 0, JSON.stringify(bdE));
   await back();
   await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
   await back();
@@ -2064,20 +2049,21 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     pDet.info.x >= -1 && pDet.info.r <= pDet.iw + 1, pDet);
   await rp.tap('.detail-toprow .back-btn');
   await rp.waitForSelector('#screen-browse.active', { timeout: 10000 });
-  /* v1.3.22: the two-layer portrait-poster backdrop on the phone too */
+  /* v1.3.24: the single-layer portrait-poster backdrop on the phone too */
   await rp.tap('.tile[data-id="904"]');
   await rp.waitForSelector('#screen-detail.active', { timeout: 10000 });
   await rp.waitForFunction(() => document.getElementById('detail-backdrop').classList.contains('is-portrait'),
     { timeout: 10000 });
   const pBd = await rp.evaluate(() => {
     const bd = document.getElementById('detail-backdrop');
-    const fill = document.getElementById('detail-backdrop-fill');
-    return { fit: getComputedStyle(bd).objectFit, fillDisp: fill.style.display,
+    const cs = getComputedStyle(bd);
+    return { fit: cs.objectFit, pos: cs.objectPosition,
+             fillInDom: !!document.getElementById('detail-backdrop-fill'),
              sw: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
              iw: window.innerWidth };
   });
-  assert('portrait detail: a portrait poster gets the SAME two-layer treatment (contain + fill shown, no overflow)',
-    pBd.fit === 'contain' && pBd.fillDisp !== 'none' && pBd.sw <= pBd.iw, pBd);
+  assert('portrait detail v1.3.24: a portrait poster gets the SAME single layer (cover + top anchor, no fill, no overflow)',
+    pBd.fit === 'cover' && pBd.pos === '50% 0%' && !pBd.fillInDom && pBd.sw <= pBd.iw, pBd);
   await rp.tap('.detail-toprow .back-btn');
   await rp.waitForSelector('#screen-browse.active', { timeout: 10000 });
   await rp.tap('#browse-back');

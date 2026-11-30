@@ -54,8 +54,9 @@
    seasons) or its one season's episodes; the series detail page
    is no longer an entry gate, the episode resume rides the home
    continue pill, and Back unwinds to the origin list. Plus the
-   detail backdrop's two-layer portrait treatment, driven with
-   stubbed natural sizes + dispatched load/error events.
+   detail backdrop gate, driven with stubbed natural sizes +
+   dispatched load/error events (its two-layer treatment was
+   re-specified as a single layer in 1.3.24, below).
    1.3.23: the touch-viewport orientation decision reads the
    PHYSICAL screen, not the layout shape (the WebView's wide
    canvas deadlocked the old test — a meta stuck at width=1920
@@ -64,6 +65,13 @@
    persisted choice to the mocked WesalAndroid bridge, and
    clicking cycles auto/landscape/portrait through storage +
    bridge + row value. The TV boot must show NO row.
+   1.3.24: the detail backdrop is ONE layer again — the owner
+   rejected the two-layer contain + blurred-fill treatment on
+   his TV (the blur read as «the picture hidden»): the single
+   layer stays cover-fit, a portrait image only gains the
+   top-anchored crop class, and no fill element exists in the
+   DOM. Driven with stubbed natural sizes + dispatched
+   load/error events, like the 1.3.22 section it replaces.
    Boots the REAL app (index.html + portraits.js + logos.js + app.js
    inlined) against a fake Xtream server (stubbed XMLHttpRequest)
    and drives it the way the owner does: home tiles, sidebar rows,
@@ -1056,11 +1064,13 @@ function back() {
      and from the section favorites — never a detail page, never
      a play step first; Back unwinds one level at a time to where
      the user came from.
-     (b) The detail backdrop's two-layer portrait treatment,
-     driven with stubbed natural sizes + dispatched load events
-     (jsdom never loads images itself): portrait -> main layer
-     contain + fill shown; wide -> cover + fill hidden; error ->
-     both layers hidden, the flat fallback untouched. */
+     (b) The detail backdrop's single-layer treatment (v1.3.24
+     re-spec; the two-layer assertions that stood here for
+     1.3.22/1.3.23 were replaced), driven with stubbed natural
+     sizes + dispatched load events (jsdom never loads images
+     itself): no fill element in the DOM; portrait -> cover +
+     top-anchored class; wide -> plain cover; error -> the
+     layer hidden, the flat fallback untouched. */
   {
     /* --- (a1) grid entry, multi-season --- */
     document.querySelector('.home-tile[data-nav="series"]').click();
@@ -1128,35 +1138,35 @@ function back() {
     back();
     await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home after favs entry');
 
-    /* --- (b) detail backdrop: two-layer portrait treatment --- */
+    /* --- (b) detail backdrop: v1.3.24 single layer, top-anchored portrait --- */
     const cssTxt = fs.readFileSync(path.join(__dirname, '..', 'app', 'style.css'), 'utf8');
-    assert('backdrop: CSS pins — the fill layer is cover + blurred, the portrait main layer is contain',
-      /\.detail-backdrop-fill\s*\{[^}]*object-fit:\s*cover/.test(cssTxt) &&
-      /\.detail-backdrop-fill\s*\{[^}]*blur\(/.test(cssTxt) &&
-      /\.detail-backdrop\.is-portrait\s*\{[^}]*object-fit:\s*contain/.test(cssTxt));
+    assert('backdrop v1.3.24: CSS pins — one cover layer; the portrait class only top-anchors the crop; no fill, no blur, no contain anywhere',
+      /\.detail-backdrop\s*\{[^}]*object-fit:\s*cover/.test(cssTxt) &&
+      /\.detail-backdrop\.is-portrait\s*\{[^}]*object-position:\s*50%\s+0%/.test(cssTxt) &&
+      !/detail-backdrop-fill/.test(cssTxt) && !/\.detail-backdrop\.is-portrait\s*\{[^}]*contain/.test(cssTxt));
     document.querySelector('.home-tile[data-nav="movies"]').click();
     await waitFor(() => tileById('602'), 6000, '602 for the backdrop gate');
     tileById('602').click();
     await waitFor(() => $('screen-detail').classList.contains('active'), 6000, '602 detail');
     await waitFor(() => $('detail-backdrop').getAttribute('src') === 'http://img.example/movie602.jpg',
       6000, 'backdrop src set');
-    const bdEl = $('detail-backdrop'), fillEl = $('detail-backdrop-fill');
-    assert('backdrop: the fill layer carries the SAME image and starts hidden (nothing loaded yet)',
-      !!fillEl && fillEl.getAttribute('src') === 'http://img.example/movie602.jpg' &&
-      fillEl.style.display === 'none' && !bdEl.classList.contains('is-portrait'));
+    const bdEl = $('detail-backdrop');
+    assert('backdrop v1.3.24: NO fill element exists in the DOM (one picture only) and the layer starts un-anchored',
+      !$('detail-backdrop-fill') && !document.querySelector('.detail-backdrop-fill') &&
+      !bdEl.classList.contains('is-portrait'));
     Object.defineProperty(bdEl, 'naturalWidth', { value: 200, configurable: true });
     Object.defineProperty(bdEl, 'naturalHeight', { value: 300, configurable: true });
     bdEl.dispatchEvent(new window.Event('load'));
-    assert('backdrop: a PORTRAIT image switches the main layer to contain and shows the blurred fill',
-      bdEl.classList.contains('is-portrait') && fillEl.style.display !== 'none');
+    assert('backdrop v1.3.24: a PORTRAIT image gains the top-anchor class (cover crop keeps the figures in frame)',
+      bdEl.classList.contains('is-portrait') && bdEl.style.display !== 'none');
     Object.defineProperty(bdEl, 'naturalWidth', { value: 640, configurable: true });
     Object.defineProperty(bdEl, 'naturalHeight', { value: 360, configurable: true });
     bdEl.dispatchEvent(new window.Event('load'));
-    assert('backdrop: a WIDE image keeps cover — portrait class removed, fill hidden',
-      !bdEl.classList.contains('is-portrait') && fillEl.style.display === 'none');
+    assert('backdrop v1.3.24: a WIDE image keeps the plain cover — portrait class removed',
+      !bdEl.classList.contains('is-portrait'));
     bdEl.dispatchEvent(new window.Event('error'));
-    assert('backdrop: an image error hides BOTH layers (flat fallback untouched)',
-      bdEl.style.display === 'none' && fillEl.style.display === 'none');
+    assert('backdrop v1.3.24: an image error hides the layer (flat fallback untouched)',
+      bdEl.style.display === 'none');
     delete bdEl.naturalWidth; delete bdEl.naturalHeight;
     back();
     await waitFor(() => $('screen-browse').classList.contains('active'), 6000, 'back to browse after backdrop');

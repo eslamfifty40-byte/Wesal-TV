@@ -556,9 +556,12 @@ function back() {
   await backTo('screen-home');
   await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home for 1.3.14');
   const hrNow = new Date().getHours();
-  assert('home: greeting shows the time-aware greeting + the active account name',
+  /* v1.3.19 (addendum 8): the greeting carries the LOGIN
+     USERNAME, not the account's display name */
+  assert('home: greeting shows the time-aware greeting + the login username (not the display name)',
     $('home-greet').textContent.includes(hrNow < 12 ? 'صباح الخير' : 'مساء الخير') &&
-    $('home-greet').textContent.includes('Fixture'), $('home-greet').textContent);
+    $('home-greet').textContent.includes('، u') &&
+    !$('home-greet').textContent.includes('Fixture'), $('home-greet').textContent);
   /* v1.3.16 (addenda 7+8): 12-hour clock, and clock+date live in
      the header CENTER block — no clock element in the buttons block */
   assert('home: clock renders 12-hour with ص/م', /^\d{1,2}:\d{2} (ص|م)$/.test($('home-clock').textContent), $('home-clock').textContent);
@@ -602,13 +605,15 @@ function back() {
   assert('home: QR image failure swaps in the short-link fallback (tile never blank)',
     qrImg.style.display === 'none' && qrFb.style.display === 'flex' && qrFb.textContent.includes('is.gd/wesaltv'),
     qrFb.textContent);
-  /* v1.3.16 (addendum 6): «المفضلة» stays removed; the
-     «المشاهدة الأخيرة» pill + section picker are RESTORED */
-  assert('home: no «المفضلة» pill, but «المشاهدة الأخيرة» pill + picker restored',
-    !document.getElementById('home-favs-pill') && !!document.getElementById('home-hist-pill') &&
-    !!document.getElementById('pick-dialog'));
+  /* v1.3.19 (addendum 6): BOTH home pills are gone — «المفضلة»
+     (1.3.15) and «المشاهدة الأخيرة» + its picker (removed again
+     at the owner's order); the WhatsApp label is not a focus
+     stop either (addendum 7) */
+  assert('home: no «المفضلة» pill, no «المشاهدة الأخيرة» pill, no picker',
+    !document.getElementById('home-favs-pill') && !document.getElementById('home-hist-pill') &&
+    !document.getElementById('pick-dialog'));
   assert('home: every home control is a focus stop (4 icons + 4 tiles + continue pill)',
-    document.querySelectorAll('#screen-home .focusable').length >= 9,
+    document.querySelectorAll('#screen-home .focusable').length === 9,
     document.querySelectorAll('#screen-home .focusable').length);
   /* greeting by hour — mock the clock; «تحديث» refreshes it */
   const RealDate = window.Date;
@@ -708,11 +713,10 @@ function back() {
   assert('pill: seed restored for the detail section',
     $('home-continue-label').textContent === 'أكمل المشاهدة: Some Movie', $('home-continue-label').textContent);
 
-  /* ---------- v1.3.16 (addendum 6): «المفضلة» stays removed,
-     «المشاهدة الأخيرة» + picker restored; favorites and history
-     still live inside their sections -------- */
-  assert('home: favorites pill stays removed, history pill + picker present',
-    !$('home-favs-pill') && !!$('home-hist-pill') && !!$('pick-dialog'));
+  /* ---------- v1.3.19 (addendum 6): both home pills removed;
+     favorites and history still live inside their sections --- */
+  assert('home: favorites + history pills and the picker all stay removed',
+    !$('home-favs-pill') && !$('home-hist-pill') && !$('pick-dialog'));
   document.querySelector('.home-tile[data-nav="live"]').click();
   await waitFor(() => tileById('501'), 6000, 'live browse for in-section views');
   /* self-contained: favorite 503 from the catalog view first */
@@ -1067,14 +1071,19 @@ function back() {
     delete vid.currentTime; delete vid.duration;
   }
 
-  /* ----- (item 1) WhatsApp contact pill ----- */
+  /* ----- (item 1) WhatsApp contact pill — v1.3.19 (addenda
+     6+7): the column order is QR -> WhatsApp -> continue, and
+     the pill is a PURE DISPLAY label: not focusable, and a
+     click opens NOTHING on any platform («تبقى ثابتة») ----- */
   {
     const wa = $('home-whatsapp');
     assert('whatsapp: pill exists with the Arabic label + the owner number',
       !!wa && wa.textContent.includes('للتواصل واتساب') && wa.textContent.includes('01027503464'));
-    assert('whatsapp: side-column order is continue -> whatsapp -> history',
-      !!($('home-continue') && $('home-continue').compareDocumentPosition(wa) & window.Node.DOCUMENT_POSITION_FOLLOWING &&
-         wa.compareDocumentPosition($('home-hist-pill')) & window.Node.DOCUMENT_POSITION_FOLLOWING));
+    assert('whatsapp: side-column order is QR -> whatsapp -> continue',
+      !!(document.querySelector('.home-qr').compareDocumentPosition(wa) & window.Node.DOCUMENT_POSITION_FOLLOWING &&
+         wa.compareDocumentPosition($('home-continue')) & window.Node.DOCUMENT_POSITION_FOLLOWING));
+    assert('whatsapp: NOT a focus stop (display label only)',
+      !wa.classList.contains('focusable'));
     /* always visible — even with an EMPTY resume store */
     setStore('wesaltv_resume_v1', {});
     document.querySelector('.home-tile[data-nav="live"]').click();
@@ -1086,25 +1095,11 @@ function back() {
     let opened = null;
     window.open = function (u) { opened = u; return null; };
     wa.click();
-    assert('whatsapp: off-webOS activation opens the wa.me chat', opened === 'https://wa.me/201027503464', String(opened));
-    opened = null;
-    window.webOS = {};   /* the TV app must never navigate away */
+    assert('whatsapp: a click opens NOTHING (pure display, was: wa.me chat)', opened === null, String(opened));
+    window.webOS = {};   /* and certainly never on the TV */
     wa.click();
-    assert('whatsapp: on webOS activation is a no-op', opened === null);
+    assert('whatsapp: on webOS a click is equally inert', opened === null);
     delete window.webOS;
-  }
-
-  /* ----- (addendum 6) history pill -> section picker -> the
-     section's own recent list ----- */
-  {
-    $('home-hist-pill').click();
-    await waitFor(() => $('pick-dialog').classList.contains('open'), 6000, 'picker opens');
-    assert('history pill: the section picker opens', true);
-    document.querySelector('.pick-opt[data-sec="movies"]').click();
-    await waitFor(() => $('screen-browse').classList.contains('active'), 6000, 'picker lands in movies');
-    await waitFor(() => tileById('601'), 6000, 'movies history renders');
-    assert('history pill: movies recent list shows the watched movie', !!tileById('601') && !tileById('801'));
-    await toHome('home after picker');
   }
 
   /* ----- (addendum 5) visible «رجوع» on the account screens ----- */
@@ -1175,16 +1170,26 @@ function back() {
   assert('speed: no speed button anywhere in the player DOM', !document.getElementById('pb-speed'));
   assert('speed: no speed control in the player bar', !document.querySelector('#player-bar [data-i18n="speed"]'));
 
-  /* ----- (addenda 9 + 11a + 12b) ONE section template ----- */
+  /* ----- (addenda 9 + 11a) ONE section template, with the
+     v1.3.19 photo-2 header: «رجوع» pill + «Wesal TV» brand +
+     centered title + small search/sort — NO gradient bar and
+     NO account name anywhere in the header ----- */
   {
-    assert('header: the old separate brand/search row is gone', !document.getElementById('browse-head'));
-    const secs = [['live', 'مباشر', 'bar-live'], ['movies', 'أفلام', 'bar-movies'],
-                  ['series', 'مسلسلات', 'bar-series'], ['sport', 'رياضة', 'bar-sport']];
-    for (const [nav, title, barCls] of secs) {
+    assert('header: the photo-2 header row is back', !!document.getElementById('browse-head'));
+    assert('header: the 1.3.16 merged gradient bar is gone', !document.getElementById('browse-bar'));
+    assert('header: no account chip in the header', !document.getElementById('browse-account-name') &&
+      !document.getElementById('browse-account'));
+    const secs = [['live', 'مباشر'], ['movies', 'أفلام'], ['series', 'مسلسلات'], ['sport', 'رياضة']];
+    for (const [nav, title] of secs) {
       document.querySelector('.home-tile[data-nav="' + nav + '"]').click();
       await waitFor(() => $('screen-browse').classList.contains('active'), 6000, nav + ' browse');
-      assert('header [' + nav + ']: the active account name shows in the bar',
-        $('browse-account-name').textContent === 'Fixture', $('browse-account-name').textContent);
+      assert('header [' + nav + ']: the brand «Wesal TV» shows, the account name does NOT',
+        $('browse-head').textContent.includes('Wesal') && !$('browse-head').textContent.includes('Fixture'),
+        $('browse-head').textContent.trim().slice(0, 60));
+      assert('header [' + nav + ']: «رجوع» pill + small search + sort live in the header',
+        !!document.querySelector('#browse-head #browse-back') &&
+        !!document.querySelector('#browse-head #browse-search') &&
+        !!document.querySelector('#browse-head #browse-sort'));
       const order = Array.from(document.querySelectorAll('#browse-side .side-row')).slice(0, 5)
         .map(r => r.getAttribute('data-view') + '|' + (r.getAttribute('data-cat') || ''));
       assert('sidebar [' + nav + ']: template order search/all/latest/favs/history',
@@ -1192,12 +1197,20 @@ function back() {
         JSON.stringify(order));
       document.querySelector('.side-row[data-view="cat"][data-cat="all"]').click();
       await waitFor(() => $('browse-title').textContent === title, 6000, nav + ' title');
-      assert('header [' + nav + ']: bar carries its section accent + title',
-        $('browse-bar').classList.contains(barCls) && $('browse-title').textContent === title,
-        $('browse-bar').className + ' / ' + $('browse-title').textContent);
+      assert('header [' + nav + ']: title names the section', $('browse-title').textContent === title,
+        $('browse-title').textContent);
       back();
       await waitFor(() => $('screen-home').classList.contains('active'), 6000, nav + ' back home');
     }
+    /* CSS-source pins for the geometry jsdom cannot measure:
+       the side column is hard-pinned at its 1.3.15 width, and
+       the portrait block exists, touch-scoped */
+    assert('css: side column pinned (min-width + max-width 302px)',
+      /\.home-sidecol\s*\{[^}]*min-width:\s*302px[^}]*max-width:\s*302px/.test(cssTxt));
+    assert('css: portrait block present and touch-scoped',
+      /@media \(orientation: portrait\)/.test(cssTxt) && /html\.touch \.home-hero\s*\{[^}]*flex-direction:\s*column/.test(cssTxt));
+    assert('css: header title carries NO ellipsis truncation',
+      !/\.browse-head-title\s*\{[^}]*text-overflow/.test(cssTxt));
   }
 
   /* ----- (addendum 12a) full name localization ----- */
@@ -1298,11 +1311,6 @@ function back() {
   ev15 = backEv();
   assert('back15: Back inside the exit dialog cancels it (consumed)',
     ev15.defaultPrevented && !exitOpen() && active() === 'screen-home');
-  document.getElementById('home-hist-pill').click();
-  assert('back15: picker open', document.getElementById('pick-dialog').className.includes('open'));
-  ev15 = backEv();
-  assert('back15: Back closes the picker, still home (consumed)',
-    ev15.defaultPrevented && !document.getElementById('pick-dialog').className.includes('open') && active() === 'screen-home');
   openSection('live');
   ev15 = backEv();
   assert('back15: section Back lands home (consumed)', ev15.defaultPrevented && active() === 'screen-home', active());

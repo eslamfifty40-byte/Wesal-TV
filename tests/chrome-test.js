@@ -1,4 +1,18 @@
-/* Wesal TV v1.3.17 — real-Chrome suite (Chrome-for-Testing).
+/* Wesal TV v1.3.19 — real-Chrome suite (Chrome-for-Testing).
+   v1.3.19 adds: the HOME GEOMETRY section at a real 1920x1080
+   (the side column pinned at 302px in both continue states —
+   the 1.3.16 growth was the nowrap continue label's min-content
+   flooring the flex column; tile sizes identical across states;
+   the two-line account block contained and clear of the column;
+   the Movies art filling its restored tile box), the photo-2
+   section header (brand «Wesal TV», never the account name; the
+   title fully rendered for the longest category names), the
+   greeting carrying the LOGIN USERNAME, and PORTRAIT MODE: a
+   400x890 Android context proving the device-width layout (no
+   horizontal overflow, stacked home, 2-column grids, wrapped
+   header, stacked detail, typeable form). The 1.3.17 portrait
+   fit assertions are superseded by the portrait contract; the
+   landscape fit assertions stand unchanged.
    v1.3.17 adds: ANDROID PHONE PARITY in emulated phone contexts
    (Android UA + touch): the guarded viewport rewrite fits the
    1920 canvas to the phone (portrait 400x800: scale ~0.25, not
@@ -570,8 +584,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       expireShown: document.getElementById('home-expire').style.display !== 'none'
     };
   });
-  assert('home: greeting line shows the time-aware greeting + the account name',
-    homeChrome.greet.includes(homeChrome.wantGreet) && homeChrome.greet.includes('Fixture'), homeChrome);
+  /* v1.3.19 (addendum 8): the greeting names the LOGIN USERNAME
+     ('u' in the fixture), never the display name ('Fixture') */
+  assert('home: greeting line shows the time-aware greeting + the login username',
+    homeChrome.greet.includes(homeChrome.wantGreet) && homeChrome.greet.includes('، u') &&
+    !homeChrome.greet.includes('Fixture'), homeChrome);
   assert('home: clock renders 12-HOUR with ص/م (addendum 7)', /^\d{1,2}:\d{2}\s+(ص|م)$/.test(homeChrome.clock), homeChrome.clock);
   assert('home: clock + date live in the header CENTER block, none left by the buttons (addendum 8)',
     await page.evaluate(() => !!document.querySelector('.home-top-center #home-clock') &&
@@ -584,10 +601,95 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     homeChrome.expireShown && homeChrome.expire.includes('تاريخ الانتهاء') && homeChrome.expire.includes('مدى الحياة'),
     homeChrome.expire);
 
-  /* v1.3.16: the side column carries THREE pills — «أكمل
-     المشاهدة», the always-visible WhatsApp pill under it, and
-     the restored «المشاهدة الأخيرة» pill — seed a resumable
-     movie so the focus walk below has its deterministic target */
+  /* ===== v1.3.19: HOME GEOMETRY at the TV's real 1920x1080 =====
+     The owner's photo verdict on 1.3.16: the side column GREW and
+     the hero tiles shrank. Root cause (measured): the column was
+     flex-basis 302px but a flex item's automatic minimum size is
+     its min-content — the continue pill's nowrap label floored
+     the column at ~690px with a long title. This section pins
+     the geometry in BOTH states and checks the two-line account
+     block (addendum 5) never touches the column or its items,
+     and that the Movies art fills its restored tile box
+     (addendum 2b: cover framing follows the box). */
+  {
+    const gctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+    const gp = await gctx.newPage();
+    gp.on('pageerror', e => console.log('  [geo pageerror] ' + e.message));
+    await gp.addInitScript((o) => {
+      try { localStorage.setItem('wesaltv_session_v1',
+        JSON.stringify({ server: o, username: 'u', password: 'p', name: 'Fixture' })); } catch (e) {}
+    }, origin);
+    await gp.goto(origin + '/app/index.html');
+    await gp.waitForSelector('#screen-home.active', { timeout: 20000 });
+    const geoMeasure = () => gp.evaluate(async () => {
+      /* layout boxes only: drop the focus ring first — .focused
+         scales the tile (transform), which is paint, not layout */
+      document.querySelectorAll('.focused').forEach(el => el.classList.remove('focused'));
+      await new Promise(r => setTimeout(r, 220));
+      const R = (sel) => { const el = document.querySelector(sel); if (!el) return null;
+        const b = el.getBoundingClientRect();
+        return { x: Math.round(b.x * 10) / 10, y: Math.round(b.y * 10) / 10,
+                 w: Math.round(b.width * 10) / 10, h: Math.round(b.height * 10) / 10,
+                 r: Math.round((b.x + b.width) * 10) / 10, bt: Math.round((b.y + b.height) * 10) / 10 }; };
+      const lab = document.getElementById('home-continue-label');
+      const mArt = document.querySelector('.hero-movies .ht-art');
+      const mTile = document.querySelector('.hero-movies');
+      return {
+        col: R('.home-sidecol'), live: R('.hero-live'), movies: R('.hero-movies'),
+        qr: R('.home-qr'), wa: R('#home-whatsapp'), cont: R('#home-continue'),
+        foot: R('.home-footer'), acc: R('#home-account'), exp: R('#home-expire'),
+        labelClip: lab ? { sw: lab.scrollWidth, cw: lab.clientWidth } : null,
+        art: (mArt && mTile) ? { loaded: mArt.complete && mArt.naturalWidth > 0,
+          dw: Math.abs(mArt.getBoundingClientRect().width - mTile.getBoundingClientRect().width),
+          dh: Math.abs(mArt.getBoundingClientRect().height - mTile.getBoundingClientRect().height) } : null,
+        accTxt: (document.getElementById('home-account') || {}).textContent || '',
+        expTxt: (document.getElementById('home-expire') || {}).textContent || ''
+      };
+    });
+    const inter = (a, b) => !!a && !!b && a.x < b.r && b.x < a.r && a.y < b.bt && b.y < a.bt;
+    const A = await geoMeasure();
+    assert('geometry A (no continue): side column is exactly its 1.3.15 width (302)',
+      Math.abs(A.col.w - 302) <= 1, A.col);
+    assert('geometry A: hero tiles at the 1.3.15 size (live ~792 wide, movies ~630 wide)',
+      Math.abs(A.live.w - 791.8) <= 3 && Math.abs(A.movies.w - 630.2) <= 3, { live: A.live, movies: A.movies });
+    assert('geometry A: the account block shows «الحساب» + the expiry under it (addendum 5)',
+      A.accTxt.includes('Fixture') && A.expTxt.includes('تاريخ الانتهاء'), { acc: A.accTxt, exp: A.expTxt });
+    assert('geometry A: the two footer lines do not intersect each other or the column',
+      !inter(A.acc, A.exp) && !inter(A.foot, A.col) && A.exp.bt <= 1080, { foot: A.foot, col: A.col });
+    assert('geometry A: the Movies art fills its tile box (cover framing, addendum 2b; ±5 = the tile border)',
+      !!A.art && A.art.loaded && A.art.dw <= 5 && A.art.dh <= 5, A.art);
+    await gp.evaluate((org) => {
+      const key = org + '|u';
+      const res = {}; res[key] = { 'movies|900': { pos: 1222, dur: 5400, ts: Date.now() } };
+      localStorage.setItem('wesaltv_resume_v1', JSON.stringify(res));
+      const hist = {}; hist[key] = [{ kind: 'movies', id: '900', name: 'Demon Slayer: Kimetsu no Yaiba Infinity Castle', logo: '', cat: '20' }];
+      localStorage.setItem('wesaltv_history_v1', JSON.stringify(hist));
+      location.reload();
+    }, origin);
+    await gp.waitForSelector('#screen-home.active', { timeout: 20000 });
+    await gp.waitForSelector('#home-continue', { state: 'visible', timeout: 10000 });
+    const B = await geoMeasure();
+    assert('geometry B (long continue title): the column is STILL 302 — content gets no vote',
+      Math.abs(B.col.w - 302) <= 1, B.col);
+    assert('geometry B: tile sizes IDENTICAL to the no-continue state',
+      Math.abs(B.live.w - A.live.w) <= 1 && Math.abs(B.movies.w - A.movies.w) <= 1 &&
+      Math.abs(B.live.h - A.live.h) <= 1 && Math.abs(B.movies.h - A.movies.h) <= 1,
+      { A: { live: A.live, movies: A.movies }, B: { live: B.live, movies: B.movies } });
+    assert('geometry B: the long title ellipsizes INSIDE the pill (scrollWidth > clientWidth)',
+      !!B.labelClip && B.labelClip.sw > B.labelClip.cw, B.labelClip);
+    assert('geometry B: footer block clears the column AND every column item (addenda 2a/5)',
+      !inter(B.foot, B.col) && !inter(B.foot, B.qr) && !inter(B.foot, B.wa) && !inter(B.foot, B.cont) &&
+      !inter(B.acc, B.exp), { foot: B.foot, col: B.col, cont: B.cont });
+    assert('geometry B: every column item is CONTAINED in the column box (nothing paints over the footer strip)',
+      B.qr.bt <= B.col.bt + 1 && B.wa.bt <= B.col.bt + 1 && B.cont.bt <= B.col.bt + 1 &&
+      B.col.bt <= B.foot.y + 1, { col: B.col, cont: B.cont, foot: B.foot });
+    await gctx.close();
+  }
+
+  /* v1.3.19: the side column is QR tile + the WhatsApp DISPLAY
+     label + the continue pill (the home history pill was removed
+     again at the owner's order) — seed a resumable movie so the
+     focus walk below has its deterministic target */
   await page.evaluate((org) => {
     const key = org + '|u';
     const res = {}; res[key] = { 'movies|900': { pos: 20, dur: 30, ts: Date.now() } };
@@ -604,8 +706,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       const w = document.getElementById('home-whatsapp');
       return !!w && w.textContent.includes('01027503464') && w.textContent.includes('للتواصل واتساب');
     }));
-  assert('home: the history pill + section picker are back (addendum 6)',
-    await page.evaluate(() => !!document.getElementById('home-hist-pill') && !!document.getElementById('pick-dialog')));
+  assert('home: NO history pill and NO section picker (addendum 6 removes them again)',
+    await page.evaluate(() => !document.getElementById('home-hist-pill') && !document.getElementById('pick-dialog')));
+  assert('home: the WhatsApp pill is a display label, NOT a focus stop (addendum 7)',
+    await page.evaluate(() => !document.getElementById('home-whatsapp').classList.contains('focusable')));
 
   /* ===== v1.3.14: home focus graph (real geometry) ===== */
   const focusNav = () => page.evaluate(() => {
@@ -648,24 +752,43 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const sideCounts = await page.evaluate(() => {
     const cnt = el => (el && el.querySelector('.side-count')) ? el.querySelector('.side-count').textContent : null;
     const recent = document.querySelector('.side-row[data-view="latest"]');
+    const head = document.getElementById('browse-head');
     return {
-      account: (document.getElementById('browse-account-name') || {}).textContent || '',
-      searchInBar: !!document.querySelector('#browse-bar #browse-search'),
-      sortInBar: !!document.querySelector('#browse-bar #browse-sort'),
+      brand: head ? head.textContent.includes('Wesal') : false,
+      accountInHead: head ? head.textContent.includes('Fixture') : true,
+      barGone: !document.getElementById('browse-bar'),
+      searchInHead: !!document.querySelector('#browse-head #browse-search'),
+      sortInHead: !!document.querySelector('#browse-head #browse-sort'),
+      backInHead: !!document.querySelector('#browse-head #browse-back'),
       all: cnt(document.querySelector('.side-row[data-view="cat"]')),
       recent: cnt(recent),
       recentLabel: recent.querySelector('.side-label').textContent,
       cat: cnt(document.querySelector('.side-row[data-cat="20"]'))
     };
   });
-  assert('browse: the bar shows the ACTIVE ACCOUNT name (addendum 12b)', sideCounts.account === 'Fixture', sideCounts);
-  assert('browse: search box + sort toggle live inside the section bar (addenda 11a/12b)',
-    sideCounts.searchInBar && sideCounts.sortInBar, sideCounts);
+  /* v1.3.19: the photo-2 header — brand, never the account name */
+  assert('browse: the header shows the «Wesal TV» brand and NOT the account name',
+    sideCounts.brand && !sideCounts.accountInHead, sideCounts);
+  assert('browse: no gradient bar; «رجوع» + search + sort live in the plain header row',
+    sideCounts.barGone && sideCounts.backInHead && sideCounts.searchInHead && sideCounts.sortInHead, sideCounts);
   assert('browse: the sort toggle is FULLY on-screen (the clipped-chip photo)',
     await page.evaluate(() => {
       const r = document.getElementById('browse-sort').getBoundingClientRect();
       return r.left >= 0 && r.right <= window.innerWidth && r.width > 10;
     }));
+  /* v1.3.19: the title renders FULLY — no truncation for the
+     longest realistic category names (the owner's word + our
+     catalog's longest group titles) */
+  for (const longTitle of ['أحدث الأفلام العربية', 'مجموعات الأفلام العربية', 'أفلام عربي قديمة']) {
+    const tt = await page.evaluate((txt) => {
+      const el = document.getElementById('browse-title');
+      el.textContent = txt;
+      const r = el.getBoundingClientRect();
+      return { sw: el.scrollWidth, cw: el.clientWidth, left: r.left, right: r.right, vw: window.innerWidth };
+    }, longTitle);
+    assert('browse: title «' + longTitle + '» fully rendered (scrollWidth <= clientWidth, on-screen)',
+      tt.sw <= tt.cw && tt.left >= 0 && tt.right <= tt.vw, tt);
+  }
   assert('browse: «الكل» count = the section total (4)', sideCounts.all === '4', sideCounts);
   assert('browse: category row count = its items (4)', sideCounts.cat === '4', sideCounts);
   assert('browse: recent row is «أضيف مؤخرًا» with its shown count',
@@ -855,9 +978,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   });
   assert('hero art: the focus ring stays visible over the art',
     !!ring && (ring.shadow !== 'none' || ring.outline.indexOf('none') !== 0), JSON.stringify(ring));
-  assert('home: favorites pill GONE; history pill + picker + WhatsApp pill present (1.3.16)',
+  assert('home: favorites pill GONE; history pill + picker GONE too; WhatsApp label present (1.3.19)',
     await page.evaluate(() => !document.getElementById('home-favs-pill') &&
-      !!document.getElementById('home-hist-pill') && !!document.getElementById('pick-dialog') &&
+      !document.getElementById('home-hist-pill') && !document.getElementById('pick-dialog') &&
       !!document.getElementById('home-whatsapp')));
   const qr = await page.evaluate(() => {
     const tile = document.querySelector('.home-qr');
@@ -1210,10 +1333,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     vw: window.visualViewport ? Math.round(window.visualViewport.width) : 0,
     touch: document.documentElement.classList.contains('touch')
   }));
-  assert('v1.3.17 phone: the Android-guarded viewport rewrite fired (pin dropped)',
-    fitP.meta === 'width=1920', fitP.meta);
-  assert('v1.3.17 phone: the canvas is FITTED on load (scale ~0.25, not the pinned 1.0)',
-    fitP.scale > 0.2 && fitP.scale < 0.3 && fitP.vw >= 1500, fitP);
+  /* v1.3.19 supersedes the 1.3.17 portrait expectation: the
+     squeezed fitted canvas in portrait was rejected by the
+     owner — portrait now lays out at the REAL device width */
+  assert('v1.3.19 phone portrait: the orientation-aware rewrite picks device-width',
+    fitP.meta === 'width=device-width, initial-scale=1', fitP.meta);
+  assert('v1.3.19 phone portrait: layout viewport IS the device width (no fit-zoom)',
+    fitP.vw === 400 && fitP.scale > 0.9 && fitP.scale < 1.1, fitP);
   assert('v1.3.17 phone: touch mode is on', fitP.touch === true);
   await pp.tap('#add-account-btn');
   await pp.waitForSelector('#screen-add-account.active', { timeout: 5000 });
@@ -1291,6 +1417,124 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   assert('v1.3.17 phone: landscape fits the WHOLE 1920 canvas (visual width 1920, scale ~0.48)',
     fitL.vw === 1920 && fitL.scale > 0.45 && fitL.scale < 0.5, fitL);
   await lctx.close();
+
+  /* ===== v1.3.19: PORTRAIT MODE (400x890, Android UA + touch) =====
+     The owner's portrait screenshots were broken: giant cropped
+     tiles, the clock off-screen, vertical spill. With the
+     device-width viewport + the html.touch portrait rules the
+     app must lay out like a phone app: no horizontal overflow
+     anywhere, home stacked full-width, grids at 2 columns, the
+     photo-2 header wrapped but complete, forms typeable. */
+  const rctx = await browser.newContext({
+    viewport: { width: 400, height: 890 }, deviceScaleFactor: 2,
+    isMobile: true, hasTouch: true, userAgent: PHONE_UA
+  });
+  const rp = await rctx.newPage();
+  rp.on('pageerror', e => console.log('  [portrait pageerror] ' + e.message));
+  await rp.addInitScript((o) => {
+    try { localStorage.setItem('wesaltv_session_v1',
+      JSON.stringify({ server: o, username: 'u', password: 'p', name: 'Fixture' })); } catch (e) {}
+  }, origin);
+  await rp.goto(origin + '/app/index.html');
+  await rp.waitForSelector('#screen-home.active', { timeout: 20000 });
+  const pHome = await rp.evaluate(async () => {
+    /* layout boxes only: drop the focus ring (a paint transform) */
+    document.querySelectorAll('.focused').forEach(el => el.classList.remove('focused'));
+    await new Promise(r => setTimeout(r, 220));
+    const R = (sel) => { const el = document.querySelector(sel); if (!el) return null;
+      const b = el.getBoundingClientRect(); return { x: b.x, r: b.x + b.width, w: b.width, y: b.y, bt: b.y + b.height }; };
+    const tiles = ['.hero-live', '.hero-movies', '.hero-series', '.hero-sport'].map(R);
+    return {
+      meta: document.querySelector('meta[name="viewport"]').getAttribute('content'),
+      iw: window.innerWidth,
+      sw: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+      touch: document.documentElement.classList.contains('touch'),
+      tiles, qr: R('.home-qr'), wa: R('#home-whatsapp'),
+      clock: R('#home-clock'), date: R('#home-date'), logo: R('.home-logo')
+    };
+  });
+  assert('portrait: meta is device-width and touch mode is on',
+    pHome.meta === 'width=device-width, initial-scale=1' && pHome.touch === true, pHome.meta);
+  assert('portrait home: NO horizontal overflow (scrollWidth <= innerWidth)',
+    pHome.sw <= pHome.iw, pHome);
+  assert('portrait home: all 4 hero tiles fully within the viewport width',
+    pHome.tiles.every(t => t && t.x >= -1 && t.r <= pHome.iw + 1), pHome.tiles);
+  assert('portrait home: tiles stack full-width, one under the other',
+    pHome.tiles.every(t => Math.abs(t.w - (pHome.iw - 32)) <= 3) &&
+    pHome.tiles[1].y > pHome.tiles[0].y + 100 && pHome.tiles[2].y > pHome.tiles[1].y + 100 &&
+    pHome.tiles[3].y > pHome.tiles[2].y + 100, pHome.tiles);
+  assert('portrait home: top bar fully visible (logo, clock, date on-screen)',
+    [pHome.logo, pHome.clock, pHome.date].every(t => t && t.x >= -1 && t.r <= pHome.iw + 1),
+    { logo: pHome.logo, clock: pHome.clock, date: pHome.date });
+  assert('portrait home: QR + WhatsApp rows are full-width inside the viewport',
+    [pHome.qr, pHome.wa].every(t => t && t.x >= -1 && t.r <= pHome.iw + 1 && Math.abs(t.w - (pHome.iw - 32)) <= 3),
+    { qr: pHome.qr, wa: pHome.wa });
+  /* a section: 2-column grid + the wrapped photo-2 header */
+  await rp.tap('.home-tile[data-nav="movies"]');
+  await rp.waitForSelector('.tile[data-id="900"]', { timeout: 10000 });
+  const pSec = await rp.evaluate(() => {
+    const R = (sel) => { const el = document.querySelector(sel); if (!el) return null;
+      const b = el.getBoundingClientRect(); return { x: b.x, r: b.x + b.width, w: b.width, y: b.y }; };
+    const tiles = Array.from(document.querySelectorAll('#browse-grid .tile')).slice(0, 3).map(el => {
+      const b = el.getBoundingClientRect(); return { x: b.x, r: b.x + b.width, w: b.width, y: b.y };
+    });
+    const title = document.getElementById('browse-title');
+    return {
+      iw: window.innerWidth,
+      sw: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+      tiles, back: R('#browse-back'), brand: R('.bh-brand'), search: R('#browse-search'), sort: R('#browse-sort'),
+      title: { sw: title.scrollWidth, cw: title.clientWidth, r: R('#browse-title') }
+    };
+  });
+  assert('portrait section: NO horizontal overflow', pSec.sw <= pSec.iw, pSec);
+  assert('portrait section: grid reflows to 2 columns (two share a row, the third wraps)',
+    pSec.tiles.length === 3 && Math.abs(pSec.tiles[0].y - pSec.tiles[1].y) <= 2 &&
+    pSec.tiles[2].y > pSec.tiles[0].y + 50 && pSec.tiles.every(t => t.r <= pSec.iw + 1), pSec.tiles);
+  assert('portrait section: header zones all within the viewport (back, brand, search, sort, title)',
+    [pSec.back, pSec.brand, pSec.search, pSec.sort, pSec.title.r].every(t => t && t.x >= -1 && t.r <= pSec.iw + 1),
+    pSec);
+  assert('portrait section: the title is fully rendered on its own line',
+    pSec.title.sw <= pSec.title.cw, pSec.title);
+  /* detail page stacks too */
+  await rp.tap('.tile[data-id="900"]');
+  await rp.waitForSelector('#screen-detail.active', { timeout: 10000 });
+  const pDet = await rp.evaluate(() => {
+    const R = (sel) => { const el = document.querySelector(sel); if (!el) return null;
+      const b = el.getBoundingClientRect(); return { x: b.x, r: b.x + b.width, w: b.width }; };
+    return { iw: window.innerWidth,
+      sw: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+      poster: R('.detail-posterbox'), info: R('.detail-info') };
+  });
+  assert('portrait detail: poster + info stack within the viewport, no overflow',
+    pDet.sw <= pDet.iw && pDet.poster.x >= -1 && pDet.poster.r <= pDet.iw + 1 &&
+    pDet.info.x >= -1 && pDet.info.r <= pDet.iw + 1, pDet);
+  await rp.tap('.detail-toprow .back-btn');
+  await rp.waitForSelector('#screen-browse.active', { timeout: 10000 });
+  await rp.tap('#browse-back');
+  await rp.waitForSelector('#screen-home.active', { timeout: 10000 });
+  /* the add-account form in portrait: complete + typeable */
+  await rp.tap('.hic-btn[data-nav="accounts"]');
+  await rp.waitForSelector('#screen-accounts.active', { timeout: 10000 });
+  await rp.tap('#add-account-btn');
+  await rp.waitForSelector('#screen-add-account.active', { timeout: 10000 });
+  const pForm = await rp.evaluate(() => {
+    const out = { iw: window.innerWidth,
+      sw: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) };
+    ['add-name', 'add-server', 'add-user', 'add-pass', 'add-save-btn'].forEach(id => {
+      const r = document.getElementById(id).getBoundingClientRect();
+      out[id] = { w: Math.round(r.width), h: Math.round(r.height), x: r.x, r: r.x + r.width };
+    });
+    return out;
+  });
+  assert('portrait form: no horizontal overflow; every field has a box inside the viewport',
+    pForm.sw <= pForm.iw &&
+    ['add-name', 'add-server', 'add-user', 'add-pass', 'add-save-btn'].every(id =>
+      pForm[id].w > 0 && pForm[id].h > 0 && pForm[id].x >= -1 && pForm[id].r <= pForm.iw + 1), pForm);
+  await rp.tap('#add-user');
+  await rp.keyboard.type('portraituser');
+  assert('portrait form: typed text LANDS in the username field',
+    await rp.evaluate(() => document.getElementById('add-user').value) === 'portraituser');
+  await rctx.close();
   /* the desktop/TV context is untouched: meta unchanged, panel absolute */
   const tvMeta = await page.evaluate(() => ({
     meta: document.querySelector('meta[name="viewport"]').getAttribute('content'),

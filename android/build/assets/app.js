@@ -72,13 +72,14 @@ ar: {
   search_prompt: 'اكتب كلمة للبحث في القنوات والأفلام والمسلسلات',
   search_loading: 'جاري تحميل القوائم…', search_partial: 'البحث شغال في الأقسام المحمّلة بس — افتح «الكل» عشان يتحمّل الباقي', no_results: 'لا توجد نتائج مطابقة',
   no_saved_yet: 'لا توجد حسابات محفوظة بعد',
-  exit_q: 'هل تريد الخروج من Wesal TV؟', yes: 'نعم', no: 'لا', confirm: 'تأكيد',
+  exit_q: 'إغلاق التطبيق؟', yes: 'نعم', no: 'لا', confirm: 'تأكيد',
   player_hint: 'رجوع للخروج من المشغل',
   play_error: 'تعذر تشغيل هذا المحتوى — اضغط رجوع وحاول مرة أخرى',
   audio_only: 'قناة صوتية — الصوت يعمل بدون صورة',
   live: 'مباشر', play: 'تشغيل', pause: 'إيقاف',
-  volume: 'الصوت', brightness: 'الإضاءة', speed: 'السرعة', reset: 'إعادة',
+  volume: 'الصوت', brightness: 'الإضاءة', reset: 'إعادة',
   resumed_from: 'تم الاستكمال من ',
+  mini_shrink: 'تصغير', mini_grow: 'تكبير', mini_close: 'إغلاق',
   set_general: 'عامة', set_player: 'المشغّل', set_playlist: 'القوائم', set_account: 'الحساب',
   language: 'اللغة', lang_value: 'العربية',
   sections_visibility: 'إظهار / إخفاء أقسام الرئيسية',
@@ -92,7 +93,20 @@ ar: {
   done: 'تم', show_data: 'إظهار البيانات', hide_data: 'إخفاء البيانات', saved_note: 'تم الحفظ',
   edit_creds: 'تعديل اسم المستخدم وكلمة المرور', exit_app: 'خروج من التطبيق',
   logout: 'تسجيل الخروج', expiry_label: 'انتهاء الاشتراك', account_label: 'الحساب',
-  version: 'الإصدار'
+  version: 'الإصدار',
+  greet_morning: 'صباح الخير',
+  greet_evening: 'مساء الخير',
+  reload: 'تحديث',
+  continue_colon: 'أكمل المشاهدة: ',
+  contact_whatsapp: 'للتواصل واتساب',
+  expiry_date_colon: 'تاريخ الانتهاء: ',
+  side_recent: 'أضيف مؤخرًا',
+  sort_default: 'افتراضي',
+  sort_az: 'A-Z',
+  pick_section: 'اختر القسم',
+  scan_download: 'امسح الرمز لتحميل التطبيق',
+  watch_now: 'شاهد الآن',
+  start_over: 'ابدأ من البداية'
 },
 en: {
   loading: 'Loading…', verifying: 'Verifying subscription…', checking: 'Checking…',
@@ -124,13 +138,14 @@ en: {
   search_prompt: 'Type to search channels, movies and series',
   search_loading: 'Loading lists…', search_partial: 'Searching loaded sections only — open “All” to load the rest', no_results: 'No matching results',
   no_saved_yet: 'No saved accounts yet',
-  exit_q: 'Do you want to exit Wesal TV?', yes: 'Yes', no: 'No', confirm: 'Confirm',
+  exit_q: 'Close the app?', yes: 'Yes', no: 'No', confirm: 'Confirm',
   player_hint: 'Back to exit the player',
   play_error: 'Could not play this content — press Back and try again',
   audio_only: 'Audio channel — sound without picture',
   live: 'LIVE', play: 'Play', pause: 'Pause',
-  volume: 'Volume', brightness: 'Brightness', speed: 'Speed', reset: 'Reset',
+  volume: 'Volume', brightness: 'Brightness', reset: 'Reset',
   resumed_from: 'Resumed from ',
+  mini_shrink: 'Shrink', mini_grow: 'Enlarge', mini_close: 'Close',
   set_general: 'General', set_player: 'Player', set_playlist: 'Playlist', set_account: 'Account',
   language: 'Language', lang_value: 'English',
   sections_visibility: 'Show / hide home sections',
@@ -144,7 +159,20 @@ en: {
   done: 'Done', show_data: 'Show details', hide_data: 'Hide details', saved_note: 'Saved',
   edit_creds: 'Edit username & password', exit_app: 'Exit the app',
   logout: 'Sign out', expiry_label: 'Subscription expiry', account_label: 'Account',
-  version: 'Version'
+  version: 'Version',
+  greet_morning: 'Good morning',
+  greet_evening: 'Good evening',
+  reload: 'Reload',
+  continue_colon: 'Continue: ',
+  contact_whatsapp: 'WhatsApp contact',
+  expiry_date_colon: 'Expiry date: ',
+  side_recent: 'Recently added',
+  sort_default: 'Default',
+  sort_az: 'A-Z',
+  pick_section: 'Choose a section',
+  scan_download: 'Scan to download the app',
+  watch_now: 'Watch now',
+  start_over: 'Start over'
 },
 fr: {
   loading: 'Chargement…', verifying: 'Vérification de l’abonnement…', checking: 'Vérification…',
@@ -181,8 +209,9 @@ fr: {
   play_error: 'Impossible de lire ce contenu — appuyez sur Retour et réessayez',
   audio_only: 'Chaîne audio — le son sans l’image',
   live: 'DIRECT', play: 'Lecture', pause: 'Pause',
-  volume: 'Volume', brightness: 'Luminosité', speed: 'Vitesse', reset: 'Réinit.',
+  volume: 'Volume', brightness: 'Luminosité', reset: 'Réinit.',
   resumed_from: 'Reprise à ',
+  mini_shrink: 'Réduire', mini_grow: 'Agrandir', mini_close: 'Fermer',
   set_general: 'Général', set_player: 'Lecteur', set_playlist: 'Listes', set_account: 'Compte',
   language: 'Langue', lang_value: 'Français',
   sections_visibility: 'Afficher / masquer les sections de l’accueil',
@@ -196,7 +225,20 @@ fr: {
   done: 'Terminé', show_data: 'Afficher les données', hide_data: 'Masquer les données', saved_note: 'Enregistré',
   edit_creds: 'Modifier le nom d’utilisateur et le mot de passe', exit_app: 'Quitter l’application',
   logout: 'Se déconnecter', expiry_label: 'Fin de l’abonnement', account_label: 'Compte',
-  version: 'Version'
+  version: 'Version',
+  greet_morning: 'Bonjour',
+  greet_evening: 'Bonsoir',
+  reload: 'Recharger',
+  continue_colon: 'Continuer : ',
+  contact_whatsapp: 'Contact WhatsApp',
+  expiry_date_colon: 'Date d\'expiration : ',
+  side_recent: 'Ajoutés récemment',
+  sort_default: 'Par défaut',
+  sort_az: 'A-Z',
+  pick_section: 'Choisir une section',
+  scan_download: 'Scannez pour télécharger l\'app',
+  watch_now: 'Regarder',
+  start_over: 'Recommencer'
 },
 it: {
   loading: 'Caricamento…', verifying: 'Verifica dell’abbonamento…', checking: 'Verifica…',
@@ -233,8 +275,9 @@ it: {
   play_error: 'Impossibile riprodurre questo contenuto — premi Indietro e riprova',
   audio_only: 'Canale audio — solo suono, senza immagine',
   live: 'DIRETTA', play: 'Play', pause: 'Pausa',
-  volume: 'Volume', brightness: 'Luminosità', speed: 'Velocità', reset: 'Reimposta',
+  volume: 'Volume', brightness: 'Luminosità', reset: 'Reimposta',
   resumed_from: 'Ripreso da ',
+  mini_shrink: 'Riduci', mini_grow: 'Ingrandisci', mini_close: 'Chiudi',
   set_general: 'Generale', set_player: 'Lettore', set_playlist: 'Playlist', set_account: 'Account',
   language: 'Lingua', lang_value: 'Italiano',
   sections_visibility: 'Mostra / nascondi le sezioni della home',
@@ -248,7 +291,20 @@ it: {
   done: 'Fatto', show_data: 'Mostra i dati', hide_data: 'Nascondi i dati', saved_note: 'Salvato',
   edit_creds: 'Modifica nome utente e password', exit_app: 'Esci dall’app',
   logout: 'Disconnetti', expiry_label: 'Scadenza abbonamento', account_label: 'Account',
-  version: 'Versione'
+  version: 'Versione',
+  greet_morning: 'Buongiorno',
+  greet_evening: 'Buonasera',
+  reload: 'Ricarica',
+  continue_colon: 'Continua: ',
+  contact_whatsapp: 'Contatto WhatsApp',
+  expiry_date_colon: 'Scadenza: ',
+  side_recent: 'Aggiunti di recente',
+  sort_default: 'Predefinito',
+  sort_az: 'A-Z',
+  pick_section: 'Scegli una sezione',
+  scan_download: 'Scansiona per scaricare l\'app',
+  watch_now: 'Guarda ora',
+  start_over: 'Ricomincia'
 },
 hi: {
   loading: 'लोड हो रहा है…', verifying: 'सदस्यता जाँच हो रही है…', checking: 'जाँच हो रही है…',
@@ -285,8 +341,9 @@ hi: {
   play_error: 'यह कंटेंट चल नहीं सका — वापस दबाकर फिर कोशिश करें',
   audio_only: 'ऑडियो चैनल — बिना तस्वीर के आवाज़',
   live: 'लाइव', play: 'चलाएँ', pause: 'रोकें',
-  volume: 'आवाज़', brightness: 'रोशनी', speed: 'गति', reset: 'रीसेट',
+  volume: 'आवाज़', brightness: 'रोशनी', reset: 'रीसेट',
   resumed_from: 'यहाँ से जारी: ',
+  mini_shrink: 'छोटा करें', mini_grow: 'बड़ा करें', mini_close: 'बंद करें',
   set_general: 'सामान्य', set_player: 'प्लेयर', set_playlist: 'प्लेलिस्ट', set_account: 'अकाउंट',
   language: 'भाषा', lang_value: 'हिन्दी',
   sections_visibility: 'होम सेक्शन दिखाएँ / छिपाएँ', vis_on: 'दिख रहा है', vis_off: 'छिपा है',
@@ -299,7 +356,20 @@ hi: {
   done: 'हो गया', show_data: 'जानकारी दिखाएँ', hide_data: 'जानकारी छिपाएँ', saved_note: 'सेव हो गया',
   edit_creds: 'यूज़रनेम और पासवर्ड बदलें', exit_app: 'ऐप से बाहर निकलें',
   logout: 'साइन आउट', expiry_label: 'सदस्यता समाप्ति', account_label: 'अकाउंट',
-  version: 'संस्करण'
+  version: 'संस्करण',
+  greet_morning: 'सुप्रभात',
+  greet_evening: 'शुभ संध्या',
+  reload: 'रीलोड',
+  continue_colon: 'जारी रखें: ',
+  contact_whatsapp: 'WhatsApp संपर्क',
+  expiry_date_colon: 'समाप्ति तिथि: ',
+  side_recent: 'हाल ही में जोड़े गए',
+  sort_default: 'डिफ़ॉल्ट',
+  sort_az: 'A-Z',
+  pick_section: 'अनुभाग चुनें',
+  scan_download: 'ऐप डाउनलोड करने के लिए स्कैन करें',
+  watch_now: 'अभी देखें',
+  start_over: 'शुरू से देखें'
 },
 es: {
   loading: 'Cargando…', verifying: 'Verificando la suscripción…', checking: 'Comprobando…',
@@ -336,8 +406,9 @@ es: {
   play_error: 'No se pudo reproducir este contenido — pulsa Atrás e inténtalo de nuevo',
   audio_only: 'Canal de audio — sonido sin imagen',
   live: 'EN DIRECTO', play: 'Reproducir', pause: 'Pausa',
-  volume: 'Volumen', brightness: 'Brillo', speed: 'Velocidad', reset: 'Restablecer',
+  volume: 'Volumen', brightness: 'Brillo', reset: 'Restablecer',
   resumed_from: 'Continuado desde ',
+  mini_shrink: 'Reducir', mini_grow: 'Ampliar', mini_close: 'Cerrar',
   set_general: 'General', set_player: 'Reproductor', set_playlist: 'Listas', set_account: 'Cuenta',
   language: 'Idioma', lang_value: 'Español',
   sections_visibility: 'Mostrar / ocultar secciones de inicio',
@@ -351,7 +422,20 @@ es: {
   done: 'Hecho', show_data: 'Mostrar datos', hide_data: 'Ocultar datos', saved_note: 'Guardado',
   edit_creds: 'Editar usuario y contraseña', exit_app: 'Salir de la app',
   logout: 'Cerrar sesión', expiry_label: 'Fin de la suscripción', account_label: 'Cuenta',
-  version: 'Versión'
+  version: 'Versión',
+  greet_morning: 'Buenos días',
+  greet_evening: 'Buenas noches',
+  reload: 'Recargar',
+  continue_colon: 'Continuar: ',
+  contact_whatsapp: 'Contacto de WhatsApp',
+  expiry_date_colon: 'Vence: ',
+  side_recent: 'Añadidos recientemente',
+  sort_default: 'Predeterminado',
+  sort_az: 'A-Z',
+  pick_section: 'Elige una sección',
+  scan_download: 'Escanea para descargar la app',
+  watch_now: 'Ver ahora',
+  start_over: 'Desde el inicio'
 },
 de: {
   loading: 'Wird geladen…', verifying: 'Abonnement wird geprüft…', checking: 'Wird geprüft…',
@@ -388,8 +472,9 @@ de: {
   play_error: 'Dieser Inhalt konnte nicht abgespielt werden — drücke Zurück und versuche es erneut',
   audio_only: 'Audiokanal — Ton ohne Bild',
   live: 'LIVE', play: 'Abspielen', pause: 'Pause',
-  volume: 'Lautstärke', brightness: 'Helligkeit', speed: 'Tempo', reset: 'Zurücksetzen',
+  volume: 'Lautstärke', brightness: 'Helligkeit', reset: 'Zurücksetzen',
   resumed_from: 'Fortgesetzt ab ',
+  mini_shrink: 'Verkleinern', mini_grow: 'Vergrößern', mini_close: 'Schließen',
   set_general: 'Allgemein', set_player: 'Player', set_playlist: 'Listen', set_account: 'Konto',
   language: 'Sprache', lang_value: 'Deutsch',
   sections_visibility: 'Startbereiche ein- / ausblenden',
@@ -403,7 +488,20 @@ de: {
   done: 'Fertig', show_data: 'Daten zeigen', hide_data: 'Daten ausblenden', saved_note: 'Gespeichert',
   edit_creds: 'Benutzername & Passwort bearbeiten', exit_app: 'App beenden',
   logout: 'Abmelden', expiry_label: 'Abo-Ende', account_label: 'Konto',
-  version: 'Version'
+  version: 'Version',
+  greet_morning: 'Guten Morgen',
+  greet_evening: 'Guten Abend',
+  reload: 'Neu laden',
+  continue_colon: 'Weiter schauen: ',
+  contact_whatsapp: 'WhatsApp-Kontakt',
+  expiry_date_colon: 'Ablaufdatum: ',
+  side_recent: 'Kürzlich hinzugefügt',
+  sort_default: 'Standard',
+  sort_az: 'A-Z',
+  pick_section: 'Bereich wählen',
+  scan_download: 'Scannen, um die App zu laden',
+  watch_now: 'Jetzt ansehen',
+  start_over: 'Von Anfang an'
 },
 tr: {
   loading: 'Yükleniyor…', verifying: 'Abonelik doğrulanıyor…', checking: 'Kontrol ediliyor…',
@@ -440,8 +538,9 @@ tr: {
   play_error: 'Bu içerik oynatılamadı — Geri’ye basıp tekrar deneyin',
   audio_only: 'Ses kanalı — görüntüsüz ses',
   live: 'CANLI', play: 'Oynat', pause: 'Duraklat',
-  volume: 'Ses', brightness: 'Parlaklık', speed: 'Hız', reset: 'Sıfırla',
+  volume: 'Ses', brightness: 'Parlaklık', reset: 'Sıfırla',
   resumed_from: 'Şuradan devam edildi: ',
+  mini_shrink: 'Küçült', mini_grow: 'Büyüt', mini_close: 'Kapat',
   set_general: 'Genel', set_player: 'Oynatıcı', set_playlist: 'Listeler', set_account: 'Hesap',
   language: 'Dil', lang_value: 'Türkçe',
   sections_visibility: 'Ana bölümleri göster / gizle',
@@ -455,7 +554,20 @@ tr: {
   done: 'Tamam', show_data: 'Bilgileri göster', hide_data: 'Bilgileri gizle', saved_note: 'Kaydedildi',
   edit_creds: 'Kullanıcı adı ve şifreyi düzenle', exit_app: 'Uygulamadan çık',
   logout: 'Çıkış yap', expiry_label: 'Abonelik bitişi', account_label: 'Hesap',
-  version: 'Sürüm'
+  version: 'Sürüm',
+  greet_morning: 'Günaydın',
+  greet_evening: 'İyi akşamlar',
+  reload: 'Yenile',
+  continue_colon: 'Devam et: ',
+  contact_whatsapp: 'WhatsApp iletişim',
+  expiry_date_colon: 'Bitiş tarihi: ',
+  side_recent: 'Son eklenenler',
+  sort_default: 'Varsayılan',
+  sort_az: 'A-Z',
+  pick_section: 'Bölüm seç',
+  scan_download: 'Uygulamayı indirmek için tara',
+  watch_now: 'Şimdi izle',
+  start_over: 'Baştan başla'
 },
 ru: {
   loading: 'Загрузка…', verifying: 'Проверка подписки…', checking: 'Проверка…',
@@ -492,8 +604,9 @@ ru: {
   play_error: 'Не удалось воспроизвести этот контент — нажмите «Назад» и попробуйте снова',
   audio_only: 'Аудиоканал — звук без изображения',
   live: 'ЭФИР', play: 'Играть', pause: 'Пауза',
-  volume: 'Громкость', brightness: 'Яркость', speed: 'Скорость', reset: 'Сброс',
+  volume: 'Громкость', brightness: 'Яркость', reset: 'Сброс',
   resumed_from: 'Продолжено с ',
+  mini_shrink: 'Свернуть', mini_grow: 'Развернуть', mini_close: 'Закрыть',
   set_general: 'Общие', set_player: 'Плеер', set_playlist: 'Списки', set_account: 'Аккаунт',
   language: 'Язык', lang_value: 'Русский',
   sections_visibility: 'Показать / скрыть разделы главного экрана',
@@ -507,7 +620,20 @@ ru: {
   done: 'Готово', show_data: 'Показать данные', hide_data: 'Скрыть данные', saved_note: 'Сохранено',
   edit_creds: 'Изменить имя пользователя и пароль', exit_app: 'Выйти из приложения',
   logout: 'Выйти', expiry_label: 'Окончание подписки', account_label: 'Аккаунт',
-  version: 'Версия'
+  version: 'Версия',
+  greet_morning: 'Доброе утро',
+  greet_evening: 'Добрый вечер',
+  reload: 'Обновить',
+  continue_colon: 'Продолжить: ',
+  contact_whatsapp: 'Связь в WhatsApp',
+  expiry_date_colon: 'Дата окончания: ',
+  side_recent: 'Недавно добавленные',
+  sort_default: 'По умолчанию',
+  sort_az: 'A-Z',
+  pick_section: 'Выберите раздел',
+  scan_download: 'Сканируйте, чтобы скачать приложение',
+  watch_now: 'Смотреть',
+  start_over: 'С начала'
 },
 pt: {
   loading: 'A carregar…', verifying: 'A verificar a subscrição…', checking: 'A verificar…',
@@ -544,8 +670,9 @@ pt: {
   play_error: 'Não foi possível reproduzir este conteúdo — prima Voltar e tente novamente',
   audio_only: 'Canal de áudio — som sem imagem',
   live: 'DIRETO', play: 'Reproduzir', pause: 'Pausa',
-  volume: 'Volume', brightness: 'Brilho', speed: 'Velocidade', reset: 'Repor',
+  volume: 'Volume', brightness: 'Brilho', reset: 'Repor',
   resumed_from: 'Retomado de ',
+  mini_shrink: 'Reduzir', mini_grow: 'Ampliar', mini_close: 'Fechar',
   set_general: 'Geral', set_player: 'Leitor', set_playlist: 'Listas', set_account: 'Conta',
   language: 'Idioma', lang_value: 'Português',
   sections_visibility: 'Mostrar / ocultar secções do início',
@@ -559,7 +686,20 @@ pt: {
   done: 'Concluído', show_data: 'Mostrar dados', hide_data: 'Ocultar dados', saved_note: 'Guardado',
   edit_creds: 'Editar utilizador e palavra-passe', exit_app: 'Sair da app',
   logout: 'Terminar sessão', expiry_label: 'Fim da subscrição', account_label: 'Conta',
-  version: 'Versão'
+  version: 'Versão',
+  greet_morning: 'Bom dia',
+  greet_evening: 'Boa noite',
+  reload: 'Recarregar',
+  continue_colon: 'Continuar: ',
+  contact_whatsapp: 'Contato no WhatsApp',
+  expiry_date_colon: 'Validade: ',
+  side_recent: 'Adicionados recentemente',
+  sort_default: 'Padrão',
+  sort_az: 'A-Z',
+  pick_section: 'Escolher seção',
+  scan_download: 'Escaneie para baixar o app',
+  watch_now: 'Assistir agora',
+  start_over: 'Do início'
 }
 ,
 ur: {
@@ -597,8 +737,9 @@ ur: {
   play_error: 'یہ مواد نہیں چل سکا — واپس دبائیں اور دوبارہ کوشش کریں',
   audio_only: 'آڈیو چینل — تصویر کے بغیر آواز',
   live: 'براہ راست', play: 'چلائیں', pause: 'روکیں',
-  volume: 'آواز', brightness: 'روشنی', speed: 'رفتار', reset: 'ری سیٹ',
+  volume: 'آواز', brightness: 'روشنی', reset: 'ری سیٹ',
   resumed_from: 'یہاں سے دوبارہ شروع: ',
+  mini_shrink: 'چھوٹا کریں', mini_grow: 'بڑا کریں', mini_close: 'بند کریں',
   set_general: 'عام', set_player: 'پلیئر', set_playlist: 'فہرستیں', set_account: 'اکاؤنٹ',
   language: 'زبان', lang_value: 'اردو',
   sections_visibility: 'ہوم سیکشن دکھائیں / چھپائیں',
@@ -612,7 +753,20 @@ ur: {
   done: 'ہو گیا', show_data: 'تفصیلات دکھائیں', hide_data: 'تفصیلات چھپائیں', saved_note: 'محفوظ ہو گیا',
   edit_creds: 'صارف نام اور پاس ورڈ میں ترمیم کریں', exit_app: 'ایپ سے باہر نکلیں',
   logout: 'سائن آؤٹ', expiry_label: 'سبسکرپشن کا اختتام', account_label: 'اکاؤنٹ',
-  version: 'ورژن'
+  version: 'ورژن',
+  greet_morning: 'صبح بخیر',
+  greet_evening: 'شام بخیر',
+  reload: 'دوبارہ لوڈ',
+  continue_colon: 'جاری رکھیں: ',
+  contact_whatsapp: 'واٹس ایپ رابطہ',
+  expiry_date_colon: 'اختتامی تاریخ: ',
+  side_recent: 'حال ہی میں شامل',
+  sort_default: 'پہلے سے طے شدہ',
+  sort_az: 'A-Z',
+  pick_section: 'سیکشن منتخب کریں',
+  scan_download: 'ایپ ڈاؤن لوڈ کرنے کے لیے اسکین کریں',
+  watch_now: 'ابھی دیکھیں',
+  start_over: 'شروع سے'
 },
 zh: {
   loading: '加载中…', verifying: '正在验证订阅…', checking: '检查中…',
@@ -649,8 +803,9 @@ zh: {
   play_error: '无法播放此内容 — 请按返回后重试',
   audio_only: '音频频道 — 只有声音，没有画面',
   live: '直播', play: '播放', pause: '暂停',
-  volume: '音量', brightness: '亮度', speed: '速度', reset: '重置',
+  volume: '音量', brightness: '亮度', reset: '重置',
   resumed_from: '已从此处继续：',
+  mini_shrink: '缩小', mini_grow: '放大', mini_close: '关闭',
   set_general: '通用', set_player: '播放器', set_playlist: '列表', set_account: '账户',
   language: '语言', lang_value: '中文',
   sections_visibility: '显示 / 隐藏主页分区',
@@ -664,7 +819,20 @@ zh: {
   done: '完成', show_data: '显示信息', hide_data: '隐藏信息', saved_note: '已保存',
   edit_creds: '编辑用户名和密码', exit_app: '退出应用',
   logout: '退出登录', expiry_label: '订阅到期', account_label: '账户',
-  version: '版本'
+  version: '版本',
+  greet_morning: '早上好',
+  greet_evening: '晚上好',
+  reload: '重新加载',
+  continue_colon: '继续观看：',
+  contact_whatsapp: 'WhatsApp 联系',
+  expiry_date_colon: '到期日期：',
+  side_recent: '最近添加',
+  sort_default: '默认',
+  sort_az: 'A-Z',
+  pick_section: '选择栏目',
+  scan_download: '扫码下载应用',
+  watch_now: '立即观看',
+  start_over: '从头开始'
 },
 ja: {
   loading: '読み込み中…', verifying: 'サブスクリプションを確認中…', checking: '確認中…',
@@ -701,8 +869,9 @@ ja: {
   play_error: 'このコンテンツを再生できませんでした — 戻るボタンを押して再試行してください',
   audio_only: '音声チャンネル — 画像なしの音声のみ',
   live: 'ライブ', play: '再生', pause: '一時停止',
-  volume: '音量', brightness: '明るさ', speed: '速度', reset: 'リセット',
+  volume: '音量', brightness: '明るさ', reset: 'リセット',
   resumed_from: 'ここから再開しました：',
+  mini_shrink: '縮小', mini_grow: '拡大', mini_close: '閉じる',
   set_general: '一般', set_player: 'プレーヤー', set_playlist: 'リスト', set_account: 'アカウント',
   language: '言語', lang_value: '日本語',
   sections_visibility: 'ホームのセクションを表示 / 非表示',
@@ -716,7 +885,20 @@ ja: {
   done: '完了', show_data: '情報を表示', hide_data: '情報を非表示', saved_note: '保存しました',
   edit_creds: 'ユーザー名とパスワードを編集', exit_app: 'アプリを終了',
   logout: 'ログアウト', expiry_label: 'サブスクリプション有効期限', account_label: 'アカウント',
-  version: 'バージョン'
+  version: 'バージョン',
+  greet_morning: 'おはようございます',
+  greet_evening: 'こんばんは',
+  reload: '再読み込み',
+  continue_colon: '続きから: ',
+  contact_whatsapp: 'WhatsAppで連絡',
+  expiry_date_colon: '有効期限: ',
+  side_recent: '最近追加',
+  sort_default: 'デフォルト',
+  sort_az: 'A-Z',
+  pick_section: 'セクションを選択',
+  scan_download: 'スキャンしてアプリをダウンロード',
+  watch_now: '今すぐ見る',
+  start_over: '最初から'
 },
 ko: {
   loading: '로딩 중…', verifying: '구독 확인 중…', checking: '확인 중…',
@@ -753,8 +935,9 @@ ko: {
   play_error: '이 콘텐츠를 재생할 수 없습니다 — 뒤로를 누르고 다시 시도하세요',
   audio_only: '오디오 채널 — 화면 없이 소리만 재생됩니다',
   live: '라이브', play: '재생', pause: '일시정지',
-  volume: '음량', brightness: '밝기', speed: '속도', reset: '초기화',
+  volume: '음량', brightness: '밝기', reset: '초기화',
   resumed_from: '이어서 재생: ',
+  mini_shrink: '축소', mini_grow: '확대', mini_close: '닫기',
   set_general: '일반', set_player: '플레이어', set_playlist: '목록', set_account: '계정',
   language: '언어', lang_value: '한국어',
   sections_visibility: '홈 섹션 표시 / 숨기기',
@@ -768,7 +951,20 @@ ko: {
   done: '완료', show_data: '정보 표시', hide_data: '정보 숨기기', saved_note: '저장됨',
   edit_creds: '사용자 이름과 비밀번호 편집', exit_app: '앱 종료',
   logout: '로그아웃', expiry_label: '구독 만료', account_label: '계정',
-  version: '버전'
+  version: '버전',
+  greet_morning: '좋은 아침이에요',
+  greet_evening: '좋은 저녁이에요',
+  reload: '새로고침',
+  continue_colon: '이어보기: ',
+  contact_whatsapp: 'WhatsApp 문의',
+  expiry_date_colon: '만료일: ',
+  side_recent: '최근 추가됨',
+  sort_default: '기본',
+  sort_az: 'A-Z',
+  pick_section: '섹션 선택',
+  scan_download: '스캔하여 앱 다운로드',
+  watch_now: '지금 보기',
+  start_over: '처음부터'
 },
 id: {
   loading: 'Memuat…', verifying: 'Memeriksa langganan…', checking: 'Memeriksa…',
@@ -805,8 +1001,9 @@ id: {
   play_error: 'Konten ini tidak dapat diputar — tekan Kembali dan coba lagi',
   audio_only: 'Saluran audio — suara tanpa gambar',
   live: 'LANGSUNG', play: 'Putar', pause: 'Jeda',
-  volume: 'Volume', brightness: 'Kecerahan', speed: 'Kecepatan', reset: 'Atur ulang',
+  volume: 'Volume', brightness: 'Kecerahan', reset: 'Atur ulang',
   resumed_from: 'Dilanjutkan dari ',
+  mini_shrink: 'Perkecil', mini_grow: 'Perbesar', mini_close: 'Tutup',
   set_general: 'Umum', set_player: 'Pemutar', set_playlist: 'Daftar', set_account: 'Akun',
   language: 'Bahasa', lang_value: 'Bahasa Indonesia',
   sections_visibility: 'Tampilkan / sembunyikan bagian beranda',
@@ -820,7 +1017,20 @@ id: {
   done: 'Selesai', show_data: 'Tampilkan detail', hide_data: 'Sembunyikan detail', saved_note: 'Tersimpan',
   edit_creds: 'Ubah nama pengguna & kata sandi', exit_app: 'Keluar dari aplikasi',
   logout: 'Keluar', expiry_label: 'Akhir langganan', account_label: 'Akun',
-  version: 'Versi'
+  version: 'Versi',
+  greet_morning: 'Selamat pagi',
+  greet_evening: 'Selamat malam',
+  reload: 'Muat ulang',
+  continue_colon: 'Lanjutkan: ',
+  contact_whatsapp: 'Kontak WhatsApp',
+  expiry_date_colon: 'Berakhir: ',
+  side_recent: 'Baru ditambahkan',
+  sort_default: 'Bawaan',
+  sort_az: 'A-Z',
+  pick_section: 'Pilih bagian',
+  scan_download: 'Pindai untuk mengunduh aplikasi',
+  watch_now: 'Tonton sekarang',
+  start_over: 'Dari awal'
 }
 ,
 vi: {
@@ -858,8 +1068,9 @@ vi: {
   play_error: 'Không phát được nội dung này — nhấn Quay lại và thử lại',
   audio_only: 'Kênh âm thanh — chỉ có tiếng, không có hình',
   live: 'TRỰC TIẾP', play: 'Phát', pause: 'Tạm dừng',
-  volume: 'Âm lượng', brightness: 'Độ sáng', speed: 'Tốc độ', reset: 'Đặt lại',
+  volume: 'Âm lượng', brightness: 'Độ sáng', reset: 'Đặt lại',
   resumed_from: 'Đã tiếp tục từ ',
+  mini_shrink: 'Thu nhỏ', mini_grow: 'Phóng to', mini_close: 'Đóng',
   set_general: 'Chung', set_player: 'Trình phát', set_playlist: 'Danh sách', set_account: 'Tài khoản',
   language: 'Ngôn ngữ', lang_value: 'Tiếng Việt',
   sections_visibility: 'Hiện / ẩn các mục ở trang chủ',
@@ -873,7 +1084,20 @@ vi: {
   done: 'Xong', show_data: 'Hiện chi tiết', hide_data: 'Ẩn chi tiết', saved_note: 'Đã lưu',
   edit_creds: 'Sửa tên người dùng & mật khẩu', exit_app: 'Thoát ứng dụng',
   logout: 'Đăng xuất', expiry_label: 'Ngày hết hạn đăng ký', account_label: 'Tài khoản',
-  version: 'Phiên bản'
+  version: 'Phiên bản',
+  greet_morning: 'Chào buổi sáng',
+  greet_evening: 'Chào buổi tối',
+  reload: 'Tải lại',
+  continue_colon: 'Xem tiếp: ',
+  contact_whatsapp: 'Liên hệ WhatsApp',
+  expiry_date_colon: 'Ngày hết hạn: ',
+  side_recent: 'Mới thêm',
+  sort_default: 'Mặc định',
+  sort_az: 'A-Z',
+  pick_section: 'Chọn mục',
+  scan_download: 'Quét để tải ứng dụng',
+  watch_now: 'Xem ngay',
+  start_over: 'Từ đầu'
 },
 th: {
   loading: 'กำลังโหลด…', verifying: 'กำลังตรวจสอบการสมัครสมาชิก…', checking: 'กำลังตรวจสอบ…',
@@ -910,8 +1134,9 @@ th: {
   play_error: 'เล่นเนื้อหานี้ไม่ได้ — กดกลับแล้วลองอีกครั้ง',
   audio_only: 'ช่องเสียง — มีเสียงโดยไม่มีภาพ',
   live: 'สด', play: 'เล่น', pause: 'หยุดชั่วคราว',
-  volume: 'ระดับเสียง', brightness: 'ความสว่าง', speed: 'ความเร็ว', reset: 'รีเซ็ต',
+  volume: 'ระดับเสียง', brightness: 'ความสว่าง', reset: 'รีเซ็ต',
   resumed_from: 'เล่นต่อจาก ',
+  mini_shrink: 'ย่อ', mini_grow: 'ขยาย', mini_close: 'ปิด',
   set_general: 'ทั่วไป', set_player: 'เครื่องเล่น', set_playlist: 'รายการ', set_account: 'บัญชี',
   language: 'ภาษา', lang_value: 'ไทย',
   sections_visibility: 'แสดง / ซ่อนส่วนของหน้าแรก',
@@ -925,7 +1150,20 @@ th: {
   done: 'เสร็จ', show_data: 'แสดงรายละเอียด', hide_data: 'ซ่อนรายละเอียด', saved_note: 'บันทึกแล้ว',
   edit_creds: 'แก้ไขชื่อผู้ใช้และรหัสผ่าน', exit_app: 'ออกจากแอป',
   logout: 'ออกจากระบบ', expiry_label: 'วันสิ้นสุดสมาชิก', account_label: 'บัญชี',
-  version: 'เวอร์ชัน'
+  version: 'เวอร์ชัน',
+  greet_morning: 'สวัสดีตอนเช้า',
+  greet_evening: 'สวัสดีตอนเย็น',
+  reload: 'โหลดใหม่',
+  continue_colon: 'ดูต่อ: ',
+  contact_whatsapp: 'ติดต่อ WhatsApp',
+  expiry_date_colon: 'วันหมดอายุ: ',
+  side_recent: 'เพิ่มล่าสุด',
+  sort_default: 'ค่าเริ่มต้น',
+  sort_az: 'A-Z',
+  pick_section: 'เลือกหมวด',
+  scan_download: 'สแกนเพื่อดาวน์โหลดแอป',
+  watch_now: 'ดูเลย',
+  start_over: 'เริ่มใหม่'
 },
 pl: {
   loading: 'Ładowanie…', verifying: 'Sprawdzanie subskrypcji…', checking: 'Sprawdzanie…',
@@ -962,8 +1200,9 @@ pl: {
   play_error: 'Nie udało się odtworzyć tej treści — naciśnij Wstecz i spróbuj ponownie',
   audio_only: 'Kanał audio — dźwięk bez obrazu',
   live: 'NA ŻYWO', play: 'Odtwórz', pause: 'Pauza',
-  volume: 'Głośność', brightness: 'Jasność', speed: 'Prędkość', reset: 'Resetuj',
+  volume: 'Głośność', brightness: 'Jasność', reset: 'Resetuj',
   resumed_from: 'Wznowiono od ',
+  mini_shrink: 'Zmniejsz', mini_grow: 'Powiększ', mini_close: 'Zamknij',
   set_general: 'Ogólne', set_player: 'Odtwarzacz', set_playlist: 'Listy', set_account: 'Konto',
   language: 'Język', lang_value: 'Polski',
   sections_visibility: 'Pokaż / ukryj sekcje ekranu głównego',
@@ -977,7 +1216,20 @@ pl: {
   done: 'Gotowe', show_data: 'Pokaż dane', hide_data: 'Ukryj dane', saved_note: 'Zapisano',
   edit_creds: 'Edytuj nazwę użytkownika i hasło', exit_app: 'Wyjdź z aplikacji',
   logout: 'Wyloguj', expiry_label: 'Koniec subskrypcji', account_label: 'Konto',
-  version: 'Wersja'
+  version: 'Wersja',
+  greet_morning: 'Dzień dobry',
+  greet_evening: 'Dobry wieczór',
+  reload: 'Odśwież',
+  continue_colon: 'Kontynuuj: ',
+  contact_whatsapp: 'Kontakt WhatsApp',
+  expiry_date_colon: 'Data wygaśnięcia: ',
+  side_recent: 'Ostatnio dodane',
+  sort_default: 'Domyślne',
+  sort_az: 'A-Z',
+  pick_section: 'Wybierz sekcję',
+  scan_download: 'Zeskanuj, aby pobrać aplikację',
+  watch_now: 'Oglądaj teraz',
+  start_over: 'Od początku'
 },
 nl: {
   loading: 'Laden…', verifying: 'Abonnement controleren…', checking: 'Controleren…',
@@ -1014,8 +1266,9 @@ nl: {
   play_error: 'Kon deze inhoud niet afspelen — druk op Terug en probeer opnieuw',
   audio_only: 'Audiokanaal — geluid zonder beeld',
   live: 'LIVE', play: 'Afspelen', pause: 'Pauze',
-  volume: 'Volume', brightness: 'Helderheid', speed: 'Snelheid', reset: 'Resetten',
+  volume: 'Volume', brightness: 'Helderheid', reset: 'Resetten',
   resumed_from: 'Hervat vanaf ',
+  mini_shrink: 'Verkleinen', mini_grow: 'Vergroten', mini_close: 'Sluiten',
   set_general: 'Algemeen', set_player: 'Speler', set_playlist: 'Lijsten', set_account: 'Account',
   language: 'Taal', lang_value: 'Nederlands',
   sections_visibility: 'Home-secties tonen / verbergen',
@@ -1029,7 +1282,20 @@ nl: {
   done: 'Klaar', show_data: 'Gegevens tonen', hide_data: 'Gegevens verbergen', saved_note: 'Opgeslagen',
   edit_creds: 'Gebruikersnaam & wachtwoord bewerken', exit_app: 'App afsluiten',
   logout: 'Uitloggen', expiry_label: 'Einde abonnement', account_label: 'Account',
-  version: 'Versie'
+  version: 'Versie',
+  greet_morning: 'Goedemorgen',
+  greet_evening: 'Goedenavond',
+  reload: 'Herladen',
+  continue_colon: 'Verder kijken: ',
+  contact_whatsapp: 'WhatsApp-contact',
+  expiry_date_colon: 'Vervaldatum: ',
+  side_recent: 'Recent toegevoegd',
+  sort_default: 'Standaard',
+  sort_az: 'A-Z',
+  pick_section: 'Kies een sectie',
+  scan_download: 'Scan om de app te downloaden',
+  watch_now: 'Nu kijken',
+  start_over: 'Opnieuw starten'
 },
 sv: {
   loading: 'Laddar…', verifying: 'Kontrollerar prenumerationen…', checking: 'Kontrollerar…',
@@ -1066,8 +1332,9 @@ sv: {
   play_error: 'Kunde inte spela upp det här innehållet — tryck på Tillbaka och försök igen',
   audio_only: 'Ljudkanal — ljud utan bild',
   live: 'LIVE', play: 'Spela', pause: 'Paus',
-  volume: 'Volym', brightness: 'Ljusstyrka', speed: 'Hastighet', reset: 'Återställ',
+  volume: 'Volym', brightness: 'Ljusstyrka', reset: 'Återställ',
   resumed_from: 'Återupptog från ',
+  mini_shrink: 'Förminska', mini_grow: 'Förstora', mini_close: 'Stäng',
   set_general: 'Allmänt', set_player: 'Spelare', set_playlist: 'Listor', set_account: 'Konto',
   language: 'Språk', lang_value: 'Svenska',
   sections_visibility: 'Visa / dölj sektioner på startskärmen',
@@ -1081,7 +1348,20 @@ sv: {
   done: 'Klart', show_data: 'Visa uppgifter', hide_data: 'Dölj uppgifter', saved_note: 'Sparat',
   edit_creds: 'Redigera användarnamn & lösenord', exit_app: 'Avsluta appen',
   logout: 'Logga ut', expiry_label: 'Prenumerationens slut', account_label: 'Konto',
-  version: 'Version'
+  version: 'Version',
+  greet_morning: 'God morgon',
+  greet_evening: 'God kväll',
+  reload: 'Ladda om',
+  continue_colon: 'Fortsätt: ',
+  contact_whatsapp: 'WhatsApp-kontakt',
+  expiry_date_colon: 'Utgångsdatum: ',
+  side_recent: 'Nyligen tillagda',
+  sort_default: 'Standard',
+  sort_az: 'A-Z',
+  pick_section: 'Välj sektion',
+  scan_download: 'Skanna för att ladda ner appen',
+  watch_now: 'Titta nu',
+  start_over: 'Börja om'
 }
 ,
 uk: {
@@ -1119,8 +1399,9 @@ uk: {
   play_error: 'Не вдалося відтворити цей вміст — натисніть «Назад» і спробуйте ще раз',
   audio_only: 'Аудіоканал — звук без зображення',
   live: 'НАЖИВО', play: 'Грати', pause: 'Пауза',
-  volume: 'Гучність', brightness: 'Яскравість', speed: 'Швидкість', reset: 'Скинути',
+  volume: 'Гучність', brightness: 'Яскравість', reset: 'Скинути',
   resumed_from: 'Продовжено з ',
+  mini_shrink: 'Згорнути', mini_grow: 'Розгорнути', mini_close: 'Закрити',
   set_general: 'Загальні', set_player: 'Плеєр', set_playlist: 'Списки', set_account: 'Запис',
   language: 'Мова', lang_value: 'Українська',
   sections_visibility: 'Показати / приховати розділи головного екрана',
@@ -1134,7 +1415,20 @@ uk: {
   done: 'Готово', show_data: 'Показати дані', hide_data: 'Приховати дані', saved_note: 'Збережено',
   edit_creds: 'Змінити ім’я користувача й пароль', exit_app: 'Вийти із застосунку',
   logout: 'Вийти', expiry_label: 'Кінець підписки', account_label: 'Запис',
-  version: 'Версія'
+  version: 'Версія',
+  greet_morning: 'Доброго ранку',
+  greet_evening: 'Доброго вечора',
+  reload: 'Оновити',
+  continue_colon: 'Продовжити: ',
+  contact_whatsapp: 'Зв’язок у WhatsApp',
+  expiry_date_colon: 'Дата закінчення: ',
+  side_recent: 'Нещодавно додані',
+  sort_default: 'За замовчуванням',
+  sort_az: 'A-Z',
+  pick_section: 'Оберіть розділ',
+  scan_download: 'Скануйте, щоб завантажити додаток',
+  watch_now: 'Дивитися',
+  start_over: 'З початку'
 },
 el: {
   loading: 'Φόρτωση…', verifying: 'Επαλήθευση συνδρομής…', checking: 'Έλεγχος…',
@@ -1171,8 +1465,9 @@ el: {
   play_error: 'Δεν ήταν δυνατή η αναπαραγωγή αυτού του περιεχομένου — πατήστε Πίσω και δοκιμάστε ξανά',
   audio_only: 'Κανάλι ήχου — ήχος χωρίς εικόνα',
   live: 'ΖΩΝΤΑΝΑ', play: 'Αναπαραγωγή', pause: 'Παύση',
-  volume: 'Ένταση', brightness: 'Φωτεινότητα', speed: 'Ταχύτητα', reset: 'Επαναφορά',
+  volume: 'Ένταση', brightness: 'Φωτεινότητα', reset: 'Επαναφορά',
   resumed_from: 'Συνέχεια από ',
+  mini_shrink: 'Σμίκρυνση', mini_grow: 'Μεγέθυνση', mini_close: 'Κλείσιμο',
   set_general: 'Γενικά', set_player: 'Αναπαραγωγή', set_playlist: 'Λίστες', set_account: 'Λογαριασμός',
   language: 'Γλώσσα', lang_value: 'Ελληνικά',
   sections_visibility: 'Εμφάνιση / απόκρυψη ενοτήτων αρχικής',
@@ -1186,7 +1481,20 @@ el: {
   done: 'Έγινε', show_data: 'Εμφάνιση στοιχείων', hide_data: 'Απόκρυψη στοιχείων', saved_note: 'Αποθηκεύτηκε',
   edit_creds: 'Επεξεργασία ονόματος χρήστη & κωδικού', exit_app: 'Έξοδος από την εφαρμογή',
   logout: 'Αποσύνδεση', expiry_label: 'Λήξη συνδρομής', account_label: 'Λογαριασμός',
-  version: 'Έκδοση'
+  version: 'Έκδοση',
+  greet_morning: 'Καλημέρα',
+  greet_evening: 'Καλησπέρα',
+  reload: 'Ανανέωση',
+  continue_colon: 'Συνέχεια: ',
+  contact_whatsapp: 'Επικοινωνία WhatsApp',
+  expiry_date_colon: 'Ημ. λήξης: ',
+  side_recent: 'Πρόσφατες προσθήκες',
+  sort_default: 'Προεπιλογή',
+  sort_az: 'A-Z',
+  pick_section: 'Επιλέξτε ενότητα',
+  scan_download: 'Σαρώστε για λήψη της εφαρμογής',
+  watch_now: 'Δείτε τώρα',
+  start_over: 'Από την αρχή'
 },
 ro: {
   loading: 'Se încarcă…', verifying: 'Se verifică abonamentul…', checking: 'Se verifică…',
@@ -1223,8 +1531,9 @@ ro: {
   play_error: 'Acest conținut nu a putut fi redat — apăsați Înapoi și încercați din nou',
   audio_only: 'Canal audio — sunet fără imagine',
   live: 'LIVE', play: 'Redă', pause: 'Pauză',
-  volume: 'Volum', brightness: 'Luminozitate', speed: 'Viteză', reset: 'Resetează',
+  volume: 'Volum', brightness: 'Luminozitate', reset: 'Resetează',
   resumed_from: 'Reluat de la ',
+  mini_shrink: 'Micșorare', mini_grow: 'Mărire', mini_close: 'Închide',
   set_general: 'General', set_player: 'Player', set_playlist: 'Liste', set_account: 'Cont',
   language: 'Limbă', lang_value: 'Română',
   sections_visibility: 'Arată / ascunde secțiunile de acasă',
@@ -1238,7 +1547,20 @@ ro: {
   done: 'Gata', show_data: 'Arată detaliile', hide_data: 'Ascunde detaliile', saved_note: 'Salvat',
   edit_creds: 'Editați utilizatorul și parola', exit_app: 'Ieși din aplicație',
   logout: 'Deconectare', expiry_label: 'Sfârșitul abonamentului', account_label: 'Cont',
-  version: 'Versiune'
+  version: 'Versiune',
+  greet_morning: 'Bună dimineața',
+  greet_evening: 'Bună seara',
+  reload: 'Reîncarcă',
+  continue_colon: 'Continuă: ',
+  contact_whatsapp: 'Contact WhatsApp',
+  expiry_date_colon: 'Data expirării: ',
+  side_recent: 'Adăugate recent',
+  sort_default: 'Implicit',
+  sort_az: 'A-Z',
+  pick_section: 'Alege o secțiune',
+  scan_download: 'Scanează pentru a descărca aplicația',
+  watch_now: 'Vizionează acum',
+  start_over: 'De la început'
 },
 hu: {
   loading: 'Betöltés…', verifying: 'Előfizetés ellenőrzése…', checking: 'Ellenőrzés…',
@@ -1275,8 +1597,9 @@ hu: {
   play_error: 'Ez a tartalom nem játszható le — nyomja meg a Vissza gombot, és próbálja újra',
   audio_only: 'Hangcsatorna — hang kép nélkül',
   live: 'ÉLŐ', play: 'Lejátszás', pause: 'Szünet',
-  volume: 'Hangerő', brightness: 'Fényerő', speed: 'Sebesség', reset: 'Visszaállítás',
+  volume: 'Hangerő', brightness: 'Fényerő', reset: 'Visszaállítás',
   resumed_from: 'Folytatva innen: ',
+  mini_shrink: 'Kicsinyítés', mini_grow: 'Nagyítás', mini_close: 'Bezárás',
   set_general: 'Általános', set_player: 'Lejátszó', set_playlist: 'Listák', set_account: 'Fiók',
   language: 'Nyelv', lang_value: 'Magyar',
   sections_visibility: 'Kezdőrészek mutatása / elrejtése',
@@ -1290,7 +1613,20 @@ hu: {
   done: 'Kész', show_data: 'Adatok mutatása', hide_data: 'Adatok elrejtése', saved_note: 'Mentve',
   edit_creds: 'Felhasználónév és jelszó szerkesztése', exit_app: 'Kilépés az alkalmazásból',
   logout: 'Kijelentkezés', expiry_label: 'Előfizetés vége', account_label: 'Fiók',
-  version: 'Verzió'
+  version: 'Verzió',
+  greet_morning: 'Jó reggelt',
+  greet_evening: 'Jó estét',
+  reload: 'Frissítés',
+  continue_colon: 'Folytatás: ',
+  contact_whatsapp: 'WhatsApp kapcsolat',
+  expiry_date_colon: 'Lejárat: ',
+  side_recent: 'Nemrég hozzáadva',
+  sort_default: 'Alapértelmezett',
+  sort_az: 'A-Z',
+  pick_section: 'Válassz szekciót',
+  scan_download: 'Olvasd be az app letöltéséhez',
+  watch_now: 'Nézd meg most',
+  start_over: 'Elejéről'
 },
 cs: {
   loading: 'Načítání…', verifying: 'Ověřování předplatného…', checking: 'Kontrola…',
@@ -1327,8 +1663,9 @@ cs: {
   play_error: 'Tento obsah se nepodařilo přehrát — stiskněte Zpět a zkuste to znovu',
   audio_only: 'Zvukový kanál — zvuk bez obrazu',
   live: 'ŽIVĚ', play: 'Přehrát', pause: 'Pauza',
-  volume: 'Hlasitost', brightness: 'Jas', speed: 'Rychlost', reset: 'Resetovat',
+  volume: 'Hlasitost', brightness: 'Jas', reset: 'Resetovat',
   resumed_from: 'Pokračuje od ',
+  mini_shrink: 'Zmenšit', mini_grow: 'Zvětšit', mini_close: 'Zavřít',
   set_general: 'Obecné', set_player: 'Přehrávač', set_playlist: 'Seznamy', set_account: 'Účet',
   language: 'Jazyk', lang_value: 'Čeština',
   sections_visibility: 'Zobrazit / skrýt části domovské obrazovky',
@@ -1342,7 +1679,20 @@ cs: {
   done: 'Hotovo', show_data: 'Zobrazit údaje', hide_data: 'Skrýt údaje', saved_note: 'Uloženo',
   edit_creds: 'Upravit jméno a heslo', exit_app: 'Ukončit aplikaci',
   logout: 'Odhlásit se', expiry_label: 'Konec předplatného', account_label: 'Účet',
-  version: 'Verze'
+  version: 'Verze',
+  greet_morning: 'Dobré ráno',
+  greet_evening: 'Dobrý večer',
+  reload: 'Načíst znovu',
+  continue_colon: 'Pokračovat: ',
+  contact_whatsapp: 'Kontakt WhatsApp',
+  expiry_date_colon: 'Platnost do: ',
+  side_recent: 'Nedávno přidané',
+  sort_default: 'Výchozí',
+  sort_az: 'A-Z',
+  pick_section: 'Vyberte sekci',
+  scan_download: 'Naskenujte pro stažení aplikace',
+  watch_now: 'Sledovat nyní',
+  start_over: 'Od začátku'
 }
 ,
 da: {
@@ -1380,8 +1730,9 @@ da: {
   play_error: 'Kunne ikke afspille dette indhold — tryk på Tilbage og prøv igen',
   audio_only: 'Lydkanal — lyd uden billede',
   live: 'LIVE', play: 'Afspil', pause: 'Pause',
-  volume: 'Lydstyrke', brightness: 'Lysstyrke', speed: 'Hastighed', reset: 'Nulstil',
+  volume: 'Lydstyrke', brightness: 'Lysstyrke', reset: 'Nulstil',
   resumed_from: 'Genoptaget fra ',
+  mini_shrink: 'Formindsk', mini_grow: 'Forstør', mini_close: 'Luk',
   set_general: 'Generelt', set_player: 'Afspiller', set_playlist: 'Lister', set_account: 'Konto',
   language: 'Sprog', lang_value: 'Dansk',
   sections_visibility: 'Vis / skjul sektioner på startskærmen',
@@ -1395,7 +1746,20 @@ da: {
   done: 'Færdig', show_data: 'Vis oplysninger', hide_data: 'Skjul oplysninger', saved_note: 'Gemt',
   edit_creds: 'Rediger brugernavn & adgangskode', exit_app: 'Afslut appen',
   logout: 'Log ud', expiry_label: 'Abonnementets slutning', account_label: 'Konto',
-  version: 'Version'
+  version: 'Version',
+  greet_morning: 'Godmorgen',
+  greet_evening: 'Godaften',
+  reload: 'Genindlæs',
+  continue_colon: 'Fortsæt: ',
+  contact_whatsapp: 'WhatsApp-kontakt',
+  expiry_date_colon: 'Udløbsdato: ',
+  side_recent: 'Nyligt tilføjet',
+  sort_default: 'Standard',
+  sort_az: 'A-Z',
+  pick_section: 'Vælg sektion',
+  scan_download: 'Scan for at downloade appen',
+  watch_now: 'Se nu',
+  start_over: 'Forfra'
 },
 fi: {
   loading: 'Ladataan…', verifying: 'Tarkistetaan tilausta…', checking: 'Tarkistetaan…',
@@ -1432,8 +1796,9 @@ fi: {
   play_error: 'Tätä sisältöä ei voitu toistaa — paina Takaisin ja yritä uudelleen',
   audio_only: 'Äänikanava — ääni ilman kuvaa',
   live: 'LIVE', play: 'Toista', pause: 'Tauko',
-  volume: 'Äänenvoimakkuus', brightness: 'Kirkkaus', speed: 'Nopeus', reset: 'Nollaa',
+  volume: 'Äänenvoimakkuus', brightness: 'Kirkkaus', reset: 'Nollaa',
   resumed_from: 'Jatkettiin kohdasta ',
+  mini_shrink: 'Pienennä', mini_grow: 'Suurenna', mini_close: 'Sulje',
   set_general: 'Yleiset', set_player: 'Soitin', set_playlist: 'Listat', set_account: 'Tili',
   language: 'Kieli', lang_value: 'Suomi',
   sections_visibility: 'Näytä / piilota aloituksen osiot',
@@ -1447,7 +1812,20 @@ fi: {
   done: 'Valmis', show_data: 'Näytä tiedot', hide_data: 'Piilota tiedot', saved_note: 'Tallennettu',
   edit_creds: 'Muokkaa käyttäjänimeä & salasanaa', exit_app: 'Poistu sovelluksesta',
   logout: 'Kirjaudu ulos', expiry_label: 'Tilauksen päättyminen', account_label: 'Tili',
-  version: 'Versio'
+  version: 'Versio',
+  greet_morning: 'Hyvää huomenta',
+  greet_evening: 'Hyvää iltaa',
+  reload: 'Lataa uudelleen',
+  continue_colon: 'Jatka: ',
+  contact_whatsapp: 'WhatsApp-yhteys',
+  expiry_date_colon: 'Päättymispäivä: ',
+  side_recent: 'Äskettäin lisätyt',
+  sort_default: 'Oletus',
+  sort_az: 'A-Z',
+  pick_section: 'Valitse osio',
+  scan_download: 'Lataa sovellus skannaamalla',
+  watch_now: 'Katso nyt',
+  start_over: 'Alusta'
 },
 he: {
   loading: 'טוען…', verifying: 'מאמת את המנוי…', checking: 'בודק…',
@@ -1484,8 +1862,9 @@ he: {
   play_error: 'לא ניתן לנגן תוכן זה — לחצו על חזרה ונסו שוב',
   audio_only: 'ערוץ שמע — קול ללא תמונה',
   live: 'חי', play: 'ניגון', pause: 'השהיה',
-  volume: 'עוצמת קול', brightness: 'בהירות', speed: 'מהירות', reset: 'איפוס',
+  volume: 'עוצמת קול', brightness: 'בהירות', reset: 'איפוס',
   resumed_from: 'המשיך מ',
+  mini_shrink: 'מזעור', mini_grow: 'הגדלה', mini_close: 'סגירה',
   set_general: 'כללי', set_player: 'נגן', set_playlist: 'רשימות', set_account: 'חשבון',
   language: 'שפה', lang_value: 'עברית',
   sections_visibility: 'הצגה / הסתרה של חלקי הבית',
@@ -1499,7 +1878,20 @@ he: {
   done: 'בוצע', show_data: 'הצגת פרטים', hide_data: 'הסתרת פרטים', saved_note: 'נשמר',
   edit_creds: 'עריכת שם משתמש וסיסמה', exit_app: 'יציאה מהאפליקציה',
   logout: 'התנתקות', expiry_label: 'סיום המנוי', account_label: 'חשבון',
-  version: 'גרסה'
+  version: 'גרסה',
+  greet_morning: 'בוקר טוב',
+  greet_evening: 'ערב טוב',
+  reload: 'רענן',
+  continue_colon: 'המשך צפייה: ',
+  contact_whatsapp: 'יצירת קשר בוואטסאפ',
+  expiry_date_colon: 'תאריך תפוגה: ',
+  side_recent: 'נוספו לאחרונה',
+  sort_default: 'ברירת מחדל',
+  sort_az: 'A-Z',
+  pick_section: 'בחר מדור',
+  scan_download: 'סרוק להורדת האפליקציה',
+  watch_now: 'צפה עכשיו',
+  start_over: 'מההתחלה'
 },
 fa: {
   loading: 'در حال بارگذاری…', verifying: 'در حال بررسی اشتراک…', checking: 'در حال بررسی…',
@@ -1536,8 +1928,9 @@ fa: {
   play_error: 'پخش این محتوا ممکن نشد — بازگشت را بزنید و دوباره تلاش کنید',
   audio_only: 'شبکهٔ صوتی — صدا بدون تصویر',
   live: 'زنده', play: 'پخش', pause: 'مکث',
-  volume: 'صدا', brightness: 'روشنایی', speed: 'سرعت', reset: 'بازنشانی',
+  volume: 'صدا', brightness: 'روشنایی', reset: 'بازنشانی',
   resumed_from: 'ادامه از ',
+  mini_shrink: 'کوچک کردن', mini_grow: 'بزرگ کردن', mini_close: 'بستن',
   set_general: 'عمومی', set_player: 'پخش‌کننده', set_playlist: 'فهرست‌ها', set_account: 'حساب',
   language: 'زبان', lang_value: 'فارسی',
   sections_visibility: 'نمایش / پنهان کردن بخش‌های خانه',
@@ -1551,7 +1944,20 @@ fa: {
   done: 'انجام شد', show_data: 'نمایش جزئیات', hide_data: 'پنهان کردن جزئیات', saved_note: 'ذخیره شد',
   edit_creds: 'ویرایش نام کاربری و گذرواژه', exit_app: 'خروج از برنامه',
   logout: 'خروج از حساب', expiry_label: 'پایان اشتراک', account_label: 'حساب',
-  version: 'نسخه'
+  version: 'نسخه',
+  greet_morning: 'صبح بخیر',
+  greet_evening: 'عصر بخیر',
+  reload: 'بارگذاری مجدد',
+  continue_colon: 'ادامه تماشا: ',
+  contact_whatsapp: 'تماس واتس‌اپ',
+  expiry_date_colon: 'تاریخ انقضا: ',
+  side_recent: 'اخیراً اضافه شده',
+  sort_default: 'پیش‌فرض',
+  sort_az: 'A-Z',
+  pick_section: 'یک بخش انتخاب کنید',
+  scan_download: 'برای دانلود برنامه اسکن کنید',
+  watch_now: 'همین حالا ببین',
+  start_over: 'از ابتدا'
 },
 bn: {
   loading: 'লোড হচ্ছে…', verifying: 'সাবস্ক্রিপশন যাচাই করা হচ্ছে…', checking: 'যাচাই করা হচ্ছে…',
@@ -1588,8 +1994,9 @@ bn: {
   play_error: 'এই কনটেন্ট চালানো যায়নি — ফিরুন চেপে আবার চেষ্টা করুন',
   audio_only: 'অডিও চ্যানেল — ছবি ছাড়া শুধু শব্দ',
   live: 'লাইভ', play: 'চালান', pause: 'বিরতি',
-  volume: 'শব্দ', brightness: 'উজ্জ্বলতা', speed: 'গতি', reset: 'রিসেট',
+  volume: 'শব্দ', brightness: 'উজ্জ্বলতা', reset: 'রিসেট',
   resumed_from: 'এখান থেকে আবার শুরু: ',
+  mini_shrink: 'ছোট করুন', mini_grow: 'বড় করুন', mini_close: 'বন্ধ করুন',
   set_general: 'সাধারণ', set_player: 'প্লেয়ার', set_playlist: 'তালিকা', set_account: 'অ্যাকাউন্ট',
   language: 'ভাষা', lang_value: 'বাংলা',
   sections_visibility: 'হোমের অংশ দেখান / লুকান',
@@ -1603,13 +2010,35 @@ bn: {
   done: 'হয়েছে', show_data: 'তথ্য দেখান', hide_data: 'তথ্য লুকান', saved_note: 'সংরক্ষিত হয়েছে',
   edit_creds: 'ব্যবহারকারীর নাম ও পাসওয়ার্ড সম্পাদনা', exit_app: 'অ্যাপ থেকে বের হন',
   logout: 'সাইন আউট', expiry_label: 'সাবস্ক্রিপশনের শেষ', account_label: 'অ্যাকাউন্ট',
-  version: 'সংস্করণ'
+  version: 'সংস্করণ',
+  greet_morning: 'সুপ্রভাত',
+  greet_evening: 'শুভ সন্ধ্যা',
+  reload: 'রিলোড',
+  continue_colon: 'চালিয়ে যান: ',
+  contact_whatsapp: 'WhatsApp যোগাযোগ',
+  expiry_date_colon: 'মেয়াদ শেষ: ',
+  side_recent: 'সম্প্রতি যোগ করা',
+  sort_default: 'ডিফল্ট',
+  sort_az: 'A-Z',
+  pick_section: 'বিভাগ বেছে নিন',
+  scan_download: 'অ্যাপ ডাউনলোড করতে স্ক্যান করুন',
+  watch_now: 'এখনই দেখুন',
+  start_over: 'শুরু থেকে'
 }
 
 };
 function t(key) {
   var s = STRINGS[lang] && STRINGS[lang][key];
   return (typeof s === 'string') ? s : (STRINGS.ar[key] || key);
+}
+/* v1.3.16 (addendum 14): chip duration in hours+minutes, the
+   reference app's style — «2س 33د» / "2h 33m"; under an hour it
+   is minutes only («33د» / "33m") */
+function fmtDurHM(secs) {
+  var m = Math.round((Number(secs) || 0) / 60);
+  var h = Math.floor(m / 60); m = m % 60;
+  if (lang === 'ar') return h > 0 ? (h + 'س ' + m + 'د') : (m + 'د');
+  return h > 0 ? (h + 'h ' + m + 'm') : (m + 'm');
 }
 function fmtTime(sec) {
   sec = Math.max(0, Math.floor(Number(sec) || 0));
@@ -1648,10 +2077,39 @@ function applyHomeSections() {
    wesaltv_resume_v1: { accountKey: { itemKey: {pos, dur} } } — itemKey
    is 'movies|<stream_id>' or 'episode|<episode_id>'; live never resumes. */
 var RESUME_KEY = 'wesaltv_resume_v1';
+/* v1.3.15 (items 4 + 5d): ONE builder for every resume key, used
+   by the player, the detail page, the episode rows and the home
+   pill alike — the key can no longer drift between the write
+   sites and the read sites. Entries also carry a save timestamp
+   (ts): the home continue pill is «the LAST thing you played»,
+   which is a property of the saves, not of the history order. */
+function resumeKeyFor(kind, id) { return kind + '|' + String(id); }
 function resumeEntry(key) {
   if (!key || !settings.resume) return null;
   var per = loadStore(RESUME_KEY)[accountKey()] || {};
   return per[key] || null;
+}
+/* tolerant read: the direct key first; on a miss, scan the
+   account's bucket for the same kind with a numerically equal id
+   (server payloads are not consistent about id forms — number vs
+   string vs zero-padded — between their list and info endpoints,
+   and a form drift must not orphan a saved position). Returns
+   {e, key} or null. */
+function resumeLookup(key) {
+  var e = resumeEntry(key);
+  if (e) return { e: e, key: key };
+  if (!key || !settings.resume) return null;
+  var bar = key.indexOf('|');
+  if (bar < 0) return null;
+  var prefix = key.slice(0, bar + 1), want = Number(key.slice(bar + 1));
+  if (!isFinite(want)) return null;
+  var per = loadStore(RESUME_KEY)[accountKey()] || {};
+  for (var k in per) {
+    if (k.indexOf(prefix) === 0 && Number(k.slice(prefix.length)) === want && per[k]) {
+      return { e: per[k], key: k };
+    }
+  }
+  return null;
 }
 function resumeSave(key, pos, dur) {
   if (!key || !settings.resume || !isFinite(pos) || pos <= 0) return;
@@ -1659,10 +2117,13 @@ function resumeSave(key, pos, dur) {
      not a resume point — clear any older entry instead of saving,
      so re-entering starts from 0 */
   if (dur > 0 && isFinite(dur) && pos >= dur * 0.95) { resumeClear(key); return; }
+  /* v1.3.15: never persist a sub-second floor (the periodic tick
+     used to stamp {pos:0} entries at playback start) */
+  if (Math.floor(pos) < 1) return;
   var all = loadStore(RESUME_KEY);
   var k = accountKey();
   var per = all[k] || {};
-  per[key] = { pos: Math.floor(pos), dur: Math.floor(dur || 0) };
+  per[key] = { pos: Math.floor(pos), dur: Math.floor(dur || 0), ts: Date.now() };
   all[k] = per;
   saveStore(RESUME_KEY, all);
 }
@@ -1676,7 +2137,7 @@ function resumeClear(key) {
 /* v1.3.7 (item 4): the running build, stamped visibly in Settings
    (and kept in step with appinfo.json / build_ipk.py) so the
    owner's photos prove which version is on the TV */
-var APP_VERSION = '1.3.9';
+var APP_VERSION = '1.3.16';
 function renderVersionStamp() {
   var el = $('set-version');
   if (el) el.textContent = t('version') + ' ' + APP_VERSION;
@@ -1776,10 +2237,33 @@ function resetCatalog() {
   allLoaded: { live: false, movies: false, series: false } };
   seriesInfoCache = {};
 }
-var browse = { kind: 'live', catId: 'all', view: 'cat', pendingSport: false };
+var browse = { kind: 'live', catId: 'all', view: 'cat', pendingSport: false, sport: false };
 var browseRestoreKey = null;     // focus identity saved when browse DOM is torn down
-/* v1.3.0: sorting was removed entirely at the owner's request — items
-   always stay in the server's default order. */
+/* v1.3.14: the header sort toggle — false = the server's default
+   order (the v1.3.0 standing behavior), true = A-Z by DISPLAYED
+   title. Per-session only, never persisted: every app start opens
+   on the server order again. */
+var browseSortAz = false;
+function renderSortBtn() {
+  var b = $('browse-sort');
+  if (b) b.textContent = browseSortAz ? t('sort_az') : t('sort_default');
+}
+/* A-Z by the DISPLAYED (localized) title; the sort is stable —
+   equal titles keep their server order (index tiebreak, this
+   engine's Array.sort is not guaranteed stable) */
+function sortItemsAz(items, kind) {
+  var deco = [];
+  for (var i = 0; i < items.length; i++) {
+    deco.push({ it: items[i], i: i, nm: localizeItemName(items[i].name, kind, items[i].category_id) });
+  }
+  deco.sort(function (a, b) {
+    var d = a.nm < b.nm ? -1 : (a.nm > b.nm ? 1 : 0);
+    return d !== 0 ? d : a.i - b.i;
+  });
+  var out = [];
+  for (var j = 0; j < deco.length; j++) out.push(deco[j].it);
+  return out;
+}
 var currentSeries = null;
 var lastFocus = {};              // screenId -> element
 
@@ -1814,7 +2298,66 @@ function resetNav() { navStack = []; }
 var FAVS_KEY = 'wesaltv_favs_v1';
 var HIST_KEY = 'wesaltv_history_v1';
 var favIndex = {};               // "kind|id" -> true, for the live account
-function accountKey() { return session ? (session.server + '|' + session.username) : ''; }
+/* v1.3.16 (addendum 10a): the bucket key is CANONICAL — the server
+   is normalized (trailing slashes / scheme / case folded) and OUR
+   gateway's long Supabase URL and short workers.dev URL are ONE
+   account. A fresh login (normalized short URL) and a saved-
+   account auto-login restored from an older install (long URL)
+   therefore read and write the SAME favorites/history/resume
+   bucket; before this, the two spellings silently orphaned every
+   bucket the other spelling had written. */
+function canonicalServerKey(u) {
+  var srv = normalizeServerUrl(u == null ? '' : u);
+  return isOurGateway(srv) ? DEFAULT_SERVER : srv;
+}
+function accountKey() {
+  return session ? (canonicalServerKey(session.server) + '|' +
+    String(session.username == null ? '' : session.username).replace(/\s+/g, '')) : '';
+}
+/* v1.3.16 (addendum 10a): merge buckets written under LEGACY
+   spellings of this same account (old gateway URL, trailing
+   slash, un-normalized paste) into the canonical bucket, then
+   drop the legacy keys. Runs on every app entry; a no-op when
+   only the canonical bucket exists. History merges dedupe by
+   snapshot identity (canonical entries first — they are the
+   newest), resume keeps the entry with the newer save stamp. */
+function mergeLegacyBuckets() {
+  if (!session) return;
+  var ck = accountKey();
+  var user = String(session.username == null ? '' : session.username).replace(/\s+/g, '');
+  var stores = [FAVS_KEY, HIST_KEY, RESUME_KEY];
+  for (var si = 0; si < stores.length; si++) {
+    var all = loadStore(stores[si]);
+    var changed = false;
+    for (var key in all) {
+      if (key === ck) continue;
+      var bar = key.lastIndexOf('|');
+      if (bar < 0) continue;
+      if (key.slice(bar + 1).replace(/\s+/g, '') !== user) continue;
+      if (canonicalServerKey(key.slice(0, bar)) + '|' + user !== ck) continue;
+      if (stores[si] === RESUME_KEY) {
+        var dst = all[ck] || {}, src = all[key] || {};
+        for (var ik in src) {
+          if (!dst[ik] || (src[ik].ts || 0) > (dst[ik].ts || 0)) dst[ik] = src[ik];
+        }
+        all[ck] = dst;
+      } else {
+        var cur = Object.prototype.toString.call(all[ck]) === '[object Array]' ? all[ck] : [];
+        var leg = Object.prototype.toString.call(all[key]) === '[object Array]' ? all[key] : [];
+        for (var li = 0; li < leg.length; li++) {
+          var dup = false;
+          for (var ci = 0; ci < cur.length; ci++) if (sameSnapEntry(cur[ci], leg[li])) { dup = true; break; }
+          if (!dup) cur.push(leg[li]);
+        }
+        if (stores[si] === HIST_KEY && cur.length > 30) cur.length = 30;
+        all[ck] = cur;
+      }
+      delete all[key];
+      changed = true;
+    }
+    if (changed) saveStore(stores[si], all);
+  }
+}
 function loadStore(key) {
   try {
     var raw = localStorage.getItem(key);
@@ -1937,7 +2480,8 @@ function seriesUrl(id, ext) { return apiBase() + '/series/' + encodeURIComponent
 
 /* ---------------- screens & focus ---------------- */
 var SCREENS = ['screen-splash', 'screen-accounts', 'screen-add-account', 'screen-home', 'screen-browse',
-               'screen-episodes', 'screen-search', 'screen-settings', 'screen-edit-account', 'screen-player'];
+               'screen-episodes', 'screen-search', 'screen-settings', 'screen-edit-account', 'screen-player',
+               'screen-detail'];
 var activeScreen = 'screen-splash';
 var focusedEl = null;
 
@@ -1971,10 +2515,20 @@ function showScreen(id) {
   hidePanels();
   clearHeavyDom(id);
   for (var i = 0; i < SCREENS.length; i++) {
-    $(SCREENS[i]).className = 'screen' + (SCREENS[i] === 'screen-player' ? ' player-screen' : '') +
+    /* v1.3.12: while the mini player is up, the player screen keeps
+       its 'mini' class through every screen switch — the class IS
+       the mini frame now (the <video> never leaves this screen) */
+    $(SCREENS[i]).className = 'screen' + (SCREENS[i] === 'screen-player' ? ' player-screen' + (miniActive ? ' mini' : '') : '') +
       (SCREENS[i] === id ? ' active' : '');
   }
   activeScreen = id;
+  /* v1.3.14: returning Home re-evaluates the continue-watching
+     pill (a play elsewhere may have created/cleared a resume) */
+  if (id === 'screen-home') refreshContinuePill();
+  /* v1.3.14: returning to the detail page re-renders it — a play
+     may have moved/wiped its resume point or toggled its favorite
+     while the player was up */
+  if (id === 'screen-detail') renderDetail();
   /* audit fix: dropping the tracked element without removing its
      .focused class leaked a stale focus ring onto the hidden screen
      at EVERY switch (two rings could show on return) */
@@ -1995,6 +2549,16 @@ function focusablesIn(screenId) {
     var el = nodes[i];
     if (el.offsetParent !== null || el === document.activeElement) out.push(el);
   }
+  /* v1.3.11 (item 4): while the mini player floats above the
+     screens, its frame and buttons are extra focus stops appended
+     to the active screen's list (focusCacheKey carries the mini
+     flag, so the geometry cache rebuilds when it toggles) */
+  if (miniActive) {
+    var mEls = [$('mini-frame'), $('mini-x'), $('mini-grow'), $('mini-close')];
+    for (var k = 0; k < mEls.length; k++) {
+      if (mEls[k] && mEls[k].offsetParent !== null) out.push(mEls[k]);
+    }
+  }
   return out;
 }
 function firstFocusable(screenId) {
@@ -2007,7 +2571,10 @@ function firstContentFocusable(screenId) {
   var list = focusablesIn(screenId);
   for (var i = 0; i < list.length; i++) {
     if (!list[i].classList.contains('back-btn') && !list[i].classList.contains('chev-btn') &&
-        !list[i].classList.contains('bar-back')) return list[i];
+        !list[i].classList.contains('bar-back') &&
+        /* v1.3.14: the home top-bar icon buttons are chrome, not
+           content — Home keeps opening on its first hero tile */
+        !list[i].classList.contains('hic-btn')) return list[i];
   }
   return list.length ? list[0] : null;
 }
@@ -2031,6 +2598,14 @@ function setFocus(el, viaNav) {
   }
   if (focusedEl) focusedEl.classList.remove('focused');
   focusedEl = el;
+  /* v1.3.12: the mini player's buttons show only while mini is up
+     AND focus is inside the player screen (Chromium 53 has no
+     :focus-within) */
+  var psEl = $('screen-player');
+  if (psEl) {
+    if (el && miniActive && psEl.contains(el)) psEl.classList.add('has-focus');
+    else psEl.classList.remove('has-focus');
+  }
   if (el) {
     el.classList.add('focused');
     lastFocus[activeScreen] = el;
@@ -2081,7 +2656,11 @@ function focusCacheKey() {
   var bar = $('player-bar'), rt = $('player-retry');
   return activeScreen + '|' + domGen + '|' + (popupMode || '') + '|' + (openPanel || '') + '|' +
     (bar && bar.className.indexOf('open') >= 0 ? '1' : '0') + '|' +
-    (rt && rt.className.indexOf('hidden') < 0 ? '1' : '0');
+    (rt && rt.className.indexOf('hidden') < 0 ? '1' : '0') + '|' + (miniActive ? 'm1' : 'm0') + '|' +
+    /* the mini buttons only become visible (hence focusable) once
+       focus lands inside the mini screen — the geometry cache must
+       rebuild at exactly that moment or they can never be reached */
+    ((focusedEl && $('screen-player') && $('screen-player').contains(focusedEl)) ? 'f1' : 'f0');
 }
 /* the scroll container a focusable lives in (geometry is cached
    relative to it, so the cache survives focus-follow scrolling) */
@@ -2168,32 +2747,196 @@ function doAuth(server, user, pass) {
     return { ok: false, reason: 'auth' };
   }, function () { return { ok: false, reason: 'network' }; });
 }
+/* v1.3.14: the home expiry line — «تاريخ الانتهاء: DD-MM-YYYY» in
+   the footer's far corner; hidden entirely when the expiry is
+   unknown (no exp captured from the auth response) */
+function fmtExpiryDash(exp) {
+  if (!exp) return '';
+  var d = new Date(exp * 1000);
+  if (d.getFullYear() >= 2100) return t('lifetime_short');
+  return pad2(d.getDate()) + '-' + pad2(d.getMonth() + 1) + '-' + d.getFullYear();
+}
 function updateHomeFooter() {
   if (!session) return;
+  checkHomeQr();
   $('home-account').textContent = t('account_colon') + (session.name || session.username);
-  var ex = fmtExpiry(session.exp);
-  $('home-expire').textContent = t('expires_colon') + (ex === t('lifetime') ? t('lifetime_short') : ex);
+  var exTxt = fmtExpiryDash(session.exp);
+  var exEl = $('home-expire');
+  exEl.textContent = exTxt ? (t('expiry_date_colon') + exTxt) : '';
+  exEl.style.display = exTxt ? '' : 'none';
+  updateGreeting();
+  refreshContinuePill();
+}
+/* v1.3.14: the greeting line under the wordmark — time-aware
+   (صباح الخير before noon, مساء الخير from noon on) + the ACTIVE
+   account's name (its label when set, else its username) */
+function updateGreeting() {
+  var el = $('home-greet');
+  if (!el) return;
+  if (!session) { el.textContent = ''; return; }
+  var h = new Date().getHours();
+  var g = h < 12 ? t('greet_morning') : t('greet_evening');
+  el.textContent = g + (RTL_LANGS[lang] ? '، ' : ', ') + (session.name || session.username);
 }
 function enterApp() {
   resetNav();
+  /* v1.3.16 (addendum 10a): fold any legacy-spelling buckets into
+     the canonical one BEFORE anything reads favorites/history/
+     resume for this session */
+  mergeLegacyBuckets();
   updateHomeFooter();
   applyHomeSections();
   loadFavIndex();
   showScreen('screen-home');
   loadCatalog();
 }
-/* home top-bar clock (locale follows the UI language, plain fallback) */
+/* home top-bar clock (v1.3.14: HH:MM in its own element, the date
+   under it; locale follows the UI language, plain fallback). The
+   greeting rides the same tick so it flips at noon/midnight. */
 function updateClock() {
   var el = $('home-clock');
   if (!el) return;
   var now = new Date();
-  var loc = LANG_LOCALES[lang] || 'en-GB';
-  var ts, ds;
-  try { ts = now.toLocaleTimeString(loc); } catch (e) { ts = pad2(now.getHours()) + ':' + pad2(now.getMinutes()); }
-  try { ds = now.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
-  catch (e) { ds = pad2(now.getDate()) + '/' + pad2(now.getMonth() + 1) + '/' + now.getFullYear(); }
-  el.textContent = ds + ' • ' + ts;
+  /* v1.3.16 (addendum 7): 12-hour clock — «9:51 م» / «9:51 ص» in
+     the Arabic UI, AM/PM everywhere else */
+  var h24 = now.getHours();
+  var suffix = (lang === 'ar') ? (h24 < 12 ? 'ص' : 'م') : (h24 < 12 ? 'AM' : 'PM');
+  var h12 = h24 % 12; if (h12 === 0) h12 = 12;
+  el.textContent = h12 + ':' + pad2(now.getMinutes()) + ' ' + suffix;
+  var dEl = $('home-date');
+  if (dEl) {
+    var loc = LANG_LOCALES[lang] || 'en-GB';
+    var ds;
+    try { ds = now.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+    catch (e) { ds = pad2(now.getDate()) + '/' + pad2(now.getMonth() + 1) + '/' + now.getFullYear(); }
+    dEl.textContent = ds;
+  }
+  updateGreeting();
 }
+/* ---------------- home side column (v1.3.14) ----------------
+   «أكمل المشاهدة» pill: shown ONLY when a resumable VOD item
+   exists — a resume-store entry (movies|<id> / episode|<id>) that
+   also appears in the watch history (which supplies its title).
+   v1.3.15: the entry with the newest SAVE TIMESTAMP wins, across
+   movies AND series episodes alike; an episode is named
+   «Series — Episode» (its snapshot title) and clicking resumes
+   that exact episode. Clicking plays the item directly;
+   playMedia's resume bookkeeping applies the saved position. */
+var continueItem = null;         // {snap, key, pos, dur}
+function findContinueItem() {
+  if (!session || !settings.resume) return null;
+  /* v1.3.15 (item 4): the pill is the LAST PLAYED item — the
+     valid resume entry with the newest save timestamp wins
+     (playing film B after film A replaces A, always). Entries
+     saved before timestamps existed carry ts 0 and stay
+     eligible; the title/URL data comes from the history
+     snapshot (the catalog item is the fallback for a movie
+     whose snapshot aged out of the history cap). */
+  var per = loadStore(RESUME_KEY)[accountKey()] || {};
+  var hist = storeList(HIST_KEY);
+  var best = null;
+  for (var key in per) {
+    var kind = key.indexOf('episode|') === 0 ? 'episode' : (key.indexOf('movies|') === 0 ? 'movies' : null);
+    if (!kind) continue;
+    var e = per[key];
+    if (!e || !(e.pos >= 15) || (e.dur && e.pos >= e.dur * 0.95)) continue;
+    var id = key.slice(kind.length + 1);
+    var sn = null;
+    for (var i = 0; i < hist.length; i++) {
+      if (hist[i].kind === kind && Number(hist[i].id) === Number(id)) { sn = hist[i]; break; }
+    }
+    if (!sn && kind === 'movies') {
+      var it = findItem('movies', id);
+      if (it) sn = { kind: 'movies', id: String(it.stream_id), name: it.name,
+                     logo: it.stream_icon || '', cat: it.category_id != null ? it.category_id : null };
+    }
+    if (!sn) continue;             /* an episode with no snapshot has no URL to play */
+    var ts = Number(e.ts) || 0;
+    if (!best || ts > best.ts) best = { snap: sn, key: key, pos: e.pos, dur: e.dur || 0, ts: ts };
+  }
+  return best;
+}
+function refreshContinuePill() {
+  var pill = $('home-continue');
+  if (!pill) return;
+  continueItem = findContinueItem();
+  if (!continueItem) { pill.style.display = 'none'; return; }
+  var sn = continueItem.snap;
+  var disp = sn.kind === 'episode' ? sn.name : localizeItemName(sn.name, 'movies', sn.cat);
+  $('home-continue-label').textContent = t('continue_colon') + disp;
+  var pct = continueItem.dur > 0 ? Math.max(0, Math.min(100, Math.round(continueItem.pos / continueItem.dur * 100))) : 0;
+  $('home-continue-fill').style.width = pct + '%';
+  pill.style.display = '';
+}
+function onContinueClick() {
+  var c = continueItem;
+  if (!c) return;
+  var sn = c.snap;
+  if (sn.kind === 'episode') {
+    playMedia({ title: sn.name, url: sn.url, type: sn.type || 'mp4', hist: sn, resumeKey: c.key });
+    return;
+  }
+  var it = findItem('movies', sn.id);
+  if (it) {
+    playMedia({ title: it.name, url: movieUrl(it.stream_id, it.container_extension), type: 'mp4',
+                hist: { kind: 'movies', id: String(it.stream_id), name: it.name,
+                        logo: it.stream_icon || '', cat: it.category_id != null ? it.category_id : null },
+                resumeKey: c.key });
+  } else {
+    playMedia({ title: sn.name, url: movieUrl(sn.id, 'mp4'), type: 'mp4', hist: sn, resumeKey: c.key });
+  }
+}
+/* v1.3.16 (addendum 6): the «المشاهدة الأخيرة» pill is RESTORED
+   at the owner's order (it was removed in v1.3.15; «المفضلة»
+   stays removed). History is PER-SECTION data (standing rule),
+   so the pill first asks WHICH section, then opens that
+   section's existing recent view — the v1.3.14 behavior. */
+var pickMode = null;             /* 'history' */
+var pickOpen = false;
+var pickReturnFocus = null;
+function openSectionPicker(mode) {
+  if (pickOpen) return;
+  pickOpen = true;
+  pickMode = mode;
+  pickReturnFocus = focusedEl;
+  $('pick-dialog').className = 'dialog-overlay open';
+  var first = $('pick-dialog').querySelector('.pick-opt');
+  if (first) setFocus(first);
+}
+function closeSectionPicker() {
+  if (!pickOpen) return;
+  pickOpen = false;
+  pickMode = null;
+  $('pick-dialog').className = 'dialog-overlay';
+  var tf = (pickReturnFocus && document.contains(pickReturnFocus) &&
+    pickReturnFocus.offsetParent !== null) ? pickReturnFocus : firstContentFocusable(activeScreen);
+  pickReturnFocus = null;
+  if (tf) setFocus(tf);
+}
+function onPickOptClick() {
+  var sec = this.getAttribute('data-sec');
+  var mode = pickMode;
+  pickOpen = false;
+  pickMode = null;
+  $('pick-dialog').className = 'dialog-overlay';
+  if (sec === 'sport') openBrowse('live', true); else openBrowse(sec);
+  if (mode) { browse.view = mode; renderBrowse(); }
+}
+/* v1.3.16: WhatsApp contact pill — the owner's own number, given
+   by him for public display in the app. On a phone/browser the
+   pill opens the wa.me chat; on webOS (the TV app) activation is
+   a no-op beyond focus — the TV app must never navigate away. */
+var WHATSAPP_NUMBER = '01027503464';
+var WHATSAPP_LINK = 'https://wa.me/201027503464';
+function isWebOS() {
+  var ua = (window.navigator && window.navigator.userAgent) || '';
+  return !!window.webOS || /webOS/i.test(ua);
+}
+function onWhatsAppClick() {
+  if (isWebOS()) return;
+  try { window.open(WHATSAPP_LINK, '_blank'); } catch (e) {}
+}
+
 /* ---------------- saved accounts ----------------
    localStorage "wesal_accounts": [{name, server, user, pass}] (ibocast-style).
    The live session keeps using LS_KEY; it is fed from the chosen account. */
@@ -2227,6 +2970,20 @@ function accountNameFor(server, user) {
     if (list[i].server === server && list[i].user === user) return list[i].name;
   }
   return '';
+}
+/* v1.3.14: the subscription expiry (exp_date from the login auth
+   response) is captured into the saved ACCOUNT RECORD too, not
+   only the live session — the home footer's «تاريخ الانتهاء» line
+   and any future surface read it from one place */
+function storeAccountExp(server, user, exp) {
+  if (!exp) return;
+  var list = loadAccounts();
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].server === server && list[i].user === user) {
+      if (list[i].exp !== exp) { list[i].exp = exp; saveAccounts(list); }
+      return;
+    }
+  }
 }
 function openAccounts(msg, push) {
   /* reached from Home/Settings it is a forward navigation (Back pops
@@ -2297,6 +3054,7 @@ function loginWithAccount(idx) {
   $('accounts-error').textContent = t('checking');
   doAuth(acc.server, acc.user, acc.pass).then(function (r) {
     if (r.ok) {
+      storeAccountExp(acc.server, acc.user, r.exp);   /* v1.3.14: exp into the record */
       startSession(acc, r.exp);
     } else {
       $('accounts-error').textContent = r.reason === 'network' ? t('net_error') : t('auth_error');
@@ -2509,7 +3267,7 @@ function doSaveAccount() {
   $('add-error').textContent = t('checking');
   doAuth(server, user, pass).then(function (r) {
     if (r.ok) {
-      var acc = { name: name, server: server, user: user, pass: pass };
+      var acc = { name: name, server: server, user: user, pass: pass, exp: r.exp };
       upsertAccount(acc);           /* saved only after a successful auth */
       $('add-error').textContent = '';
       startSession(acc, r.exp);
@@ -2539,10 +3297,13 @@ function setCats(kind, arr) {
 function slimItem(kind, raw) {
   if (!raw) return raw;
   if (kind === 'series') {
-    return { series_id: raw.series_id, name: raw.name, cover: raw.cover || '', category_id: raw.category_id };
+    return { series_id: raw.series_id, name: raw.name, cover: raw.cover || '', category_id: raw.category_id,
+             rating: raw.rating || '' };
   }
   var o = { stream_id: raw.stream_id, name: raw.name, stream_icon: raw.stream_icon || '', category_id: raw.category_id };
   if (raw.container_extension) o.container_extension = raw.container_extension;
+  /* v1.3.14: the rating rides along — VOD tiles badge it */
+  o.rating = raw.rating || '';
   return o;
 }
 /* v1.3.5: the v1.3.3 placeholder suppression (a poster URL shared by
@@ -2751,6 +3512,16 @@ var CAT_PHRASES = [
   [/^ar\s+classical\s+movies?$/i, 'أفلام عربية كلاسيكية'],
   [/^arabic\s+classical\s+movies?$/i, 'أفلام عربية كلاسيكية'],
   [/^ar\s+movies?\s+collections?$/i, 'مجموعات الأفلام العربية'],
+  /* v1.3.16 (addendum 12a): the owner's exact Show Plus shapes,
+     trailing copy numbers included — the number survives, the
+     Latin does not */
+  [/^ar\s+classic(al)?\s+movies?\s+(\d+)$/i, 'أفلام عربية كلاسيكية $2'],
+  [/^arabic\s+classic(al)?\s+movies?\s+(\d+)$/i, 'أفلام عربية كلاسيكية $2'],
+  [/^animation\s+movies?\s+dubbed\s+(\d+)$/i, 'أفلام رسوم متحركة مدبلجة $1'],
+  [/^latest\s+ar\s+movies?\s+(\d+)$/i, 'أحدث الأفلام العربية $1'],
+  [/^latest\s+arabic\s+movies?\s+(\d+)$/i, 'أحدث الأفلام العربية $1'],
+  [/^ar\s+movies?\s+collections?\s+(\d+)$/i, 'مجموعات الأفلام العربية $1'],
+  [/^arabic\s+movies?\s+collections?\s+(\d+)$/i, 'مجموعات الأفلام العربية $1'],
   [/^arabic\s+movies?\s+collections?$/i, 'مجموعات الأفلام العربية'],
   [/^movies?\s+library\s+(\d{4})$/i, 'أفلام أجنبية $1'],
   [/^series\s+library\s+(\d{4})$/i, 'مكتبة المسلسلات $1'],
@@ -3064,6 +3835,32 @@ function normName(s) {
     .replace(/\./g, '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
 }
 function R(k, ar, v) { return [k, ar, v ? v.split('|') : []]; }
+/* v1.3.10 (item 2a): channel-name DECORATION stripping. Foreign
+   panels decorate the same channel a dozen ways — «CBC HD»,
+   «[EG] Al Nahar», «beIN Sports FHD», «ON TV (Egypt)» — and the
+   1.3.8/1.3.9 matcher only knew the bare spellings, so on the
+   owner's Show Plus server most Live names matched NOTHING and
+   stayed in English («الحاجات في المباشر مكتوبة بالانجليزي زي ما
+   هي»). cleanChanName drops bracketed/parenthesised tags, pipe
+   tails and the standalone decoration tokens (HD/SD/FHD/UHD/4K/8K/
+   TV/Channel/قناة/قنوات); findNameEntry then retries exact and
+   containment matching on the cleaned name, and finally retries
+   once more with a trailing country tag (Egypt/KSA/…) removed.
+   buildNameDict registers the cleaned form of every variant too,
+   so a cleaned input can exact-match a cleaned key. */
+var CHAN_DECO_RE = /^(hd|sd|fhd|uhd|4k|8k|tv|channel|قناة|قنوات)$/i;
+var CHAN_COUNTRY_RE = /^(egypt|ksa|saudi|uae|kuwait|qatar|morocco|algeria|tunisia|jordan|lebanon|syria|iraq|palestine|yemen|oman|bahrain|sudan|libya|mauritania)$/i;
+function cleanChanName(s) {
+  var x = String(s == null ? '' : s);
+  x = x.replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' ');
+  var parts = x.split(/[\s\-_|·•]+/), kept = [];
+  for (var i = 0; i < parts.length; i++) {
+    var w = parts[i].replace(/^[^a-zA-Z0-9\u0600-\u06FF]+|[^a-zA-Z0-9\u0600-\u06FF]+$/g, '');
+    if (!w || CHAN_DECO_RE.test(w)) continue;
+    kept.push(w);
+  }
+  return kept.join(' ');
+}
 function buildNameDict(list) {
   var out = [];
   for (var i = 0; i < list.length; i++) {
@@ -3072,6 +3869,8 @@ function buildNameDict(list) {
     var nks = [], alt = [];
     for (var j = 0; j < variants.length; j++) {
       nks.push(normName(variants[j]));
+      var cv = normName(cleanChanName(variants[j]));
+      if (cv && nks.indexOf(cv) < 0) nks.push(cv);
       alt.push(variants[j]);
     }
     alt.sort(function (a, b) { return b.length - a.length; });
@@ -3079,8 +3878,8 @@ function buildNameDict(list) {
       return v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[\s\-]+/g, '[\\s\\-\\.·\']+');
     }).join('|');
     out.push({
-      pk: normName(k), ar: ar, nks: nks,
-      exactOnly: normName(k).replace(/ /g, '').length <= 3,
+      pk: normName(k), ar: ar, en: k, nks: nks,
+      exactOnly: normName(k).replace(/ /g, '').length <= 2,
       maxLen: alt[0].length,
       re: new RegExp('(^|[\\s\\-\\|–—:\\(\\[])(' + pat + ')(?=$|[\\s\\-\\|–—:\\)\\]])', 'i')
     });
@@ -3088,8 +3887,7 @@ function buildNameDict(list) {
   out.sort(function (a, b) { return b.maxLen - a.maxLen; });
   return out;
 }
-function findNameEntry(name, dict) {
-  if (!name || !dict) return null;
+function findNameEntryIn(name, dict) {
   var nn = normName(name), i, j;
   for (i = 0; i < dict.length; i++)
     for (j = 0; j < dict[i].nks.length; j++)
@@ -3100,16 +3898,64 @@ function findNameEntry(name, dict) {
   }
   return null;
 }
+function findNameEntry(name, dict) {
+  if (!name || !dict) return null;
+  var e = findNameEntryIn(name, dict);
+  if (e) return e;
+  /* v1.3.10 (item 2a): decorated forms — retry on the cleaned name,
+     then once more with a trailing country tag dropped */
+  var cl = cleanChanName(name);
+  if (cl && cl !== name) {
+    e = findNameEntryIn(cl, dict);
+    if (e) return e;
+    var words = cl.split(' ');
+    if (words.length > 1 && CHAN_COUNTRY_RE.test(words[words.length - 1])) {
+      e = findNameEntryIn(words.slice(0, words.length - 1).join(' '), dict);
+      if (e) return e;
+    }
+  }
+  return null;
+}
 function applyNameDict(name, dict) {
   var e = findNameEntry(name, dict);
   if (!e) return null;
+  /* v1.3.10 (item 2a): when the name carries bracket/pipe
+     decorations AND the cleaned form matches the SAME entry,
+     localize the cleaned form — the tile shows «النهار», not
+     «[EG] النهار» or «النهار | Egypt» */
+  if (/[\[\(\|]/.test(name)) {
+    var cl0 = cleanChanName(name);
+    if (cl0 && findNameEntryIn(cl0, dict) === e) name = cl0;
+  }
   var nn = normName(name);
   for (var j = 0; j < e.nks.length; j++) if (nn === e.nks[j]) return e.ar;
   var m = e.re.exec(name);
-  if (!m) return e.ar;
+  if (!m) {
+    /* the match came from the CLEANED name (decorations stripped):
+       show the Arabic name; a surviving non-decoration tail (a
+       channel number, «2», «Premium»…) is kept after it */
+    var cl = cleanChanName(name), cn = normName(cl), tail = '';
+    for (var q = 0; q < e.nks.length; q++) {
+      if (cn.indexOf(e.nks[q]) === 0 && e.nks[q].length >= 2) {
+        tail = cl.slice(e.nks[q].length).replace(/^\s+|\s+$/g, '');
+        break;
+      }
+    }
+    return tail ? (e.ar + ' ' + tail) : e.ar;
+  }
   var out = name.slice(0, m.index + m[1].length) + e.ar + name.slice(m.index + m[0].length);
   out = out.replace(/\s*\|\s*\|/g, ' | ').replace(/\s{2,}/g, ' ')
            .replace(/^[\s|\-–—:]+|[\s|\-–—:]+$/g, '');
+  /* v1.3.10 (item 2a): a trailing DECORATION word the raw name
+     carried («CBC HD» -> «سي بي سي HD») is not part of the name —
+     drop trailing decoration tokens for channel entries (real
+     tails like a channel number survive: they are not in the
+     decoration set) */
+  if (dict === DICT_CHANNELS) {
+    var ws = out.split(' ');
+    while (ws.length > 1 && CHAN_DECO_RE.test(ws[ws.length - 1])) ws.pop();
+    out = ws.join(' ');
+  }
   return out || e.ar;
 }
 var DICT_RECITERS = buildNameDict([
@@ -3202,7 +4048,7 @@ var DICT_RADIO = buildNameDict([
   R('Sawt El Arab', 'صوت العرب', 'Sawt Al Arab')
 ]);
 var DICT_CHANNELS = buildNameDict([
-  R('Al Fajr TV', 'تلفزيون الفجر', 'Al Fajr'),
+  R('Al Fajr TV', 'قناة الفجر', 'Al Fajr|Alfajr|Alfajr TV|El Fajr|El Fajr TV|Fajr TV|Fajr'),
   R('Al Majd TV', 'تلفزيون المجد', 'Al Majd'),
   R('Al Jazeera', 'الجزيرة', 'Aljazeera'),
   R('Al Arabiya', 'العربية', 'Alarabiya'),
@@ -3251,15 +4097,146 @@ var DICT_CHANNELS = buildNameDict([
   R('Nile Sport', 'نايل سبورت', 'Nile Sports'),
   R('Maspero Zaman', 'ماسبيرو زمان', 'Maspiro Zaman'),
   R('Al Kahera', 'القاهرة', 'Al Qahera|Al Kahira'),
-  R('Al Iskandariya', 'الإسكندرية', 'Al Eskandariya|Al Iskandaria')
+  R('Al Iskandariya', 'الإسكندرية', 'Al Eskandariya|Al Iskandaria'),
+  /* v1.3.10 (item 2a): the dictionary grows to the full well-known
+     Arab channel universe — in 1.3.8/1.3.9 only 50 channels were
+     known, so most of the owner's foreign-server Live grid had no
+     Arabic name at all. Containment keeps trailing numbers and
+     qualifiers («beIN Sports 3» -> «بي إن سبورت 3»). */
+  R('Al Qahera News', 'القاهرة الإخبارية', 'Al Qahera Al Ikhbariya|Al Kahera News|Cairo News|Al Qahera Ikhbariya'),
+  R('Sky News Arabia', 'سكاي نيوز عربية', 'Sky News Arabia|Sky News'),
+  R('Al Mayadeen', 'الميادين', 'Al Mayadin|Mayadeen'),
+  R('Al Manar', 'المنار', 'Al Manar TV|Manar'),
+  R('Al Jazeera Mubasher', 'الجزيرة مباشر', 'Aljazeera Mubasher|Al Jazeera Live'),
+  R('Al Jazeera Documentary', 'الجزيرة الوثائقية', 'Aljazeera Documentary|Al Jazeera Doc'),
+  R('Al Arabi TV', 'التلفزيون العربي', 'Al Araby|Al Arabi|Al Araby TV'),
+  R('Al Araby 2', 'العربي 2', 'Al Arabi 2'),
+  R('Al Ghad TV', 'الغد', 'Al Ghad|Alghad'),
+  R('Al Mashhad', 'المشهد', 'Al Mashhad TV'),
+  R('Asharq News', 'الشرق للأخبار', 'Asharq|Asharq Bloomberg'),
+  R('Al Ekhbariya', 'الإخبارية', 'Al Ikhbariya|Al Ekbariya|Saudi News'),
+  R('RT Arabic', 'روسيا اليوم', 'RT Arabic|Russia Today Arabic'),
+  R('France 24 Arabic', 'فرانس 24', 'France 24|France24'),
+  R('BBC Arabic', 'بي بي سي عربي', 'BBC News Arabic|BBC'),
+  R('Al Hurra', 'الحرة', 'Alhurra|Al Hurra TV'),
+  R('Roya TV', 'رؤيا', 'Roya'),
+  R('Al Mamlaka', 'المملكة', 'Al Mamlaka TV|Almamlaka'),
+  R('Jordan TV', 'التلفزيون الأردني', 'Jordan Satellite Channel|Al Urdoniya|Al Ordonia'),
+  R('Kuwait TV', 'تلفزيون الكويت', 'KTV|Kuwait 1|Al Kuwait'),
+  R('Oman TV', 'تلفزيون عُمان', 'Oman Satellite|Oman General'),
+  R('Bahrain TV', 'تلفزيون البحرين', 'Bahrain Satellite|Al Bahrain'),
+  R('Saudi TV', 'القناة السعودية', 'Al Saudiya|Saudi 1|Saudi Channel'),
+  R('SBC', 'إس بي سي', 'SBC TV'),
+  R('Al Thaqafiya', 'الثقافية', 'Al Thaqafiya|Saudi Culture|Al Thaqafia'),
+  R('Sharjah TV', 'الشارقة', 'Al Sharjah|Sharjah'),
+  R('Al Emarat', 'الإمارات', 'Emarat TV|Al Emarat TV'),
+  R('Abu Dhabi TV', 'أبوظبي', 'Abu Dhabi|AD TV|Abu Dhabi General'),
+  R('Abu Dhabi Drama', 'أبوظبي دراما', 'AD Drama'),
+  R('Dubai TV', 'دبي', 'Dubai|Dubai General'),
+  R('Sama Dubai', 'سما دبي', 'Sama Dubai TV'),
+  R('Al Masriya', 'الفضائية المصرية', 'Al Masrya|Al Masreya|Egyptian Satellite'),
+  R('Al Thaniya', 'القناة الثانية', 'Al Thaniya TV|Al Thania|El Tanya'),
+  R('Nile Family', 'نايل فاميلي', 'Nile Al Aela|Nile Family TV'),
+  R('Nile Culture', 'النيل الثقافية', 'Nile Cultural|Nile Thaqafiya|Nile Culture TV'),
+  R('Nile Variety', 'نايل منوعات', 'Nile Manawaat|Nile Variety TV'),
+  R('Dream TV', 'دريم', 'Dream 2|Dream'),
+  R('Al Asema', 'العاصمة', 'Al Assema|El Asema|Al Asema TV'),
+  R('Sada El Balad 2', 'صدى البلد 2', 'Sada Al Balad 2'),
+  R('Al Kahera Wal Nas 2', 'القاهرة والناس 2', 'Al Qahera Wal Nas 2'),
+  R('CBC Sofra', 'سي بي سي سفرة', 'CBC Sofra TV'),
+  R('Fatafeat', 'فتافيت', 'Fatafeat TV'),
+  R('Al Nahar Noor', 'النهار نور', 'Al Nahar Nour'),
+  R('Watania 1', 'الوطنية 1', 'Al Watania 1|Tunisia National 1'),
+  R('Watania 2', 'الوطنية 2', 'Al Watania 2'),
+  R('Nessma', 'نسمة', 'Nessma TV'),
+  R('Hannibal TV', 'حنبعل', 'Hannibal'),
+  R('Attessia', 'التاسعة', 'Attessia TV|El Tasiaa'),
+  R('El Hiwar Ettounsi', 'الحوار التونسي', 'El Hiwar'),
+  R('2M Monde', 'القناة الثانية المغربية', '2M|2M TV|2M Monde TV'),
+  R('Medi 1 TV', 'ميدي 1', 'Medi1|Medi 1'),
+  R('Tamazight', 'تمازيغت', 'Tamazight TV'),
+  R('Libya Al Ahrar', 'ليبيا الأحرار', 'Libya Alahrar'),
+  R('Palestine TV', 'تلفزيون فلسطين', 'Palestine Satellite|Falasteen'),
+  R('Syria TV', 'السورية', 'Syria Satellite|Al Souria|Syrian TV'),
+  R('LBC', 'إل بي سي', 'LBCI|LBC International'),
+  R('MTV Lebanon', 'إم تي في', 'MTV|Murr TV|Al MTV'),
+  R('Al Jadeed', 'الجديد', 'Al Jadeed TV|New TV Lebanon'),
+  R('OTV Lebanon', 'أو تي في', 'OTV'),
+  R('Tele Liban', 'تلفزيون لبنان', 'Tele Liban TV'),
+  R('NBN', 'إن بي إن', 'NBN Lebanon'),
+  R('Al Dafrah', 'الظفرة', 'Al Dafrah TV'),
+  R('Fujairah TV', 'الفجيرة', 'Fujairah'),
+  R('Ajman TV', 'عجمان', 'Ajman'),
+  R('Qatar TV', 'تلفزيون قطر', 'Qatar Television|Al Qatar'),
+  R('Al Rayyan', 'الريان', 'Al Rayyan TV'),
+  R('Al Rahma', 'الرحمة', 'Al Rahma TV|Alrahma'),
+  R('Al Nas TV', 'الناس', 'Al Naas|Al Nas'),
+  R('Al Hafez', 'الحافظ', 'Al Hafez TV'),
+  R('Al Azhari', 'الأزهري', 'Azhari TV'),
+  R('Misr Quran Kareem', 'مصر قرآن كريم', 'Misr Quran|Egypt Quran Kareem|Misr Quran Karim'),
+  R('Makkah TV', 'قناة مكة', 'Makkah Channel|Makkah'),
+  R('Al Sunnah Al Nabawiyah', 'السنة النبوية', 'Sunnah TV|Sunnah Channel'),
+  R('Al Quran Al Kareem', 'القرآن الكريم', 'Al Quran Al Kareem TV|Saudi Quran|Quran Kareem TV'),
+  R('MBC 1', 'إم بي سي 1', 'MBC'),
+  R('MBC Masr', 'إم بي سي مصر', 'MBC Egypt|MBC مصر'),
+  R('MBC Masr 2', 'إم بي سي مصر 2', 'MBC مصر 2'),
+  R('MBC 2', 'إم بي سي 2', ''),
+  R('MBC 3', 'إم بي سي 3', ''),
+  R('MBC 4', 'إم بي سي 4', ''),
+  R('MBC Action', 'إم بي سي أكشن', ''),
+  R('MBC Drama', 'إم بي سي دراما', ''),
+  R('MBC Bollywood', 'إم بي سي بوليوود', ''),
+  R('MBC Iraq', 'إم بي سي العراق', 'MBC Al Iraq'),
+  R('Wanasah', 'وناسة', 'Wanasah TV'),
+  R('ART Aflam', 'إيه آر تي أفلام', 'ART Aflam 1|ART Aflam 2'),
+  R('ART Cinema', 'إيه آر تي سينما', ''),
+  R('ART Hekayat', 'إيه آر تي حكايات', 'ART Hekayat 1|ART Hekayat 2'),
+  R('Rotana Drama', 'روتانا دراما', ''),
+  R('Rotana Music', 'روتانا موسيقى', 'Rotana Clip'),
+  R('Zee Aflam', 'زي أفلام', ''),
+  R('Zee Alwan', 'زي ألوان', ''),
+  R('B4U Aflam', 'بي فور يو أفلام', ''),
+  R('CN Arabia', 'كرتون نتورك بالعربية', 'Cartoon Network Arabia|CN Arabia'),
+  R('Majid Kids', 'ماجد', 'Majid TV|Majid Kids TV'),
+  R('Toyor Al Janah', 'طيور الجنة', 'Tuyoor Al Janah|Toyor'),
+  R('Karameesh', 'كراميش', 'Karameesh TV'),
+  R('Semsem', 'سمسم', 'Simsim|Semsem TV'),
+  R('beIN Sports Premium', 'بي إن سبورت بريميوم', 'beIN Sports Premium 1|beIN Sports Premium 2|beIN Sports Premium 3'),
+  R('beIN Sports Xtra', 'بي إن سبورت إكسترا', 'beIN Sports Xtra 1|beIN Sports Xtra 2'),
+  R('beIN Sports News', 'بي إن سبورت الإخبارية', 'beIN Sports News HD'),
+  R('beIN Sports', 'بي إن سبورت', 'beIN Sport|beIN'),
+  R('ON Time Sports', 'أون تايم سبورتس', 'On Time Sports|ON Time Sport'),
+  R('ON Sport', 'أون سبورت', 'ON Sports'),
+  R('Abu Dhabi Sports', 'أبوظبي الرياضية', 'AD Sports|Abu Dhabi Sport'),
+  R('Dubai Sports', 'دبي الرياضية', 'Dubai Sport'),
+  R('SSC', 'إس إس سي', 'SSC Sports|SSC Extra'),
+  R('Al Kass', 'الكأس', 'Al Kass Sports|Alkass'),
+  R('Oman Sports', 'عُمان الرياضية', 'Oman Sport'),
+  R('Bahrain Sports', 'البحرين الرياضية', 'Bahrain Sport'),
+  R('Kuwait Sport', 'الكويت الرياضية', 'Kuwait Sports|KTV Sport'),
   /* Al Hayat deliberately absent (owner order). */
 ]);
 function rawCatName(kind, catId) {
+  if (kind === 'sport') kind = 'live';   /* v1.3.10: sport items live in the live catalog */
   if (catId == null) return '';
   var cats = kindCats(kind);
   for (var i = 0; i < cats.length; i++)
     if (String(cats[i].category_id) === String(catId)) return String(cats[i].category_name || '');
   return '';
+}
+/* v1.3.10 (item 4): SPORT is its own section for favorites and
+   history («المفضلات في الأفلام تبقى منفصلة عن المباشر تبقى منفصلة
+   عن المسلسلات تبقى منفصلة عن الرياضة»). A live item belongs to
+   Sport when its category is a sports category — the same test the
+   «رياضة» home tile has always used to find its category, factored
+   out of renderBrowse's pendingSport jump. */
+function isSportsCatName(name) {
+  var nm = stripBrand(String(name == null ? '' : name));
+  return nm.indexOf('رياض') >= 0 || /sport/i.test(nm) || nm.indexOf('كرة') >= 0;
+}
+function sectionOfItem(kind, catId) {
+  if (kind === 'live' && catId != null && isSportsCatName(rawCatName('live', catId))) return 'sport';
+  return kind;
 }
 /* which name-group a category belongs to, from its RAW server name
    (brand-stripped): Quran recitation, radio stations, or music */
@@ -3280,19 +4257,91 @@ function isMostlyLatin(s) {
   }
   return lat >= 3 && lat > ar;
 }
+/* v1.3.16 (addendum 12a): English mode is symmetric — an Arabic
+   name with a KNOWN Latin form shows the Latin form: the Latin
+   title a distributor appended in parentheses («الأرنب المشاغب
+   (Big Buck Bunny)» -> «Big Buck Bunny»), or the dictionary
+   entry's canonical Latin name when the Arabic name IS the
+   entry's Arabic form. Unknown names pass through untouched. */
+function latinFormOf(name, kind, catId) {
+  var m = /\(([^()]*[A-Za-z][^()]*)\)\s*$/.exec(String(name));
+  if (m) return m[1].replace(/^\s+|\s+$/g, '');
+  var nn = normName(name), dicts = [DICT_CHANNELS, DICT_RECITERS, DICT_SINGERS, DICT_RADIO], d, i;
+  for (d = 0; d < dicts.length; d++) {
+    for (i = 0; i < dicts[d].length; i++) {
+      if (normName(dicts[d][i].ar) === nn) return dicts[d][i].en;
+    }
+  }
+  return null;
+}
 function localizeItemName(name, kind, catId) {
-  if (!name || lang !== 'ar') return name;
+  if (!name) return name;
+  if (lang === 'en') {
+    if (/[\u0600-\u06FF]/.test(name)) {
+      var lf = latinFormOf(name, kind, catId);
+      if (lf) return lf;
+    }
+    return name;
+  }
+  if (lang !== 'ar') return name;
   var grp = catGroupOf(kind, catId);
   var out = null;
   if (grp === 'quran') out = applyNameDict(name, DICT_RECITERS);
   else if (grp === 'music') out = applyNameDict(name, DICT_SINGERS);
   else if (grp === 'radio') out = applyNameDict(name, DICT_RADIO);
   if (out) return out;
-  if (kind === 'live' && isMostlyLatin(name)) {
+  /* v1.3.10 (item 2a): the channel dictionary now applies to EVERY
+     live tile — the old «predominantly Latin» gate let mixed-script
+     names («MBC مصر», «Al Nahar HD») fall through untranslated.
+     Matching itself is the guard: a name that matches no dictionary
+     entry (raw, cleaned, or country-trimmed) renders unchanged. */
+  if (kind === 'live' || kind === 'sport') {
     out = applyNameDict(name, DICT_CHANNELS);
+    if (out) return out;
+    /* v1.3.16 (addendum 12a): a channel named after a dictionary
+       person (a Quran reciter, a singer, a radio voice) renders
+       the person's Arabic name WHATEVER category the server filed
+       it under — the group-gated lookups above only fire when the
+       category name itself classifies, and his reciter channels
+       sat in Latin under categories that do not */
+    out = applyNameDict(name, DICT_RECITERS) || applyNameDict(name, DICT_SINGERS) ||
+          applyNameDict(name, DICT_RADIO);
+    if (out) return out;
+    /* v1.3.11 (owner emphasis): WORD-LEVEL Arabicization — package
+       names built from common English words («Max Kids HD») match
+       no full-name dictionary entry, so they stayed English on his
+       TV even though every word in them is translatable. When (and
+       only when) no full-name match exists, translate the name
+       word by word: decoration tokens are already stripped by
+       cleanChanName, known words map to Arabic, unknown words and
+       numbers pass through untouched. «Max Kids HD» -> «ماكس
+       أطفال»; «Beout Q» has no mappable word and stays as-is.
+       Live/sport channel names ONLY — movie/series titles are
+       proper titles and are never word-translated. */
+    out = wordArabizeChanName(name);
     if (out) return out;
   }
   return name;
+}
+var CHAN_WORD_MAP = {
+  max: 'ماكس', plus: 'بلس', pro: 'برو', kids: 'أطفال', cinema: 'سينما',
+  drama: 'دراما', action: 'أكشن', comedy: 'كوميدي', fantasy: 'خيالي',
+  family: 'عائلية', news: 'أخبار', sport: 'رياضة', sports: 'رياضة',
+  movies: 'أفلام', series: 'مسلسلات', music: 'موسيقى', quran: 'قرآن',
+  islamic: 'إسلامية', documentary: 'وثائقية', cartoon: 'كارتون',
+  baby: 'أطفال', gold: 'جولد', classic: 'كلاسيك', new: 'جديد',
+  world: 'العالم', arab: 'عرب', egypt: 'مصر'
+};
+function wordArabizeChanName(name) {
+  var cl = cleanChanName(name);
+  if (!cl) return null;
+  var words = cl.split(' '), out = [], changed = false;
+  for (var i = 0; i < words.length; i++) {
+    var m = CHAN_WORD_MAP[words[i].toLowerCase()];
+    if (m) { out.push(m); changed = true; }
+    else out.push(words[i]);
+  }
+  return changed ? out.join(' ') : null;
 }
 /* Bundled portrait for a dictionary person (Quran reciters / Music
    singers). v1.3.9 (item 3): the portrait is the tile's PRIMARY
@@ -3310,21 +4359,99 @@ function portraitUrlFor(name, kind, catId) {
   var map = window.WESAL_PORTRAITS;
   return (map && map[e.pk]) ? map[e.pk] : '';
 }
+/* v1.3.10 (item 2b): bundled channel LOGOS — the portrait pack's
+   twin for Live. On the owner's foreign server many channels ship
+   NO stream_icon at all (and the rest are hotlinked banners his
+   network may not even reach), so the Live grid was a wall of name
+   tiles («مفيش صور في القنوات»). The pack (logos.js ->
+   window.WESAL_LOGOS, files under app/logos/) is keyed by the SAME
+   normalized canonical name as DICT_CHANNELS entries (entry.pk),
+   sourced from the repo's own hosted logo set and iptv-org's
+   public logo files, and — like the portraits — it is the tile's
+   PRIMARY image for a dictionary channel: bundled logo -> server
+   icon -> name tile. */
+function logoUrlFor(name, kind) {
+  if (kind !== 'live' && kind !== 'sport') return '';
+  var e = findNameEntry(name, DICT_CHANNELS);
+  if (!e) return '';
+  var map = window.WESAL_LOGOS;
+  return (map && map[e.pk]) ? map[e.pk] : '';
+}
 var GENERIC_ICON_RE = /(placeholder|no[-_]?image|noimage|no[-_]?poster|default[-_]?(img|image|logo|icon)|coming[-_]?soon|dummy)/i;
 /* tile image error chain: the visible image failed -> walk to the
    next URL in data-next (v1.3.9: portrait -> server icon for a
    dictionary person; v1.3.8's data-portrait is still honored) ->
    name tile */
+/* v1.3.15 (item 2): the home QR tile must never sit blank — if
+   the qr.png image fails for any reason (on the owner's TV it
+   rendered as an empty dark box), swap in the short-link text
+   plate. Wired via the img's onerror attribute, plus a state
+   check on every home entry for failures that never fire it. */
+window.qrImgErr = function (img) {
+  if (!img || img.getAttribute('data-qr-dead')) return;
+  img.setAttribute('data-qr-dead', '1');
+  img.style.display = 'none';
+  var box = img.parentNode;
+  var fb = box ? box.querySelector('.qr-fallback') : null;
+  if (fb) fb.style.display = 'flex';
+};
+function checkHomeQr() {
+  var box = document.querySelector('.home-qr');
+  if (!box) return;
+  var img = box.querySelector('.qr-img');
+  if (img && img.complete && img.naturalWidth === 0) window.qrImgErr(img);
+}
 window.tileImgErr = function (el) {
   var p = el.getAttribute('data-next') || el.getAttribute('data-portrait');
   if (p) {
     el.removeAttribute('data-next');
     el.removeAttribute('data-portrait');
-    el.onerror = function () { this.parentNode.classList.add('nt-on'); this.remove(); };
+    el.onerror = function () { window.tileImgDead(this); };
     el.src = p;
     return;
   }
-  el.parentNode.classList.add('nt-on');
+  window.tileImgDead(el);
+};
+/* v1.3.11 (item 3): the DESIGNED name tile. A tile with no usable
+   image used to render its name as plain text starting at the TOP
+   of the image area, where the favorite heart (top corner) sat ON
+   the name's first letter (the owner's photo: the heart covering
+   the «M» of «Max»). Now the fallback is artwork: a gradient
+   derived deterministically from the name itself (same name ->
+   same colors on every surface), with the name centered in the
+   middle band, horizontally padded clear of BOTH corner badges.
+   tileImgDead is the chain's terminal step: it paints the same
+   gradient onto the thumb and swaps in a real .nt-name element,
+   so an image that fails mid-load lands on the identical design. */
+function nameHue(name) {
+  var s = String(name == null ? '' : name), h = 0;
+  for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h % 360;
+}
+function nameTileGradient(name) {
+  var h = nameHue(name);
+  return 'linear-gradient(160deg, hsl(' + h + ',48%,36%), hsl(' + ((h + 36) % 360) + ',55%,17%))';
+}
+window.tileImgDead = function (el) {
+  var p = el.parentNode;
+  if (p) {
+    var nm = p.getAttribute('data-nm') || '';
+    try { p.style.background = nameTileGradient(nm); } catch (e) {}
+    p.classList.add('nt-on');
+    /* a REAL .nt-name element replaces the failed image (the old
+       ::after carried the name — it is gone: a pseudo-element's
+       text cannot be width-capped the way the span can) */
+    if (!p.querySelector('.nt-name')) {
+      var d = document.createElement('div');
+      d.className = 'nt-name' + (p.className.match(/ nm-(lg|xl)/) ? ' nm-' + RegExp.$1 : '');
+      d.style.background = nameTileGradient(nm);
+      var sp = document.createElement('span');
+      sp.className = 'nt-txt';
+      sp.textContent = nm;
+      d.appendChild(sp);
+      p.appendChild(d);
+    }
+  }
   el.remove();
 };
 
@@ -3333,19 +4460,45 @@ window.tileImgErr = function (el) {
    categories on the inline-start side, and the items grid as main pane.
    Selecting a sidebar row swaps the grid in place. */
 function sectionTitle(kind) { return t(kind === 'live' ? 'home_live' : (kind === 'movies' ? 'home_movies' : 'home_series')); }
+function refreshBrowseAccount() {
+  var el = $('browse-account-name');
+  if (el) el.textContent = session ? (session.name || session.username || '') : '';
+}
 function openBrowse(kind, sport) {
   pushNav(null);                    /* Back returns to Home */
+  refreshBrowseAccount();
   browse.kind = kind; browse.catId = 'first'; browse.view = 'cat';
   browse.pendingSport = !!sport;
+  /* v1.3.10 (item 4): entering via the Sport home tile opens a
+     SPORT session — its sidebar «المفضلة»/«المشاهدة الأخيرة» rows
+     show Sport entries only (see sectionSnaps) */
+  browse.sport = !!sport && kind === 'live';
   browseRestoreKey = null;   /* a fresh section starts on its selected row */
-  $('browse-title').textContent = sectionTitle(kind);
+  /* v1.3.16 (addendum 9): Sport is a section in its own right —
+     its header names «رياضة» and its bar carries the sport accent,
+     exactly like the other three sections name themselves */
+  $('browse-title').textContent = browse.sport ? t('home_sport') : sectionTitle(kind);
   $('browse-bar').className = 'section-bar ' +
-    (kind === 'live' ? 'bar-live' : (kind === 'movies' ? 'bar-movies' : 'bar-series'));
+    (browse.sport ? 'bar-sport' : (kind === 'live' ? 'bar-live' : (kind === 'movies' ? 'bar-movies' : 'bar-series')));
   showScreen('screen-browse');
   renderBrowse();
 }
 function browseData() {
-  if (browse.kind === 'live') return { cats: cache.liveCats, items: cache.live };
+  if (browse.kind === 'live') {
+    /* v1.3.16 (addendum 9): a SPORT session's data is the sport
+       slice of the live catalog — its sidebar lists only sports
+       categories and its «الكل» / «أضيف مؤخرًا» counts are the
+       section's own totals, the same arrangement Movies/Series/
+       Live present (before this, Sport counted ALL live items) */
+    if (browse.sport) {
+      var scats = cache.liveCats.filter(function (c) { return isSportsCatName(String(c.category_name || '')); });
+      var sids = {};
+      for (var si = 0; si < scats.length; si++) sids[String(scats[si].category_id)] = true;
+      var sitems = cache.live.filter(function (it) { return !!sids[String(it.category_id)]; });
+      return { cats: scats, items: sitems };
+    }
+    return { cats: cache.liveCats, items: cache.live };
+  }
   if (browse.kind === 'movies') return { cats: cache.vodCats, items: cache.vod };
   return { cats: cache.serCats, items: cache.series };
 }
@@ -3376,9 +4529,11 @@ function nameSizeClass(name) {
   var n = String(name == null ? '' : name).length;
   return n > 40 ? ' nm-xl' : (n > 24 ? ' nm-lg' : '');
 }
-function sideRowHtml(view, catId, label, selected) {
+function sideRowHtml(view, catId, label, selected, count) {
+  /* v1.3.14: an optional count pill at the row's far side */
+  var c = (typeof count === 'number') ? '<span class="side-count">' + count + '</span>' : '';
   return '<div class="side-row focusable' + (selected ? ' selected' : '') + nameSizeClass(label) + '" data-view="' + view + '"' +
-    (catId != null ? ' data-cat="' + esc(catId) + '"' : '') + '>' + esc(label) + '</div>';
+    (catId != null ? ' data-cat="' + esc(catId) + '"' : '') + '><span class="side-label">' + esc(label) + '</span>' + c + '</div>';
 }
 /* ---------------- v1.3.9: every list belongs to its own section ----
    The owner REJECTED the v1.3.8 section tabs outright («خلي كل قايمة
@@ -3418,7 +4573,7 @@ function catalogSectionIndex() {
 function storedSection(sn) {
   if (!sn) return 'movies';
   if (sn.kind === 'episode') return 'series';
-  if (sn.kind === 'live' || sn.kind === 'movies' || sn.kind === 'series') return sn.kind;
+  if (sn.kind === 'live' || sn.kind === 'movies' || sn.kind === 'series' || sn.kind === 'sport') return sn.kind;
   var u = String(sn.url || '');
   if (/\/series\//.test(u)) return 'series';
   if (/\/movie\//.test(u)) return 'movies';
@@ -3428,6 +4583,16 @@ function storedSection(sn) {
 function snapSection(sn) {
   if (!sn) return 'movies';
   if (sn.kind === 'episode') return 'series';
+  /* v1.3.10 (item 4): Sport — a kind recorded as 'sport' stays
+     Sport, and a legacy entry stored as 'live' whose recorded
+     category is a sports category RE-FILES to Sport here (the
+     1.3.9 repair mechanism, extended). The category test runs
+     before the catalog index on purpose: the catalog only knows
+     the item is «live», never that its category is sports. When
+     the categories are not loaded yet the name lookup is empty
+     and the entry keeps its stored section until the next render. */
+  if (sn.kind === 'sport') return 'sport';
+  if (sn.kind === 'live' && sn.cat != null && isSportsCatName(rawCatName('live', sn.cat))) return 'sport';
   if (cache.loaded) {
     var secs = catalogSectionIndex()[String(sn.id)];
     if (secs) {
@@ -3466,10 +4631,14 @@ function sameSnapEntry(a, b) {
 /* ONLY the current section's entries, repaired — the one and only
    source for the per-section Favorites / Recently Watched grids */
 function sectionSnaps(key) {
+  /* v1.3.10 (item 4): the section this browse session serves —
+     a Sport session shows ONLY sport entries; a Live session
+     shows live entries with the sport ones filed away to Sport */
+  var sec = browse.sport ? 'sport' : browse.kind;
   var out = [];
   var arr = storeList(key);
   for (var i = 0; i < arr.length; i++) {
-    if (snapSection(arr[i]) === browse.kind) out.push(repairSnap(arr[i]));
+    if (snapSection(arr[i]) === sec) out.push(repairSnap(arr[i]));
   }
   return out;
 }
@@ -3496,7 +4665,7 @@ function renderBrowse() {
     browse.pendingSport = false;
     for (var s = 0; s < data.cats.length; s++) {
       var nm = String(data.cats[s].category_name || '');
-      if (nm.indexOf('رياض') >= 0 || /sport/i.test(nm)) {
+      if (isSportsCatName(nm)) {
         browse.catId = String(data.cats[s].category_id);
         browse.view = 'cat';
         break;
@@ -3522,18 +4691,26 @@ function renderBrowse() {
     }
     $('browse-title').textContent = openCat ? localizeCatName(openCat) : sectionTitle(browse.kind);
   } else {
-    $('browse-title').textContent = sectionTitle(browse.kind);
+    $('browse-title').textContent = browse.sport ? t('home_sport') : sectionTitle(browse.kind);
   }
-  var html = sideRowHtml('search', null, t('side_search_in') + sectionTitle(browse.kind), false);
+  /* v1.3.14: sidebar counts — «الكل» carries the section total,
+     «أضيف مؤخرًا» the number its (capped) view shows, and every
+     category row its loaded item count.
+     v1.3.16 (addendum 11a): the row ORDER is the owner's Movies
+     template, identical on all four sections: search, «الكل»,
+     «أضيف مؤخرًا», «المفضلة», «المشاهدة الأخيرة», categories. */
+  refreshBrowseAccount();
+  var html = sideRowHtml('search', null, t('side_search_in') + (browse.sport ? t('home_sport') : sectionTitle(browse.kind)), false);
+  html += sideRowHtml('cat', 'all', t('side_all'), v === 'cat' && String(browse.catId) === 'all', data.items.length);
+  html += sideRowHtml('latest', null, t('side_recent'), v === 'latest', Math.min(100, data.items.length));
   html += sideRowHtml('favs', null, t('side_favs'), v === 'favs');
   if (settings.history) html += sideRowHtml('history', null, t('side_history'), v === 'history');
-  html += sideRowHtml('latest', null, t('side_latest'), v === 'latest');
-  html += sideRowHtml('cat', 'all', t('side_all'), v === 'cat' && String(browse.catId) === 'all');
   html += '<div class="side-divider"></div>';
   for (var i = 0; i < data.cats.length; i++) {
     var c = data.cats[i];
     html += sideRowHtml('cat', c.category_id, localizeCatName(c.category_name),
-      v === 'cat' && String(browse.catId) === String(c.category_id));
+      v === 'cat' && String(browse.catId) === String(c.category_id),
+      (cache.byCat[browse.kind][String(c.category_id)] || []).length);
   }
   sideEl.innerHTML = html;
   var rows = sideEl.querySelectorAll('.side-row');
@@ -3573,9 +4750,11 @@ function renderBrowse() {
     renderSnapTiles(gridEl, histItems, 'history');
     restoreGridState(gridEl, histItems);
   } else if (v === 'latest') {
+    /* v1.3.14: «أضيف مؤخرًا» — numeric stream id descending (the
+       newest additions carry the highest ids), capped at 100 */
     var latest = data.items.slice().sort(function (a, b) {
       return (Number(itemIdOf(b, browse.kind)) || 0) - (Number(itemIdOf(a, browse.kind)) || 0);
-    });
+    }).slice(0, 100);
     if (latest.length) { renderTiles(gridEl, latest, browse.kind); restoreGridState(gridEl, latest); }
     else { delete pagers['browse-grid']; gridEl.innerHTML = '<div class="grid-msg">' + esc(t('no_items')) + '</div>'; }
   } else if (String(browse.catId) === 'all') {
@@ -3587,7 +4766,8 @@ function renderBrowse() {
             String(browse.catId) === 'all') renderBrowse();
       });
     }
-    if (data.items.length) { renderTiles(gridEl, data.items, browse.kind); restoreGridState(gridEl, data.items); }
+    var allItems = browseSortAz ? sortItemsAz(data.items, browse.kind) : data.items;
+    if (allItems.length) { renderTiles(gridEl, allItems, browse.kind); restoreGridState(gridEl, allItems); }
     else if (!cache.allLoaded[browse.kind]) {
       delete pagers['browse-grid'];
       gridEl.innerHTML = '<div class="grid-msg">' + esc(t('loading')) + '</div>';
@@ -3601,16 +4781,19 @@ function renderBrowse() {
     ensureCatItems(browse.kind, browse.catId);
   } else {
     var items = cache.byCat[browse.kind][String(browse.catId)] || [];
-    if (items.length) { renderTiles(gridEl, items, browse.kind); restoreGridState(gridEl, items); }   /* server default order — no sorting */
+    if (browseSortAz) items = sortItemsAz(items, browse.kind);
+    if (items.length) { renderTiles(gridEl, items, browse.kind); restoreGridState(gridEl, items); }
     else { delete pagers['browse-grid']; gridEl.innerHTML = '<div class="grid-msg">' + esc(t('no_items')) + '</div>'; }
   }
+  renderSortBtn();
   refreshSb(sideEl);
   refreshSb(gridEl);
   /* focus: keep a tile/sidebar row that survived the rebuild (top-bar
      buttons manage their own focus via the click path); otherwise
      restore by identity; otherwise the selected sidebar row */
   if (prevFocus && $('screen-browse').contains(prevFocus) &&
-      (prevFocus.classList.contains('tile') || prevFocus.classList.contains('side-row'))) return;
+      (prevFocus.classList.contains('tile') || prevFocus.classList.contains('side-row') ||
+       prevFocus.id === 'browse-sort' || prevFocus.id === 'browse-search')) return;
   /* v1.3.1: this variable must NOT be named «t» — a hoisted local «t»
      shadows the global i18n t() for the WHOLE function, so every t()
      call above threw «t is not a function» and browse rendered nothing
@@ -3635,7 +4818,12 @@ function onSideRowClick() {
 var HEART_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.7 5c1.7 0 3.3.9 4.3 2.4C13 5.9 14.6 5 16.3 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg>';
 var X_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg>';
 function heartHtml(kind, id) {
-  return '<div class="fav-heart focusable' + (isFav(kind, id) ? ' on' : '') + '" data-heart="1">' + HEART_SVG + '</div>';
+  /* v1.3.10 (item 4): «kind» here is the SECTION key the favorites
+     index is keyed by (loadFavIndex) — for a live item in a sports
+     category that is 'sport', not 'live'. The key is stamped on
+     the element (data-hk) so syncHearts can flip exactly the
+     hearts that belong to the same section entry. */
+  return '<div class="fav-heart focusable' + (isFav(kind, id) ? ' on' : '') + '" data-heart="1" data-hk="' + esc(kind) + '">' + HEART_SVG + '</div>';
 }
 /* ONE thumb renderer for every tile surface. v1.3.9 (item 3): for a
    dictionary person (reciter/singer in a Quran/Music category) the
@@ -3647,19 +4835,29 @@ function heartHtml(kind, id) {
    window.tileImgErr. */
 function tileThumbHtml(rawImg, rawName, dispName, kind, catId) {
   var pUrl = kind === 'episode' ? '' : portraitUrlFor(rawName, kind, catId);
+  /* v1.3.10 (item 2b): a bundled channel logo joins the portrait as
+     a PRIMARY bundled image for Live tiles — whichever bundled
+     asset the item has (a reciter portrait in a Quran category, a
+     channel logo for a dictionary channel) leads the chain */
+  var bundled = pUrl || (kind === 'episode' ? '' : logoUrlFor(rawName, kind));
   var img = rawImg || '';
   if (img && GENERIC_ICON_RE.test(img)) img = '';
   var chain = [];
-  if (pUrl) { chain.push(pUrl); if (img) chain.push(img); }
+  if (bundled) { chain.push(bundled); if (img) chain.push(img); }
   else if (img) { chain.push(img); }
   if (!chain.length) {
-    return '<div class="nt-name' + nameSizeClass(dispName) + '">' + esc(dispName) + '</div>';
+    /* v1.3.11 (item 3): the designed name tile — per-name gradient,
+       name centered in the middle band (see the CSS padding that
+       keeps the text clear of the corner badges) */
+    return '<div class="nt-name' + nameSizeClass(dispName) + '" style="background:' +
+      nameTileGradient(dispName) + '"><span class="nt-txt">' + esc(dispName) + '</span></div>';
   }
   if (chain.length === 1) {
-    return '<img src="' + esc(chain[0]) + '" alt="" onerror="this.parentNode.classList.add(\'nt-on\');this.remove();">';
+    return '<img src="' + esc(chain[0]) + '" alt="" onerror="tileImgDead(this)">';
   }
   return '<img src="' + esc(chain[0]) + '" alt="" data-next="' + esc(chain[1]) + '" onerror="tileImgErr(this)">';
 }
+var STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.5l-6 3.3 1.3-6.7-5-4.6 6.8-.8z" fill="#fbbf24"/></svg>';
 function tileHtml(it, kind) {
   var isSeries = kind === 'series';
   var rawImg = isSeries ? it.cover : it.stream_icon;
@@ -3670,21 +4868,26 @@ function tileHtml(it, kind) {
   var dispName = localizeItemName(it.name, kind, it.category_id);
   var poster = kind !== 'live';
   var badge = kind === 'live' ? '' : '<div class="type-badge">' + (isSeries ? t('type_series') : t('type_movie')) + '</div>';
+  /* v1.3.14: the rating badge — VOD tiles only, in the corner
+     opposite the heart (stacked under the type badge), and only
+     when the item's data actually carries a rating */
+  var rating = (kind !== 'live' && it.rating && Number(it.rating) > 0)
+    ? '<div class="rating-badge">' + STAR_SVG + esc(String(it.rating)) + '</div>' : '';
   return '<div class="tile focusable ' + (poster ? 'poster' : 'chan') +
-    '" data-kind="' + kind + '" data-id="' + esc(id) + '">' + badge +
-    '<div class="thumb" data-nm="' + esc(dispName) + '">' +
+    '" data-kind="' + kind + '" data-id="' + esc(id) + '">' + badge + rating +
+    '<div class="thumb' + nameSizeClass(dispName) + '" data-nm="' + esc(dispName) + '">' +
     tileThumbHtml(rawImg, it.name, dispName, kind, it.category_id) + '</div>' +
-    heartHtml(kind, id) +
+    heartHtml(sectionOfItem(kind, it.category_id), id) +
     '<div class="tname' + nameSizeClass(dispName) + '">' + esc(dispName) + '</div></div>';
 }
 /* tiles rendered from favorite/history snapshots (item may be an episode,
    which is not part of the catalog arrays — it carries its own play URL) */
 function tileSnapHtml(snap, mode) {
-  var poster = snap.kind !== 'live';
+  var poster = snap.kind !== 'live' && snap.kind !== 'sport';
   /* history tiles (addendum Q) carry a ✕ in the top inline-START
      corner INSTEAD of the type badge, which sits in that same
      corner since v1.3.7 (the heart took the inline-end corner) */
-  var badge = (snap.kind === 'live' || mode === 'history') ? '' :
+  var badge = (snap.kind === 'live' || snap.kind === 'sport' || mode === 'history') ? '' :
     '<div class="type-badge">' + (snap.kind === 'series' ? t('type_series') : (snap.kind === 'episode' ? t('type_episode') : t('type_movie'))) + '</div>';
   var xHtml = mode === 'history' ? '<div class="tile-x focusable" data-x="1">' + X_SVG + '</div>' : '';
   /* v1.3.8: same display localization + thumb chain as catalog
@@ -3695,9 +4898,9 @@ function tileSnapHtml(snap, mode) {
   return '<div class="tile focusable ' + (poster ? 'poster' : 'chan') +
     '" data-kind="' + snap.kind + '" data-id="' + esc(snap.id) + '" data-title="' + esc(snap.name) + '"' +
     (snap.url ? ' data-url="' + esc(snap.url) + '" data-type="' + esc(snap.type || 'mp4') + '"' : '') + '>' + badge +
-    '<div class="thumb" data-nm="' + esc(dispName) + '">' +
+    '<div class="thumb' + nameSizeClass(dispName) + '" data-nm="' + esc(dispName) + '">' +
     tileThumbHtml(snap.logo, snap.name, dispName, snap.kind, snap.cat) + '</div>' +
-    heartHtml(snap.kind, snap.id) + xHtml +
+    heartHtml(snap.kind === 'episode' ? 'episode' : snapSection(snap), snap.id) + xHtml +
     '<div class="tname' + nameSizeClass(dispName) + '">' + esc(dispName) + '</div></div>';
 }
 /* ---------------- batched tile rendering (the v1.2.4 core fix) ----------------
@@ -4080,7 +5283,10 @@ function snapshotFromTile(el) {
   var id = el.getAttribute('data-id');
   var it = findItem(kind, id);
   if (it) {
-    return { kind: kind, id: String(id), name: it.name,
+    /* v1.3.10 (item 4): the recorded kind is the item's SECTION —
+       a match hearted or played from a sports category is filed
+       under Sport, never under Live */
+    return { kind: sectionOfItem(kind, it.category_id), id: String(id), name: it.name,
              logo: (kind === 'series' ? it.cover : it.stream_icon) || '',
              /* v1.3.8: the item's category id rides along so the
                 name dictionary + portrait pack can apply their
@@ -4111,13 +5317,16 @@ function epSnapFromRow(row) {
     cat: currentSeries && currentSeries.category_id != null ? currentSeries.category_id : null,
     url: seriesUrl(row.getAttribute('data-epid'), row.getAttribute('data-ext')), type: 'mp4' };
 }
-/* every visible heart for one item flips together, instantly */
+/* every visible heart for one SECTION entry flips together,
+   instantly — matched by the heart's stamped section key (data-hk)
+   plus the host tile's id, so a sports channel and a movie that
+   happen to share a numeric stream id never flip each other */
 function syncHearts(kind, id) {
   var on = isFav(kind, id);
   var hearts = document.querySelectorAll('.fav-heart');
   for (var i = 0; i < hearts.length; i++) {
     var host = heartHost(hearts[i]);
-    if (host && host.kind === kind && String(host.id) === String(id)) {
+    if (host && hearts[i].getAttribute('data-hk') === kind && String(host.id) === String(id)) {
       if (on) hearts[i].classList.add('on'); else hearts[i].classList.remove('on');
     }
   }
@@ -4130,7 +5339,7 @@ function onHeartClick(ev) {
   var snap = host.el.classList.contains('ep-row') ? epSnapFromRow(host.el) : snapshotFromTile(host.el);
   if (!snap) return;
   var nowFav = toggleFav(snap);
-  syncHearts(snap.kind, snap.id);
+  syncHearts(snap.kind === 'episode' ? 'episode' : snapSection(snap), snap.id);
   /* addendum Q: un-favoriting inside the Favorites view removes the
      tile from the view instantly — no full re-render, no flash */
   if (!nowFav && activeScreen === 'screen-browse' && browse.view === 'favs') removeTileFromGrid(host.el);
@@ -4194,7 +5403,7 @@ function renderTiles(container, items, kind) {
   startPager(container, items, function (i) { return tileHtml(items[i], kind); });
 }
 function findItem(kind, id) {
-  var arr = kind === 'live' ? cache.live : (kind === 'movies' ? cache.vod : (kind === 'series' ? cache.series : null));
+  var arr = (kind === 'live' || kind === 'sport') ? cache.live : (kind === 'movies' ? cache.vod : (kind === 'series' ? cache.series : null));
   if (!arr) return null;
   for (var i = 0; i < arr.length; i++) {
     var key = kind === 'series' ? arr[i].series_id : arr[i].stream_id;
@@ -4203,13 +5412,241 @@ function findItem(kind, id) {
   return null;
 }
 function onTileClick() { activateTile(this); }
+/* ---------------- detail page (v1.3.14) ----------------
+   Opening a film or a series lands on its detail page — the
+   layout the owner approved from his own photos: full backdrop,
+   poster card on one side, the displayed (localized) title, meta
+   chips (duration / rating / year), genre + cast lines, the plot,
+   and the action buttons. «شاهد الآن» plays the film (a series:
+   enters the unchanged seasons/episodes flow); when a resume
+   point exists the buttons become «أكمل المشاهدة» + «ابدأ من
+   البداية»; «المفضلة» toggles the favorite in place. Live and
+   episode tiles never come here — they keep playing directly.
+   Metadata comes from get_vod_info / get_series_info; when the
+   server answers neither, the page still works from the catalog
+   item alone (title / poster / rating). */
+var detailCtx = null;            // {kind:'movies'|'series', item}
+var detailInfo = null;           // info payload of the open item
+var detailEpResume = null;       // series only: {ep, entry, key} resumable episode
+var detailResumeKey = null;      // movies: the exact store key renderDetail resolved
+function validResumeHit(key) {
+  var hit = resumeLookup(key);
+  if (!hit) return null;
+  var e = hit.e;
+  return (e && e.pos >= 15 && (!e.dur || e.pos < e.dur * 0.95)) ? hit : null;
+}
+function validResume(key) {
+  var hit = validResumeHit(key);
+  return hit ? hit.e : null;
+}
+function openDetail(kind, it) {
+  pushNav(activeScreen === 'screen-search' ? renderSearch : renderBrowse);
+  detailCtx = { kind: kind, item: it };
+  detailInfo = null;
+  detailEpResume = null;
+  detailResumeKey = null;
+  /* neutral button state BEFORE the focus pass, so the screen
+     never opens focused on a stale hidden button */
+  $('detail-watch').style.display = '';
+  $('detail-continue').style.display = 'none';
+  $('detail-restart').style.display = 'none';
+  showScreen('screen-detail');
+  renderDetail();
+  var id = kind === 'series' ? it.series_id : it.stream_id;
+  if (kind === 'series') {
+    var cached = seriesInfoCache[String(id)];
+    if (cached) {
+      detailInfo = cached.info || null;
+      detailScanEpisodes(cached);
+      renderDetail();
+      return;
+    }
+    api(actionUrl('get_series_info', '&series_id=' + encodeURIComponent(id))).then(function (res) {
+      if (!res || !detailCtx || detailCtx.item !== it) return;
+      seriesInfoCache[String(id)] = res;   /* openEpisodes reuses it — no refetch */
+      detailInfo = res.info || null;
+      detailScanEpisodes(res);
+      if (activeScreen === 'screen-detail') renderDetail();
+    }, function () {});
+  } else {
+    api(actionUrl('get_vod_info', '&vod_id=' + encodeURIComponent(id))).then(function (res) {
+      if (!res || !detailCtx || detailCtx.item !== it) return;
+      detailInfo = res.info || null;
+      if (activeScreen === 'screen-detail') renderDetail();
+    }, function () {});
+  }
+}
+/* a series is resumable when one of its episodes has a saved
+   position — the first such episode (season order) is offered */
+function detailScanEpisodes(res) {
+  detailEpResume = null;
+  var seasons = seriesSeasons(res);
+  for (var i = 0; i < seasons.length; i++) {
+    var eps = seasons[i].episodes;
+    for (var j = 0; j < eps.length; j++) {
+      var hit = validResumeHit(resumeKeyFor('episode', eps[j].id));
+      if (hit) { detailEpResume = { ep: eps[j], entry: hit.e, key: hit.key }; return; }
+    }
+  }
+}
+function detailSnap() {
+  var kind = detailCtx.kind, it = detailCtx.item;
+  return { kind: sectionOfItem(kind, it.category_id),
+           id: String(kind === 'series' ? it.series_id : it.stream_id),
+           name: it.name, logo: (kind === 'series' ? it.cover : it.stream_icon) || '',
+           cat: it.category_id != null ? it.category_id : null };
+}
+function renderDetailFav() {
+  var snap = detailSnap();
+  var fav = $('detail-fav');
+  fav.textContent = t('side_favs');
+  if (isFav(snap.kind, snap.id)) fav.classList.add('on'); else fav.classList.remove('on');
+}
+function detailFocusPrimary() {
+  if (activeScreen !== 'screen-detail' || !detailCtx) return;
+  var primary = (detailCtx.kind === 'movies' && validResume(resumeKeyFor('movies', detailCtx.item.stream_id)))
+    ? $('detail-continue') : $('detail-watch');
+  if (!focusedEl || !$('screen-detail').contains(focusedEl) || focusedEl.offsetParent === null) {
+    setFocus(primary);
+  }
+}
+function renderDetail() {
+  if (!detailCtx) return;
+  var kind = detailCtx.kind, it = detailCtx.item;
+  /* v1.3.15 (item 5d, series half of the bug): the episode
+     resume scan ran ONCE, at openDetail time — returning from
+     the player/episodes after watching an episode re-rendered
+     the page (showScreen hook) but never re-scanned, so the
+     series «أكمل المشاهدة» could never appear. The movie half
+     reads the store fresh on every render; the series now
+     re-scans from the cached info payload the same way. */
+  if (kind === 'series') {
+    var cachedRes = seriesInfoCache[String(it.series_id)];
+    if (cachedRes) detailScanEpisodes(cachedRes);
+  }
+  var info = detailInfo || {};
+  var dispName = localizeItemName(it.name, kind, it.category_id);
+  $('detail-title').textContent = dispName;
+  /* poster card image source — also the backdrop's fallback */
+  var rawImg = kind === 'series' ? (info.cover || it.cover) : (info.movie_image || it.stream_icon);
+  /* backdrop: the info payload's own backdrop when it carries
+     one; v1.3.15 (item 5a) — else the item's poster/cover fills
+     the screen under the shade (most VOD info payloads carry no
+     backdrop at all, and the page sat on flat navy without one) */
+  var bd = $('detail-backdrop');
+  var backdrop = info.backdrop_path || '';
+  if (Object.prototype.toString.call(backdrop) === '[object Array]') backdrop = backdrop[0] || '';
+  if (!backdrop) backdrop = rawImg || '';
+  if (backdrop) {
+    bd.onerror = function () { bd.style.display = 'none'; };
+    bd.src = backdrop;
+    bd.style.display = '';
+  } else { bd.removeAttribute('src'); bd.style.display = 'none'; }
+  var poster = $('detail-poster'), nt = $('detail-poster-nt');
+  nt.innerHTML = '<span class="nt-txt">' + esc(dispName) + '</span>';
+  nt.style.background = nameTileGradient(dispName);
+  if (rawImg) {
+    poster.src = rawImg;
+    poster.style.display = '';
+    poster.onerror = function () { poster.style.display = 'none'; nt.style.display = ''; };
+    nt.style.display = 'none';
+  } else {
+    poster.removeAttribute('src');
+    poster.style.display = 'none';
+    nt.style.display = '';
+  }
+  /* meta chips: duration / rating / year — only what exists.
+     v1.3.15 (item 5c): the duration is the ITEM's own length —
+     duration_secs (a number, unambiguous) wins over the free-form
+     duration string, and the saved resume position is NEVER a
+     source here (the owner's photo showed a 00:19:03 chip that
+     was not the film's length) */
+  var chips = '';
+  var durSecs = Number(info.duration_secs) || 0;
+  if (durSecs > 0) chips += '<span class="detail-chip">' + fmtDurHM(durSecs) + '</span>';
+  else if (info.duration) chips += '<span class="detail-chip">' + esc(info.duration) + '</span>';
+  var rating = info.rating || it.rating || '';
+  if (rating && Number(rating) > 0) chips += '<span class="detail-chip">' + STAR_SVG + esc(String(rating)) + '</span>';
+  var year = String(info.releasedate || info.releaseDate || '').slice(0, 4);
+  if (/^\d{4}$/.test(year)) chips += '<span class="detail-chip">' + year + '</span>';
+  $('detail-chips').innerHTML = chips;
+  $('detail-genre').textContent = info.genre || '';
+  $('detail-cast').textContent = info.cast || '';
+  $('detail-plot').textContent = info.plot || info.description || '';
+  /* action buttons: a resumable film swaps «شاهد الآن» for the
+     «أكمل المشاهدة» + «ابدأ من البداية» pair; a resumable series
+     ADDS «أكمل المشاهدة» (straight into that episode) beside
+     «شاهد الآن» (the seasons list) */
+  var watch = $('detail-watch'), cont = $('detail-continue'), restart = $('detail-restart');
+  /* v1.3.15 (item 5d): resolve the resume through the tolerant
+     lookup and REMEMBER the exact store key that hit — continue
+     and start-over act on that key, not on a re-derived one */
+  var mHit = kind === 'movies' ? validResumeHit(resumeKeyFor('movies', it.stream_id)) : null;
+  var mResume = mHit ? mHit.e : null;
+  detailResumeKey = mHit ? mHit.key : null;
+  if (kind === 'movies' && mResume) {
+    watch.style.display = 'none';
+    cont.style.display = ''; restart.style.display = '';
+    cont.textContent = t('continue_colon') + fmtTime(mResume.pos);
+  } else if (kind === 'series' && detailEpResume) {
+    watch.style.display = '';
+    cont.style.display = ''; restart.style.display = 'none';
+    cont.textContent = t('continue_colon') + fmtTime(detailEpResume.entry.pos);
+  } else {
+    watch.style.display = '';
+    cont.style.display = 'none'; restart.style.display = 'none';
+  }
+  renderDetailFav();
+  detailFocusPrimary();
+}
+function onDetailWatch() {
+  if (!detailCtx) return;
+  var kind = detailCtx.kind, it = detailCtx.item;
+  if (kind === 'series') { openEpisodes(it); return; }
+  playMedia({ title: it.name, url: movieUrl(it.stream_id, it.container_extension), type: 'mp4',
+              hist: detailSnap(), resumeKey: resumeKeyFor('movies', it.stream_id) });
+}
+function onDetailContinue() {
+  if (!detailCtx) return;
+  var kind = detailCtx.kind, it = detailCtx.item;
+  if (kind === 'series') {
+    if (!detailEpResume) return;
+    var ep = detailEpResume.ep;
+    var epName = it.name + ' — ' + (ep.title || (t('episode_n') + ep.episode_num));
+    playMedia({ title: epName, url: seriesUrl(ep.id, ep.container_extension), type: 'mp4',
+                hist: { kind: 'episode', id: String(ep.id), name: epName,
+                        logo: it.cover || '', cat: it.category_id != null ? it.category_id : null,
+                        url: seriesUrl(ep.id, ep.container_extension), type: 'mp4' },
+                resumeKey: detailEpResume.key || resumeKeyFor('episode', ep.id) });
+    return;
+  }
+  playMedia({ title: it.name, url: movieUrl(it.stream_id, it.container_extension), type: 'mp4',
+              hist: detailSnap(), resumeKey: detailResumeKey || resumeKeyFor('movies', it.stream_id) });
+}
+function onDetailRestart() {
+  if (!detailCtx || detailCtx.kind !== 'movies') return;
+  var it = detailCtx.item;
+  /* start over: wipe the point the page resolved (the exact
+     store key), then play under the canonical key from 0 */
+  resumeClear(detailResumeKey || resumeKeyFor('movies', it.stream_id));
+  playMedia({ title: it.name, url: movieUrl(it.stream_id, it.container_extension), type: 'mp4',
+              hist: detailSnap(), resumeKey: resumeKeyFor('movies', it.stream_id) });
+}
+function onDetailFav() {
+  if (!detailCtx) return;
+  var snap = detailSnap();
+  toggleFav(snap);
+  syncHearts(snap.kind, snap.id);
+  renderDetailFav();
+}
+
 function activateTile(el) {
   var kind = el.getAttribute('data-kind');
   var id = el.getAttribute('data-id');
   if (kind === 'episode') {           /* snapshot tile: plays from its stored URL */
     playMedia({ title: el.getAttribute('data-title') || '', url: el.getAttribute('data-url'),
                 type: el.getAttribute('data-type') || 'mp4', hist: snapshotFromTile(el),
-                resumeKey: 'episode|' + id });
+                resumeKey: resumeKeyFor('episode', id) });
     return;
   }
   var it = findItem(kind, id);
@@ -4219,15 +5656,15 @@ function activateTile(el) {
        play from the snapshot's own identity instead of a dead click */
     var snapTitle = el.getAttribute('data-title');
     if (!snapTitle) return;
-    if (kind === 'live') {
+    if (kind === 'live' || kind === 'sport') {
       playMedia({ title: snapTitle, url: liveUrl(id), type: 'hls', live: true, hist: snapshotFromTile(el) });
     } else if (kind === 'movies') {
       playMedia({ title: snapTitle, url: movieUrl(id, 'mp4'), type: 'mp4',
-                  hist: snapshotFromTile(el), resumeKey: 'movies|' + id });
+                  hist: snapshotFromTile(el), resumeKey: resumeKeyFor('movies', id) });
     }
     return;
   }
-  if (kind === 'live') {
+  if (kind === 'live' || kind === 'sport') {
     /* v1.3.3 (addendum J): route by URL shape — hls.js CANNOT play a
        raw MPEG-TS stream, so a .ts live URL goes NATIVE first; .m3u8
        keeps the hls.js-first pipeline (the v1.0.5 split-rendition
@@ -4236,10 +5673,13 @@ function activateTile(el) {
     playMedia({ title: it.name, url: liveUrlStr, live: true,
                 type: /\.ts($|\?)/i.test(liveUrlStr) ? 'native' : 'hls', hist: snapshotFromTile(el) });
   } else if (kind === 'movies') {
-    playMedia({ title: it.name, url: movieUrl(it.stream_id, it.container_extension), type: 'mp4',
-                hist: snapshotFromTile(el), resumeKey: 'movies|' + it.stream_id });
+    /* v1.3.14: a film lands on its DETAIL page (the layout the
+       owner approved) — playback starts from its buttons */
+    openDetail('movies', it);
   } else {
-    openEpisodes(it);
+    /* v1.3.14: a series lands on its detail page too; its
+       «شاهد الآن» enters the unchanged seasons/episodes flow */
+    openDetail('series', it);
   }
 }
 
@@ -4284,9 +5724,10 @@ function seriesSeasons(res) {
   return out;
 }
 function openEpisodes(series) {
-  /* Back lands on the screen the series was opened FROM (browse or
-     search) and re-renders it from cache */
-  pushNav(activeScreen === 'screen-search' ? renderSearch : renderBrowse);
+  /* Back lands on the screen the series was opened FROM (browse,
+     search, or — v1.3.14 — its detail page) and re-renders it */
+  pushNav(activeScreen === 'screen-search' ? renderSearch :
+          (activeScreen === 'screen-detail' ? renderDetail : renderBrowse));
   currentSeries = series;
   epInfo = null; epSeasons = []; epSeason = null; epLastSeason = null;
   $('ep-title').textContent = series.name;
@@ -4400,7 +5841,7 @@ function onEpisodeClick() {
     title: title,
     url: url,
     type: 'mp4',
-    resumeKey: 'episode|' + epid,
+    resumeKey: resumeKeyFor('episode', epid),
     hist: { kind: 'episode', id: String(epid),
             name: (currentSeries ? currentSeries.name + ' — ' : '') + title,
             logo: currentSeries ? (currentSeries.cover || '') : '',
@@ -4752,6 +6193,57 @@ var playerCtx = null;         // {title, url, type, resumeKey?}
 var playerMode = 'native';    // 'hls' | 'native'
 var watchdogTimer = null;
 var playStartAt = 0, lastTime = -1, lastProgressAt = 0, stallSwitchDone = false, liveRetried = false, liveStartAt = 0;
+/* v1.3.11 (item 2): the START phase of a live item — from playMedia
+   until the first frame ('playing' evidence in the watchdog's
+   progress branch). The 1.3.4 watchdog switched pipelines ~4s into
+   a start and force-retried at ~15s, so a channel whose first frame
+   legitimately needs 8s was restarted twice before it ever played
+   (the owner's «المباشر بيقع كتير عبال ما يشتغل»). During the
+   start phase the watchdog NEVER restarts anything: each attempt
+   gets a generous 15s deadline, and a restart happens ONLY on a
+   hard media error (or a blown deadline), with backoff — at most
+   3 attempts, then the honest error screen. After the first frame
+   the steady-phase rules below apply unchanged. */
+var startPhase = false, startMode = 'native', startAttempts = 0, startRetryTimer = null;
+/* v1.3.16 (addendum 11b): has THIS item produced a first frame yet?
+   A VOD file that has not is still LOADING, never "stalled" — the
+   watchdog's kill branches must not touch it (the owner's Big Buck
+   Bunny sat on the spinner past every deadline while archive.org
+   warmed up). The loading line NAMES the item while it waits. */
+var hasPlayed = false;
+function loadingText() {
+  if (playerCtx && !isLiveCtx() && !hasPlayed && playerCtx.title) return t('loading') + ' ' + playerCtx.title;
+  return t('loading');
+}
+var START_BACKOFF = [1000, 2500, 5000], START_DEADLINE = 15000, START_MAX_ATTEMPTS = 3;
+function beginStartPhase(mode) {
+  startPhase = isLiveCtx();
+  startMode = mode;
+  startAttempts = 1;
+  if (startRetryTimer) { clearTimeout(startRetryTimer); startRetryTimer = null; }
+}
+function failStartAttempt() {
+  if (!startPhase || !playerCtx || startRetryTimer) return;
+  if (startAttempts >= START_MAX_ATTEMPTS) {
+    startPhase = false;
+    showPlayError();
+    return;
+  }
+  var delay = START_BACKOFF[Math.min(startAttempts - 1, START_BACKOFF.length - 1)];
+  startAttempts++;
+  /* tear the failed pipeline down quietly. The watchdog interval
+     is NOT cleared here — it keeps ticking through the backoff
+     (and stands down while startRetryTimer is pending); the
+     restart's startPlayback re-creates it as usual. */
+  if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+  try { video.pause(); video.removeAttribute('src'); video.load(); } catch (e) {}
+  setPlayerStatus(t('loading'));
+  startRetryTimer = setTimeout(function () {
+    startRetryTimer = null;
+    if (!playerCtx || !startPhase) return;
+    startPlayback(startMode);
+  }, delay);
+}
 
 function setPlayerStatus(text) {
   var el = $('player-status');
@@ -4777,23 +6269,24 @@ function hidePlayerHint() {
    and any arrow re-opens the bar (the key handler special-cases the
    player screen). Contents: play/pause, seek -/+, progress track
    (focusable, arrows scrub by the skip interval), current/total time,
-   LIVE badge instead of the track for live, speed, volume and
+   LIVE badge instead of the track for live, volume and
    brightness buttons opening the slider popup. */
 var barTimer = null, barTick = null;
-var SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
-var speedIdx = 2;                       /* reset to 1× on every new item */
+/* v1.3.16 (item 4): the SPEED CONTROL IS REMOVED at the owner's
+   explicit order — on his server every speed attempt ended at the
+   «السرعة غير متاحة لهذه القناة» toast. There is no speed button,
+   no rate state, no twin-trial: playback rate is always 1×. */
 var resumeTarget = 0, resumeDone = true, lastResumeSave = 0, resumeNoted = false;
-/* v1.3.7 (item 3): position preserved across the speed-driven
-   native->hls.js pipeline switch; the switch is attempted at most
-   once per item, and a delayed re-check re-asserts rate+audio */
-var pendingSpeedSeek = 0, speedHlsSwitchDone = false, speedRecheckTimer = null;
-/* v1.3.8 (item 2): the same one-shot pipeline switch, engaged from
-   the brightness control instead of the speed control */
+/* position preserved across the brightness-driven native->hls.js
+   pipeline switch; the switch is attempted at most once per item */
+var pendingSwitchSeek = 0;
+/* v1.3.8 (item 2): the one-shot pipeline switch, engaged from the
+   brightness control */
 var brightHlsSwitchDone = false;
 /* v1.3.8 (items 1+2): an in-flight native->hls.js TRIAL — for .ts
    streams playerCtx.url is swapped to .m3u8 for the trial and the
    original is restored if the trial is rejected or fails */
-var hlsTrial = null, speedTrialTimer = null;
+var hlsTrial = null;
 /* v1.3.8 (item 10): USER-initiated pause state — while set, every
    watchdog and overlay defers to the frozen frame */
 var userPaused = false, pauseStartedAt = 0, liveResumeTimer = null;
@@ -4812,7 +6305,6 @@ function showPlayerBar() {
   try {
     updateToggleLabel();
     updateSeekLabels();
-    updateSpeedLabel();
     updateProgress();
   } catch (e) {}
 }
@@ -4838,40 +6330,6 @@ function updateSeekLabels() {
   $('pb-seek-back').textContent = '-' + settings.skip;
   $('pb-seek-fwd').textContent = '+' + settings.skip;
 }
-function updateSpeedLabel() {
-  $('pb-speed').textContent = t('speed') + ': ' + SPEEDS[speedIdx] + '×';
-}
-/* v1.3.7 (item 3): speed must keep the audio ALIVE AND SPED UP with
-   the picture («خلي الصوت يشتغل بسرعه زي ما بعمل تسريع»). On the TV
-   the native pipeline dropped the sound the moment the rate left 1x.
-   So a rate change now: sets playbackRate, re-asserts muted=false
-   and re-applies the stored volume immediately, and re-checks both
-   (plus the rate itself) ~500ms later — some pipelines reset them
-   asynchronously after a rate change. Nothing here touches pitch
-   behaviour: the engine's own rate-shifted audio is what plays. */
-function reaffirmAudioAfterRate() {
-  var v = activeVideo();
-  if (!v) return;
-  try { v.muted = false; } catch (e) {}
-  applyVolume();
-  if (speedRecheckTimer) clearTimeout(speedRecheckTimer);
-  speedRecheckTimer = setTimeout(function () {
-    speedRecheckTimer = null;
-    var v2 = activeVideo();
-    if (!v2 || !playerCtx) return;
-    try {
-      if (v2.playbackRate !== SPEEDS[speedIdx]) v2.playbackRate = SPEEDS[speedIdx];
-      v2.muted = false;
-    } catch (e) {}
-    applyVolume();
-  }, 500);
-}
-function applySpeed() {
-  var v = activeVideo();
-  if (v) { try { v.playbackRate = SPEEDS[speedIdx]; } catch (e) {} }
-  reaffirmAudioAfterRate();
-  updateSpeedLabel();
-}
 function fmtBuffered() {
   try {
     if (video.buffered && video.buffered.length && video.duration > 0) {
@@ -4892,10 +6350,15 @@ function updateProgress() {
   if (playerCtx.resumeKey && !video.paused && c > 0 && now - lastResumeSave > 10000) {
     lastResumeSave = now;
     resumeSave(playerCtx.resumeKey, c, d);
+    /* v1.3.16 (item 2): a mini floating over HOME keeps saving —
+       the pill under it must follow the fresh save, not the
+       snapshot from when home was entered */
+    if (miniActive && activeScreen === 'screen-home') refreshContinuePill();
   }
 }
 function togglePlay() {
   if (!playerCtx) return;
+  var wasPaused = video.paused;
   if (video.paused) {
     userPaused = false;
     if (liveResumeTimer) { clearTimeout(liveResumeTimer); liveResumeTimer = null; }
@@ -4929,7 +6392,25 @@ function togglePlay() {
     saveResumeNow();
     video.pause();
   }
+  /* v1.3.16 (addendum 3 clarification): in mini mode every
+     toggle flashes the state mark over the picture — pause bars
+     when the tap stopped it, the play triangle when it resumed */
+  if (miniActive) flashMiniState(!wasPaused);
   updateToggleLabel();
+}
+/* the mini tap state mark: show the glyph for the state just
+   entered, then fade it out (the .on class drives the fade) */
+var miniStateTimer = null;
+function flashMiniState(nowPaused) {
+  var el = $('mini-state');
+  if (!el) return;
+  el.className = 'mini-state on ' + (nowPaused ? 'st-pause' : 'st-play');
+  if (miniStateTimer) clearTimeout(miniStateTimer);
+  miniStateTimer = setTimeout(function () {
+    var e2 = $('mini-state');
+    if (e2) e2.className = 'mini-state';
+    miniStateTimer = null;
+  }, 700);
 }
 function seekBy(delta) {
   if (!playerCtx || isLiveCtx()) return;
@@ -4975,83 +6456,30 @@ function seekFromTrackEvent(ev) {
   showPlayerBar();
   return true;
 }
-function cycleSpeed() {
-  speedIdx = (speedIdx + 1) % SPEEDS.length;
-  /* v1.3.7 (item 3) + v1.3.8 (item 1): a rate != 1x on the NATIVE
-     pipeline moves playback onto hls.js/MSE, where the rate applies
-     to audio+video together — the webOS native pipeline drops the
-     audio at ANY rate != 1 (the owner's «السرعة بتجري كويس بس مفيش
-     صوت خالص»). 1.3.7 covered native .m3u8 only; his TV still lost
-     ALL sound on the remaining native paths, above all LIVE .ts
-     streams — 1.3.8 routes those through the .m3u8 trial in
-     tryHlsSwitch. Direct media files (.mp4/.mkv) have no hls.js
-     route: they keep the rate plus the unmute/volume re-asserts in
-     applySpeed. */
-  if (SPEEDS[speedIdx] !== 1 && playerMode === 'native' && playerCtx) {
-    if (tryHlsSwitch('speed')) { showPlayerBar(); return; }
-  }
-  applySpeed();
-  showPlayerBar();
-}
-/* v1.3.8 (items 1+2): ONE pipeline-switch mechanism, two triggers —
-   'speed' (rate != 1 must keep its audio) and 'brightness' (the CSS
-   filter only reaches composited hls.js/MSE video, never the webOS
-   hardware plane the native pipeline renders on). Native .m3u8
-   switches directly; a native .ts URL is TRIALED as .m3u8 (Xtream
-   servers answer the same path in both forms) with the original
-   kept in hlsTrial for restore. One attempt per trigger per item. */
-function tryHlsSwitch(reason) {
+/* Pipeline switch (brightness trigger only since v1.3.16): the
+   CSS brightness filter only reaches composited hls.js/MSE video,
+   never the webOS hardware plane the native pipeline renders on,
+   so engaging brightness on native playback first moves playback
+   onto hls.js. Native .m3u8 switches directly; a native .ts URL
+   is TRIALED as .m3u8 (Xtream servers answer the same path in
+   both forms) with the original kept in hlsTrial for restore.
+   One attempt per item. (The speed trigger that shared this
+   mechanism was removed with the speed control in v1.3.16.) */
+function tryHlsSwitch() {
   if (!playerCtx || playerMode !== 'native') return false;
   if (!window.Hls || !Hls.isSupported()) return false;
-  if (reason === 'speed' && speedHlsSwitchDone) return false;
-  if (reason === 'brightness' && brightHlsSwitchDone) return false;
+  if (brightHlsSwitchDone) return false;
   var url = playerCtx.url || '';
   var isTs = /\.ts($|\?)/i.test(url);
   var isM3u8 = !isTs && /\.m3u8($|\?)/i.test(url);
   if (!isTs && !isM3u8) return false;
-  if (reason === 'speed') speedHlsSwitchDone = true; else brightHlsSwitchDone = true;
+  brightHlsSwitchDone = true;
   var v = activeVideo();
-  pendingSpeedSeek = (!isLiveCtx() && v) ? (v.currentTime || 0) : 0;
-  hlsTrial = { origUrl: url, reason: reason, ts: isTs, deferrals: 0 };
+  pendingSwitchSeek = (!isLiveCtx() && v) ? (v.currentTime || 0) : 0;
+  hlsTrial = { origUrl: url, reason: 'brightness', ts: isTs, deferrals: 0 };
   if (isTs) playerCtx.url = url.replace(/\.ts($|\?)/i, '.m3u8$1');
   startPlayback('hls');
-  if (reason === 'speed' && isTs) {
-    if (speedTrialTimer) clearTimeout(speedTrialTimer);
-    speedTrialTimer = setTimeout(evalSpeedTrial, 6000);
-  }
   return true;
-}
-/* v1.3.8 (item 1): a SPEED trial on a swapped .ts URL is kept ONLY
-   if the hls.js pipeline is actually playing WITH an audio track
-   (hls.audioTracks, or audio bytes decoded as the fallback probe).
-   Otherwise: back to the original native stream at 1x, position
-   preserved — a fast SILENT stream is exactly what the owner
-   hates; normal speed with sound beats it. Also re-checked early
-   from the 'playing' handler so a good swap settles fast. */
-function evalSpeedTrial() {
-  if (speedTrialTimer) { clearTimeout(speedTrialTimer); speedTrialTimer = null; }
-  if (!hlsTrial || hlsTrial.reason !== 'speed' || !hlsTrial.ts || !playerCtx) return;
-  if (SPEEDS[speedIdx] === 1) { hlsTrial = null; return; }  /* he cycled back to 1x */
-  if (userPaused) {   /* judge nothing while frozen; defer once, then accept as-is */
-    if ((hlsTrial.deferrals || 0) < 1) {
-      hlsTrial.deferrals = (hlsTrial.deferrals || 0) + 1;
-      speedTrialTimer = setTimeout(evalSpeedTrial, 5000);
-    } else hlsTrial = null;
-    return;
-  }
-  var v = activeVideo();
-  var hasAudio = false;
-  try { if (hls && hls.audioTracks && hls.audioTracks.length > 0) hasAudio = true; } catch (e) {}
-  if (!hasAudio && v) { try { if (v.webkitAudioDecodedByteCount > 0) hasAudio = true; } catch (e) {} }
-  var playing = !!(v && !v.paused && v.readyState >= 2 && playerMode === 'hls');
-  if (playing && hasAudio) { hlsTrial = null; applySpeed(); return; }
-  var pos = (!isLiveCtx() && v) ? (v.currentTime || 0) : 0;
-  playerCtx.url = hlsTrial.origUrl;
-  hlsTrial = null;
-  speedIdx = 2;
-  pendingSpeedSeek = pos;
-  startPlayback('native');
-  updateSpeedLabel();
 }
 /* ---------- slider popup (volume / brightness) ---------- */
 var popupMode = null;                   /* null | 'vol' | 'bright' */
@@ -5062,7 +6490,7 @@ function openPopup(mode, opener) {
      filter can only reach composited (MSE) video, never the webOS
      hardware plane; the luna attempt in applyFilters stays as a
      second layer. Position is preserved by the switch. */
-  if (mode === 'bright') tryHlsSwitch('brightness');
+  if (mode === 'bright') tryHlsSwitch();
   /* v1.3.5: the return focus is the bar button that opened the popup
      (the click handlers pass it explicitly), so closing always lands
      back on that button — never on a stale element */
@@ -5157,7 +6585,7 @@ function adjustBarValue(mode, delta) {
   /* v1.3.8 (item 2): adjusting brightness directly on the bar (the
      1.3.6 Left/Right path) engages the same pipeline switch as
      opening the popup */
-  if (mode === 'bright') tryHlsSwitch('brightness');
+  if (mode === 'bright') tryHlsSwitch();
   adjustValue(mode, delta);
   showValueBubble(mode);
   showPlayerBar();
@@ -5174,6 +6602,12 @@ function saveResumeNow() {
   }
 }
 function playMedia(ctx) {
+  /* v1.3.12: a new item takes over from the mini player — mini is
+     only a class on this screen, so clearing the flag is all it
+     takes (showScreen below rebuilds the screen fullscreen); the
+     normal flow then runs, including the outgoing item's resume
+     save just below */
+  if (miniActive) miniActive = false;
   /* v1.3.7 (item 6): switching straight from one item into another
      saves the OUTGOING item's position first (saveResumeNow reads
      the still-current playerCtx) — previously only an explicit
@@ -5208,6 +6642,13 @@ function playMedia(ctx) {
       }
     }
   }
+  /* v1.3.16 (addendum 11b — the owner's ruling, reversing the
+     first-frame deferral): history records HERE, when the player
+     OPENS for the item — intent to watch counts. His evidence: a
+     slow-starting direct-file film (archive.org via the gateway)
+     sat on the spinner so long that a first-frame rule would have
+     left NO trace of it anywhere. Resume still requires a real
+     position (the resume writers below keep their thresholds). */
   recordHistory(ctx.hist);            /* المشاهدة الأخيرة — most recent first */
   playerCtx = ctx;
   pushNav(null);                      /* Back pops to the exact origin screen */
@@ -5217,29 +6658,35 @@ function playMedia(ctx) {
      v1.3.7 (item 6): positions under 15s are ignored (owner spec),
      and a position inside the last ~5% counts as finished */
   resumeTarget = 0; resumeDone = true; resumeNoted = false; lastResumeSave = 0;
-  pendingSpeedSeek = 0; speedHlsSwitchDone = false;
+  pendingSwitchSeek = 0;
   /* v1.3.8: per-item reset of the trial/pause machinery */
   brightHlsSwitchDone = false; hlsTrial = null;
-  if (speedTrialTimer) { clearTimeout(speedTrialTimer); speedTrialTimer = null; }
   userPaused = false; pauseStartedAt = 0;
   if (liveResumeTimer) { clearTimeout(liveResumeTimer); liveResumeTimer = null; }
-  if (speedRecheckTimer) { clearTimeout(speedRecheckTimer); speedRecheckTimer = null; }
   if (ctx.resumeKey && settings.resume) {
-    var e = resumeEntry(ctx.resumeKey);
+    var hit = resumeLookup(ctx.resumeKey);
+    var e = hit ? hit.e : null;
     if (e && e.pos >= 15 && (!e.dur || e.pos < e.dur * 0.95)) { resumeTarget = e.pos; resumeDone = false; }
   }
   liveRetried = false; liveStartAt = Date.now();
+  hasPlayed = false;
   hidePlayerRetry();
-  speedIdx = 2;                       /* playback speed resets per item */
   showScreen('screen-player');
   $('player-title').textContent = ctx.title || '';
   $('player-title').style.display = 'block';
-  setTimeout(function () { $('player-title').style.display = 'none'; }, 5000);
+  /* v1.3.16 (addendum 11b): the title names the loading item — it
+     stays up until playback starts (the 'playing' handler hides
+     it); the 5s fade only applies once it is actually playing */
+  setTimeout(function () { if (hasPlayed) $('player-title').style.display = 'none'; }, 5000);
   showPlayerHint();
   showPlayerBar();
   setFocus($('pb-toggle'));
   if (barTick) clearInterval(barTick);
   barTick = setInterval(updateProgress, 500);
+  /* v1.3.11 (item 2): a live item starts in the START phase —
+     generous first-frame deadline, backoff restarts on hard
+     errors only (see watchdogTick / failStartAttempt) */
+  beginStartPhase(ctx.type === 'hls' ? 'hls' : 'native');
   startPlayback(ctx.type === 'hls' ? 'hls' : 'native');
 }
 function startPlayback(mode) {
@@ -5247,11 +6694,10 @@ function startPlayback(mode) {
   playerMode = mode;
   playStartAt = Date.now();
   lastTime = -1; lastProgressAt = Date.now(); stallSwitchDone = false;
-  /* device prefs + the chosen speed survive pipeline (re)starts */
+  /* device prefs survive pipeline (re)starts */
   applyVolume();
   applyBrightness();
-  applySpeed();
-  setPlayerStatus(t('loading'));
+  setPlayerStatus(loadingText());
   hidePlayerRetry();
   if (mode === 'hls' && window.Hls && Hls.isSupported()) {
     var hlsCfg = {
@@ -5275,6 +6721,10 @@ function startPlayback(mode) {
       hlsCfg.maxBufferLength = 10;
       hlsCfg.liveSyncDurationCount = 1;
       hlsCfg.liveMaxLatencyDurationCount = 3;
+      /* hls.js's latency controller may nudge playbackRate to
+         ~1.05x catching up to the live edge and resets it to 1x
+         when the buffer thins — playback itself is always 1x
+         (v1.3.16: no user speed control exists) */
       hlsCfg.maxLiveSyncPlaybackRate = 1.5;
       hlsCfg.manifestLoadingMaxRetry = 2;
       hlsCfg.levelLoadingMaxRetry = 2;
@@ -5292,6 +6742,10 @@ function startPlayback(mode) {
     });
     hls.on(Hls.Events.ERROR, function (event, data) {
       if (!data || !data.fatal) return;
+      /* v1.3.11 (item 2): during the START phase a fatal error is
+         simply a failed attempt — the backoff machinery decides
+         what happens next, not an instant pipeline switch */
+      if (startPhase) { failStartAttempt(); return; }
       if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
         try { hls.startLoad(); } catch (e) { switchToNative(); }
       } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
@@ -5312,14 +6766,12 @@ function switchToNative() {
   if (playerMode === 'native' || stallSwitchDone) { showPlayError(); return; }
   stallSwitchDone = true;
   /* v1.3.8: a failed hls.js TRIAL (a .ts URL swapped to .m3u8 by
-     tryHlsSwitch) returns to the ORIGINAL .ts URL — and a failed
-     SPEED trial also returns the rate to 1x, never leaving him on
-     a fast silent native stream */
+     tryHlsSwitch) returns to the ORIGINAL .ts URL, with a fresh
+     start window instead of the item's old one */
   if (hlsTrial) {
     playerCtx.url = hlsTrial.origUrl;
-    if (hlsTrial.reason === 'speed') { speedIdx = 2; updateSpeedLabel(); }
     hlsTrial = null;
-    if (speedTrialTimer) { clearTimeout(speedTrialTimer); speedTrialTimer = null; }
+    liveStartAt = Date.now();
   }
   startPlayback('native');
 }
@@ -5349,6 +6801,9 @@ function retryPlayback() {
   stallSwitchDone = false;
   liveRetried = false;
   liveStartAt = Date.now();
+  /* v1.3.11 (item 2): a manual retry is a fresh start — full
+     attempt budget and backoff schedule again */
+  beginStartPhase(playerMode);
   startPlayback(playerMode);
 }
 function watchdogTick() {
@@ -5364,13 +6819,43 @@ function watchdogTick() {
   if (userPaused) { setPlayerStatus(''); hidePlayerRetry(); return; }
   var now = Date.now();
   if (video.videoWidth > 0 && video.readyState >= 2) {
+    hasPlayed = true;
+    /* v1.3.11 (item 2): first frame — the START phase is over and
+       the steady-phase rules take over from this tick on */
+    if (startPhase) {
+      startPhase = false;
+      if (startRetryTimer) { clearTimeout(startRetryTimer); startRetryTimer = null; }
+    }
     setPlayerStatus('');
     lastProgressAt = now; lastTime = video.currentTime;
     return;
   }
   if (!video.paused && video.currentTime !== lastTime) {
     lastTime = video.currentTime; lastProgressAt = now;
+    if (video.currentTime > 0) hasPlayed = true;   /* audio-only progress counts as playing */
   }
+  /* v1.3.12: inside the ~1s mini transition window, restart and
+     error decisions stand down — a resize blip must not read as a
+     stall. The progress bookkeeping above still ran, so the stall
+     clocks stay honest and a REAL stall is judged by the normal
+     rules the moment the window closes. */
+  if (miniGuardActive()) return;
+  /* v1.3.11 (item 2): the START phase — no pipeline switches, no
+     restarts, no error screen while an attempt is within its
+     deadline; a blown deadline counts as a failed attempt and the
+     backoff machinery (failStartAttempt) decides what is next */
+  if (startPhase) {
+    if (startRetryTimer) { setPlayerStatus(t('loading')); return; }
+    if (now - playStartAt > START_DEADLINE) { failStartAttempt(); return; }
+    setPlayerStatus(t('loading'));
+    return;
+  }
+  /* v1.3.16 (addendum 11b): a VOD item with no first frame yet is
+     a slow start, not a stall — keep the named loading line up
+     and let it take as long as the source needs. (Live keeps its
+     own fast-fail branches below; a VOD that HAS played and then
+     stalls is judged by the normal rules.) */
+  if (!isLiveCtx() && !hasPlayed) { setPlayerStatus(loadingText()); return; }
   var noProgressFor = now - lastProgressAt;
   var sinceStart = now - playStartAt;
   /* audio progressing but no picture after 10s (split-rendition case) */
@@ -5424,8 +6909,10 @@ function exitPlayer() {
   $('player-bar').className = 'player-bar';
   /* v1.3.8: pause/trial state never leaks into the next item */
   userPaused = false; pauseStartedAt = 0; hlsTrial = null;
+  /* v1.3.11 (item 2): start-phase state never leaks either */
+  startPhase = false;
+  if (startRetryTimer) { clearTimeout(startRetryTimer); startRetryTimer = null; }
   if (liveResumeTimer) { clearTimeout(liveResumeTimer); liveResumeTimer = null; }
-  if (speedTrialTimer) { clearTimeout(speedTrialTimer); speedTrialTimer = null; }
   stopPlaybackInternal();
   playerCtx = null;
   setPlayerStatus('');
@@ -5433,6 +6920,94 @@ function exitPlayer() {
   /* pop exactly one level: the screen the item was opened from, with
      its DOM/scroll/focus intact (the player trip never tears it down) */
   if (!popNav()) showScreen('screen-home');
+}
+
+/* ---------------- mini player (v1.3.12) ----------------
+   The owner's request: «اشغل فيديو وانزله في الخلفية، اصغر الشاشة
+   وادور على حاجات تانية في البرنامج». The bar's «تصغير» button
+   returns to the browse screen while playback continues in a
+   small floating picture; OK on the picture (or تكبير) restores
+   the fullscreen player; إغلاق stops playback for real; starting
+   another item takes over fullscreen (see playMedia). Back keeps
+   its long-standing behavior — the button is the only way in.
+
+   v1.3.12 REBUILD — why: v1.3.11 physically REPARENTED the <video>
+   element into a floating frame ($('mini-frame').appendChild(video)
+   in shrinkPlayer, restoreVideoHome() on grow/close). Desktop
+   Chrome survives moving a media element; webOS's media stack
+   does NOT — the move reset the pipeline on the owner's TV:
+   pressing «تصغير» raised «جارٍ إعادة المحاولة», then the
+   «تعذر التشغيل» error screen, the frame sat black in the right
+   corner, and growing back inherited the dead pipeline.
+   So mini is now a pure CSS state of the player screen itself:
+   shrink/grow only flip the miniActive flag and let showScreen
+   rebuild the screen's class ('mini' shrinks it to a 26vw corner
+   box floating over the browse UI). The <video> element, its
+   hls.js instance, its src and its position are NEVER touched by
+   a transition — zero load()/play()/pause() calls, proven by spy
+   counters in both suites. The watchdog, bar tick and resume
+   saves keep running throughout, exactly as before. */
+var miniActive = false, miniReturnFocus = null;
+/* v1.3.12: timestamp of the last mini transition. A pure layout
+   resize can make a media stack cough up a spurious 'waiting' or
+   'error' blip; for ~1s around a class flip the watchdog's
+   restart branches and the native error handler stand down (see
+   watchdogTick) — steady-state stall detection is untouched. */
+var miniTransitionUntil = 0;
+function miniGuardActive() { return Date.now() < miniTransitionUntil; }
+function shrinkPlayer() {
+  if (!playerCtx || miniActive || !video) return;
+  if (popupMode) closePopupSilent();
+  if (barTimer) { clearTimeout(barTimer); barTimer = null; }
+  $('player-bar').className = 'player-bar' + (isLiveCtx() ? ' is-live' : '');
+  hidePlayerHint();
+  miniTransitionUntil = Date.now() + 1000;
+  miniActive = true;
+  /* land on the origin screen exactly like exitPlayer — showScreen
+     keeps the 'mini' class on the player screen while miniActive,
+     so the untouched video floats over the browse UI in its
+     corner; the playback machinery (watchdog, bar tick, resume
+     saves) keeps running against it */
+  if (!popNav()) showScreen('screen-home');
+  miniReturnFocus = focusedEl;
+}
+function growPlayer() {
+  if (!miniActive || !playerCtx) return;
+  miniTransitionUntil = Date.now() + 1000;
+  miniActive = false;
+  pushNav(null);                 /* Back from the player returns here */
+  showScreen('screen-player');
+  showPlayerBar();
+  setFocus($('pb-toggle'));
+}
+function closeMiniPlayer() {
+  if (!miniActive) return;
+  saveResumeNow();
+  /* v1.3.16 (item 2): closing the mini runs NO showScreen — when
+     home is the screen underneath, refresh its continue pill from
+     the position just saved instead of leaving the stale one */
+  var pillStale = (activeScreen === 'screen-home');
+  miniActive = false;
+  /* no showScreen runs on this path (the user stays on the browse
+     screen), so strip the mini classes off the player screen
+     explicitly — it must not linger as a floating black box */
+  $('screen-player').classList.remove('mini');
+  $('screen-player').classList.remove('has-focus');
+  if (popupMode) closePopupSilent();
+  if (barTimer) { clearTimeout(barTimer); barTimer = null; }
+  if (barTick) { clearInterval(barTick); barTick = null; }
+  hidePlayerRetry();
+  /* the same per-item cleanup exitPlayer performs */
+  userPaused = false; pauseStartedAt = 0; hlsTrial = null;
+  if (liveResumeTimer) { clearTimeout(liveResumeTimer); liveResumeTimer = null; }
+  startPhase = false;
+  if (startRetryTimer) { clearTimeout(startRetryTimer); startRetryTimer = null; }
+  stopPlaybackInternal();
+  playerCtx = null;
+  var tf = (miniReturnFocus && document.contains(miniReturnFocus)) ? miniReturnFocus : firstContentFocusable(activeScreen);
+  miniReturnFocus = null;
+  if (tf) setFocus(tf);
+  if (pillStale) refreshContinuePill();
 }
 function closePopupSilent() {
   popupMode = null;
@@ -5455,6 +7030,13 @@ function onHomeTileClick() {
   else if (nav === 'search') openSearch();
   else if (nav === 'accounts') openAccounts(null, true);
   else if (nav === 'settings') openSettings();
+  else if (nav === 'reload') {
+    /* v1.3.14: «تحديث» — a full catalog reload for the active
+       account (categories + lists), plus a clock/greeting refresh */
+    resetCatalog();
+    loadCatalog();
+    updateClock();
+  }
 }
 
 /* ---------------- language picker (v1.3.4; v1.3.5: 30 languages) ---
@@ -5537,14 +7119,14 @@ function applyLanguage() {
      static markup and its labels were previously refreshed only
      while the player screen was active — but the language is changed
      in Settings, so the bar kept Arabic «الصوت/الإضاءة» next to
-     English Play/Speed (the owner's photo). */
+     English Play (the owner's photo). */
   var pbLiveEl = $('pb-live'); if (pbLiveEl) pbLiveEl.textContent = t('live');
   var pbVolEl = $('pb-vol'); if (pbVolEl) pbVolEl.textContent = t('volume');
   var pbBrightEl = $('pb-bright'); if (pbBrightEl) pbBrightEl.textContent = t('brightness');
   var pbResetEl = $('pb-pop-reset'); if (pbResetEl) pbResetEl.textContent = t('reset');
   var pbRetryEl = $('player-retry'); if (pbRetryEl) pbRetryEl.textContent = t('retry');
   renderVersionStamp();
-  updateToggleLabel(); updateSeekLabels(); updateSpeedLabel();
+  updateToggleLabel(); updateSeekLabels();
   if (popupMode) $('pb-pop-label').textContent = popupMode === 'vol' ? t('volume') : t('brightness');
   /* dynamic screens re-render in the new language */
   if (!session) { renderAccounts(); return; }
@@ -5558,6 +7140,7 @@ function applyLanguage() {
        strings — re-render the seasons list in the new language */
     if (epSeasons.length > 1 && epSeason === null) renderSeasonsList(epLastSeason);
   }
+  else if (activeScreen === 'screen-detail') renderDetail();
 }
 function refreshEyeLabels() {
   var p = $('add-pass');
@@ -5575,6 +7158,7 @@ function goBack() {
   if (exitDialogOpen) { closeExitDialog(); return; }
   if (confirmOpen) { closeConfirm(false); return; }
   if (langMenuOpen) { closeLangMenu(); return; }
+  if (pickOpen) { closeSectionPicker(); return; }
   /* an open combobox panel swallows Back: close it, stay on the screen */
   if (openPanel) {
     closePanel(openPanel === 'server' ? $('add-server') : $('add-name'));
@@ -5593,11 +7177,86 @@ function goBack() {
   /* splash: nothing */
 }
 
+/* ---------------- form Enter advancement (v1.3.13) ----------------
+   The owner's report: «كل لما بملا أي خانة وبدوس Enter مش بيجيبني
+   للي بعديها» — filling the add-account form field by field on the
+   TV, pressing Enter (the on-screen keyboard's confirm key, or a
+   physical keyboard's Enter) did NOTHING: the keydown handler
+   deliberately ignores every key while a field is being edited, and
+   inside a <form>-less page the native Enter has no default action,
+   so focus stayed on the finished field. The only way onward was to
+   leave the field and D-pad to the next one — the flow that let him
+   file a whole subscription's values one box off. Now Enter on a
+   form field ADVANCES through the form:
+     add-account:  name → server → username → password → «حفظ ودخول»
+     edit-account: username → password → «حفظ»
+   The search box belongs to NO chain — its Enter behavior is
+   unchanged. Spatial/arrow navigation is untouched. */
+var FORM_CHAINS = [
+  ['add-name', 'add-server', 'add-user', 'add-pass', 'add-save-btn'],
+  ['edit-user', 'edit-pass', 'edit-save-btn']
+];
+/* The webOS IME can deliver ONE confirm as TWO Enter keydowns: the
+   second lands on the field focus just advanced to. Remember the
+   advance target + timestamp so that echo is swallowed instead of
+   skipping a field. */
+var formAdvanceMark = { to: null, at: 0 };
+function formNextField(el) {
+  for (var c = 0; c < FORM_CHAINS.length; c++) {
+    var ids = FORM_CHAINS[c], idx = -1, i, n;
+    for (i = 0; i < ids.length; i++) if ($(ids[i]) === el) { idx = i; break; }
+    if (idx < 0) continue;
+    for (i = idx + 1; i < ids.length; i++) {
+      n = $(ids[i]);
+      /* skip stops that are not stops right now — the account name
+         is readOnly and loses .focusable while the server is our
+         gateway (the name-lock), so it is never an advance target */
+      if (n && n.classList.contains('focusable') && !n.readOnly) return n;
+    }
+    return null;      /* el is in this chain; nothing follows it */
+  }
+  return null;        /* el belongs to no form chain */
+}
+function advanceFormField(el) {
+  var next = formNextField(el);
+  if (!next) return false;
+  formAdvanceMark.to = next;
+  formAdvanceMark.at = Date.now();
+  if (next.tagName === 'INPUT') {
+    setFocus(next);   /* visual focus first … */
+    next.focus();     /* … then DOM focus: the on-screen keyboard
+                         reopens on the next field and typing
+                         continues there; if the keyboard is later
+                         dismissed, focus sits on THIS field */
+  } else {
+    /* the save button: close the keyboard and land on the button —
+       focus ends on a real element, never stranded on <body> */
+    try { el.blur(); } catch (e) {}
+    setFocus(next);
+  }
+  return true;
+}
+
 /* ---------------- keyboard ----------------
    CAPTURE phase on window: webOS reserves the Back key at platform level
    (and the <video> pipeline can swallow keys in the player), so a
    bubble-phase document listener may never see 461. Intercept first,
    before any element or typing state can consume the event. */
+/* v1.3.16 (addendum 15): the Back safety net — the owner's report:
+   «بيخرج من برة الصفحة خالص», Back sometimes closed the app to
+   the TV launcher. The main handler below consumes Back on every
+   traced path, but consumption must not depend on any branch
+   completing: this capture listener is registered FIRST and
+   preventDefaults 461/10009 unconditionally, on keydown and on
+   keyup (some firmwares act on the release). It never navigates —
+   the main handler still performs every back step. An unconsumed
+   Back can no longer reach the platform, whatever throws later. */
+function consumeBackKey(ev) {
+  var c = ev.keyCode || ev.which;
+  if (c === 461 || c === 10009) ev.preventDefault();
+}
+window.addEventListener('keydown', consumeBackKey, true);
+window.addEventListener('keyup', consumeBackKey, true);
 window.addEventListener('keydown', function (ev) {
   var code = ev.keyCode || ev.which;
   /* v1.3.5 (item 2a): stamp every remote keypress — hover-focus
@@ -5640,6 +7299,23 @@ window.addEventListener('keydown', function (ev) {
     else if (code === 13) activate(focusedEl);
     return;
   }
+  /* v1.3.16 (addendum 6): section picker open: trap input to its
+     four rows (Up/Down move, OK chooses, Back cancels) */
+  if (pickOpen) {
+    ev.preventDefault();
+    if (ev.stopPropagation) ev.stopPropagation();
+    if (code === 461 || code === 10009 || code === 27) closeSectionPicker();
+    else if (code === 38 || code === 40) {
+      var prows = $('pick-dialog').querySelectorAll('.pick-opt');
+      var pki = -1;
+      for (var pri = 0; pri < prows.length; pri++) if (prows[pri] === focusedEl) pki = pri;
+      if (pki < 0) pki = 0;
+      var pnx = code === 40 ? Math.min(prows.length - 1, pki + 1) : Math.max(0, pki - 1);
+      if (prows[pnx]) setFocus(prows[pnx]);
+    }
+    else if (code === 13) activate(focusedEl);
+    return;
+  }
   /* v1.3.4: the player bar wakes on ANY key while the player screen
      is active — unconditionally, BEFORE the typing/popup branches
      below can return early or throw (on the TV the bar hid after 4s
@@ -5678,13 +7354,42 @@ window.addEventListener('keydown', function (ev) {
     return;
   }
   if (typing) {
+    /* v1.3.13: Enter is the ONE key intercepted while editing — on
+       a form field it advances to the next field (see the
+       form-chain block above). The IME-confirm echo (a second Enter
+       landing on the field focus just advanced to, within 400ms of
+       the advance) is swallowed so one confirm never skips two
+       fields. While a combobox panel is open, Enter keeps its old
+       behavior (nothing) — the panel owns the field. */
+    if (code === 13 && !openPanel) {
+      if (formAdvanceMark.to === inputEl &&
+          Date.now() - formAdvanceMark.at < 400) {
+        ev.preventDefault();
+        if (ev.stopPropagation) ev.stopPropagation();
+        return;
+      }
+      if (advanceFormField(inputEl)) {
+        ev.preventDefault();
+        if (ev.stopPropagation) ev.stopPropagation();
+        return;
+      }
+    }
+    /* v1.3.16 (addendum 15): Escape while editing takes the same
+       consumed blur step as the Back key — it must not fall
+       through unconsumed either */
+    if (code === 27) {
+      ev.preventDefault();
+      if (ev.stopPropagation) ev.stopPropagation();
+      inputEl.blur();
+      if (focusedEl !== inputEl) setFocus(inputEl);
+      return;
+    }
     /* While a text field is being edited, the handler intercepts
        NOTHING else: no preventDefault, no rerouting. Character
        keys, Backspace and the webOS on-screen keyboard work
        untouched (in 1.3.5 Enter submitted the form and Up/Down
        blurred the field mid-edit — keys the IME itself sends —
-       which is part of why the form felt hung). Field-to-field
-       movement happens after leaving the field, via the D-pad. */
+       which is part of why the form felt hung). */
     return;
   }
   /* ---------------- player screen keys (v1.3.0) ----------------
@@ -5962,17 +7667,15 @@ function init() {
     /* v1.3.8 (item 10): the paused state wins over every async
        pipeline path — if a restart/recovery lands while the user
        is paused, re-pause immediately and touch nothing else */
+    hasPlayed = true;
+    $('player-title').style.display = 'none';
     if (userPaused) { try { video.pause(); } catch (e) {} return; }
-    /* v1.3.8 (item 1): a speed trial that reaches 'playing' is
-       judged early instead of waiting out the 6s timer */
-    if (hlsTrial && hlsTrial.reason === 'speed' && hlsTrial.ts) setTimeout(evalSpeedTrial, 1200);
     /* v1.3.4: the loading overlay clears on the 'playing' event
        itself — the first frame (or first sound, for audio-first
        channels). v1.3.3 waited for videoWidth > 0, so live channels
        whose picture arrives late sat on «جاري التحميل…» long after
        they were already playing. */
     setPlayerStatus('');
-    applySpeed();          /* the chosen rate survives pipeline switches */
     /* v1.3.7 (item 2a): device prefs re-asserted on every 'playing'
        too — a pipeline switch that resets the element can no longer
        silently drop the stored volume/brightness */
@@ -5985,16 +7688,25 @@ function init() {
     }
     updateToggleLabel();
   });
-  video.addEventListener('seeked', function () { applySpeed(); });
   video.addEventListener('pause', function () { updateToggleLabel(); });
   video.addEventListener('waiting', function () {
     /* v1.3.8 (item 10): a paused buffer draining fires 'waiting' —
        it is NOT a stall; the loading pill stays off while paused */
-    if (playerCtx && !userPaused) setPlayerStatus(t('loading'));
+    if (playerCtx && !userPaused) setPlayerStatus(loadingText());
   });
   video.addEventListener('error', function () {
     if (!playerCtx || userPaused) return;
     if (playerMode === 'hls' && hls) return; /* hls.js owns error handling */
+    /* v1.3.12: an error landing inside the mini transition window
+       is a resize blip until proven otherwise — if the stream is
+       truly dead, the watchdog's steady-state rules say so once
+       the window closes */
+    if (miniGuardActive()) return;
+    /* v1.3.11 (item 2): a hard error before the first frame is a
+       failed START attempt (backoff restart), not the error
+       screen — the old instant showPlayError here is what made a
+       flaky channel look broken on its first hiccup */
+    if (startPhase) { failStartAttempt(); return; }
     if (video.videoWidth === 0 && video.currentTime === 0) showPlayError();
   }, true);
   /* resume: seek when metadata is available — and RE-apply on every
@@ -6005,7 +7717,7 @@ function init() {
      flag said «already resumed». The «تم الاستكمال من» note shows
      once per open, on the first application. */
   video.addEventListener('loadedmetadata', function () {
-    applyVolume(); applyBrightness(); applySpeed();
+    applyVolume(); applyBrightness();
     if (playerCtx && resumeTarget > 0 &&
         Math.abs((video.currentTime || 0) - resumeTarget) > 2) {
       try { video.currentTime = resumeTarget; } catch (e) {}
@@ -6016,11 +7728,11 @@ function init() {
         setTimeout(function () { if (playerCtx) $('pb-note').textContent = ''; }, 6000);
       }
     }
-    /* v1.3.7 (item 3): the speed-driven pipeline switch preserved
-       the position — land back on it once the new pipeline has
+    /* the brightness-driven pipeline switch preserved the
+       position — land back on it once the new pipeline has
        metadata (the resume seek above owns its own one-shot flag) */
-    if (playerCtx && pendingSpeedSeek > 0) {
-      var ps = pendingSpeedSeek; pendingSpeedSeek = 0;
+    if (playerCtx && pendingSwitchSeek > 0) {
+      var ps = pendingSwitchSeek; pendingSwitchSeek = 0;
       try { video.currentTime = ps; } catch (e) {}
     }
     updateProgress();
@@ -6051,6 +7763,42 @@ function init() {
 
   var homeTiles = document.querySelectorAll('.home-tile, .home-btn');
   for (var i = 0; i < homeTiles.length; i++) homeTiles[i].addEventListener('click', onHomeTileClick);
+  /* home side column: continue pill, then the v1.3.16 WhatsApp
+     contact pill, then the restored «المشاهدة الأخيرة» pill */
+  $('home-continue').addEventListener('click', onContinueClick);
+  $('home-whatsapp').addEventListener('click', onWhatsAppClick);
+  $('home-hist-pill').addEventListener('click', function () { openSectionPicker('history'); });
+  var pickOpts = document.querySelectorAll('.pick-opt');
+  for (var pi2 = 0; pi2 < pickOpts.length; pi2++) pickOpts[pi2].addEventListener('click', onPickOptClick);
+  /* v1.3.14: browse header — the sort toggle re-renders the grid
+     in the chosen order; the search box hands over to the
+     section's search screen with whatever was typed */
+  renderSortBtn();
+  $('browse-sort').addEventListener('click', function () {
+    browseSortAz = !browseSortAz;
+    renderSortBtn();
+    if (activeScreen === 'screen-browse') renderBrowse();
+  });
+  var bsInp = $('browse-search');
+  function openBrowseSearch() {
+    var txt = bsInp.value;
+    if (activeScreen === 'screen-browse') {
+      openSearch();
+      if (txt) { $('search-input').value = txt; renderSearch(); }
+      $('search-input').focus();
+    } else if (activeScreen === 'screen-search' && txt && $('search-input').value !== txt) {
+      $('search-input').value = txt;
+      renderSearch();
+    }
+  }
+  bsInp.addEventListener('focus', openBrowseSearch);
+  bsInp.addEventListener('input', openBrowseSearch);
+  /* v1.3.14: detail page actions (its back button rides the
+     global .back-btn binding below) */
+  $('detail-watch').addEventListener('click', onDetailWatch);
+  $('detail-continue').addEventListener('click', onDetailContinue);
+  $('detail-restart').addEventListener('click', onDetailRestart);
+  $('detail-fav').addEventListener('click', onDetailFav);
   $('browse-back').addEventListener('click', function () { goBack(); });
   $('ep-back').addEventListener('click', function () { goBack(); });
   $('browse-grid').addEventListener('scroll', onGridScroll);
@@ -6068,9 +7816,11 @@ function init() {
      the phone-app mouse did nothing on those screens */
   attachSbWheel('search-grid'); attachSbWheel('set-main'); attachSbWheel('set-side'); attachSbWheel('accounts-list');
   attachSbWheel('lang-list');   /* v1.3.5: the 30-row language menu wheels too */
-  /* clicking the picture itself toggles play/pause (item 7) */
+  /* clicking the picture itself toggles play/pause (item 7).
+     v1.3.11 (item 4): in mini mode the click belongs to the frame
+     (it grows back to fullscreen) — never a surprise pause */
   video.addEventListener('click', function () {
-    if (playerCtx) { togglePlay(); showPlayerBar(); }
+    if (playerCtx && !miniActive) { togglePlay(); showPlayerBar(); }
   });
   $('browse-grid').addEventListener('scroll', function () { refreshSb(this); });
   $('browse-side').addEventListener('scroll', function () { refreshSb(this); });
@@ -6092,6 +7842,31 @@ function init() {
   /* typing a different server live-updates the name lock */
   $('add-server').addEventListener('input', function () { refreshNameLock(); });
   $('edit-save-btn').addEventListener('click', function () { doSaveEditAccount(); });
+  /* v1.3.13: keyboard-dismissal focus net for the form fields. When
+     the webOS on-screen keyboard closes it can drop DOM focus to
+     <body>; the field that was being edited (or the one Enter
+     advanced to) must keep the app's focus — never nothing. The net
+     only re-asserts when focus went NOWHERE (activeElement is
+     <body>) and the app focus is the blurred field itself or truly
+     lost, so it can never fight a deliberate focus move. */
+  var formInputIds = ['add-name', 'add-server', 'add-user', 'add-pass', 'edit-user', 'edit-pass'];
+  for (var fi = 0; fi < formInputIds.length; fi++) {
+    (function (inp) {
+      if (!inp) return;
+      inp.addEventListener('blur', function () {
+        setTimeout(function () {
+          var ae = document.activeElement;
+          if (ae && ae !== document.body) return;   /* focus moved somewhere real */
+          var scr = inp;
+          while (scr && !(scr.classList && scr.classList.contains('screen'))) scr = scr.parentElement;
+          if (!scr || scr.id !== activeScreen) return;   /* its screen is no longer up */
+          if (focusedEl && focusedEl !== inp && document.contains(focusedEl)) return;
+          if (focusedEl !== inp) setFocus(inp);
+          inp.classList.add('focused');
+        }, 0);
+      });
+    })($(formInputIds[fi]));
+  }
   $('toggle-edit-pass').addEventListener('click', function () {
     var p = $('edit-pass');
     var show = p.type === 'password';
@@ -6102,7 +7877,16 @@ function init() {
   $('pb-toggle').addEventListener('click', function () { togglePlay(); showPlayerBar(); });
   $('pb-seek-back').addEventListener('click', function () { seekBy(-settings.skip); showPlayerBar(); });
   $('pb-seek-fwd').addEventListener('click', function () { seekBy(settings.skip); showPlayerBar(); });
-  $('pb-speed').addEventListener('click', function () { cycleSpeed(); });
+  /* v1.3.11 (item 4): mini player controls.
+     v1.3.16 (item 3): the mini FRAME itself now toggles pause/play
+     (the owner taps the picture with the phone-remote pointer; it
+     must NOT grow or close), the round X badge closes the mini
+     (a real stop, same as «إغلاق»), and «تكبير» still grows. */
+  $('pb-shrink').addEventListener('click', function () { shrinkPlayer(); });
+  $('mini-frame').addEventListener('click', function () { togglePlay(); });
+  $('mini-x').addEventListener('click', function () { closeMiniPlayer(); });
+  $('mini-grow').addEventListener('click', function () { growPlayer(); });
+  $('mini-close').addEventListener('click', function () { closeMiniPlayer(); });
   /* v1.3.7 (item 5): the progress track finally answers the mouse —
      press seeks at once, drag scrubs (document move/up below), and
      a plain click seeks (covers taps that arrive as click only) */
@@ -6147,6 +7931,7 @@ function init() {
     showScreen('screen-splash');
     doAuth(saved.server, saved.username, saved.password).then(function (r) {
       if (r.ok) {
+        storeAccountExp(saved.server, saved.username, r.exp);   /* v1.3.14 */
         session = { server: saved.server, username: saved.username, password: saved.password,
                     exp: r.exp,
                     name: isOurGateway(saved.server) ? 'Wesal TV'

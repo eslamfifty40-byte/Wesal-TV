@@ -86,6 +86,16 @@ public class MainActivity extends Activity {
         // Xtream servers are frequently plain http — allow mixed content.
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         // The page is a fixed 1920-wide TV canvas; fit it to the screen.
+        // v1.3.17 root-cause note: these two settings were already
+        // here and correct, yet the app opened at 100% on a cropped
+        // slice of the canvas (a giant QR filled the phone screen).
+        // The page's viewport meta pinned initial-scale=1.0, and an
+        // explicit initial-scale OVERRIDES overview-mode fit in the
+        // WebView. The page now drops that pin itself, on Android
+        // only, via a UA-guarded inline script in index.html (the
+        // TV/webOS meta is untouched), so with the wide viewport
+        // honoring width=1920, overview mode fits the whole canvas
+        // on load — no manual pinch-out.
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
         s.setSupportZoom(false);

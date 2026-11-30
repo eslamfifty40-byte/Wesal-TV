@@ -36,6 +36,14 @@
    patient VOD start (no resume without a real position), and
    full name localization (the owner's Show Plus category shapes,
    Al Fajr variants, reciter-named channels in any category).
+   1.3.17: ANDROID PHONE PARITY — a second boot of the real app
+   under an Android UA: touch mode switches itself on, the
+   add-account form is complete (the server row was GONE under
+   the open name panel on the owner's phone), IME key traffic
+   (229 / printable / caret keys) passes through untouched,
+   Enter still advances the chain, the v1.3.13 blur net stays
+   OFF in touch mode (and alive in the TV boot), and an outside
+   tap dismisses an open combo panel.
    Boots the REAL app (index.html + portraits.js + logos.js + app.js
    inlined) against a fake Xtream server (stubbed XMLHttpRequest)
    and drives it the way the owner does: home tiles, sidebar rows,
@@ -1368,6 +1376,103 @@ function back() {
   ev15 = backEv();
   assert('back15: edit-form second Back lands on settings (consumed)',
     ev15.defaultPrevented && active() === 'screen-settings', active());
+  toHomeSync();
+
+  /* ---------- v1.3.17: ANDROID PHONE PARITY (touch boot) ---------- */
+  assert('v1.3.17: TV boot is NOT touch mode (no .touch class)',
+    !document.documentElement.classList.contains('touch'));
+  const cssSrc = fs.readFileSync(path.join(__dirname, '..', 'app', 'style.css'), 'utf8');
+  assert('v1.3.17: touch combo panels flow in-form (CSS rule present)',
+    /html\.touch \.combo-panel\s*\{[^}]*position:\s*static/.test(cssSrc));
+  const dom2 = new JSDOM(html, {
+    url: 'http://fixture.local/',
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    beforeParse(window) {
+      /* jsdom 30 ignores the userAgent constructor option —
+         spoof the UA on the navigator instance instead, before
+         any app script runs, so the boot-time touch detection
+         sees the Android phone it will see on the device */
+      Object.defineProperty(window.navigator, 'userAgent', {
+        value: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36'
+      });
+      window.XMLHttpRequest = class {
+        open(m, url) { this.url = url; }
+        setRequestHeader() {}
+        send() {
+          const self = this;
+          setTimeout(() => {
+            const r = route(self.url || '');
+            self.readyState = 4; self.status = r.status; self.responseText = r.body;
+            if (self.onreadystatechange) self.onreadystatechange();
+          }, 0);
+        }
+      };
+    }
+  });
+  const w2 = dom2.window, d2 = w2.document;
+  const $2 = id => d2.getElementById(id);
+  await waitFor(() => $2('screen-accounts').classList.contains('active'), 6000, 'touch boot to accounts');
+  assert('v1.3.17: Android UA boot enables touch mode (.touch class set)',
+    d2.documentElement.classList.contains('touch'));
+  $2('add-account-btn').click();
+  assert('v1.3.17: add-account form opens on the touch boot',
+    $2('screen-add-account').classList.contains('active'));
+  assert('v1.3.17: form complete — name/server/user/password/save all present',
+    ['add-name', 'add-server', 'add-user', 'add-pass', 'add-save-btn'].every(id => !!$2(id)));
+  assert('v1.3.17: server field present, prefilled with the gateway default',
+    $2('add-server').value === 'https://tv.wesaltv.workers.dev', $2('add-server').value);
+  $2('add-server').value = 'http://example.com:8080';
+  $2('add-server').dispatchEvent(new w2.Event('input', { bubbles: true }));
+  assert('v1.3.17: server field accepts a typed value; the name unlocks for a foreign server',
+    $2('add-server').value === 'http://example.com:8080' && $2('add-name').readOnly === false);
+  function key2(el, code) {
+    const ev = new w2.KeyboardEvent('keydown', { bubbles: true, cancelable: true });
+    Object.defineProperty(ev, 'keyCode', { value: code });
+    el.dispatchEvent(ev);
+    return ev;
+  }
+  $2('add-user').focus();
+  assert('v1.3.17: 229 (IME composition) on the field is never prevented',
+    !key2($2('add-user'), 229).defaultPrevented);
+  assert('v1.3.17: a printable key on the field is never prevented',
+    !key2($2('add-user'), 85).defaultPrevented);
+  assert('v1.3.17: caret Down on the field is never prevented (no spatial steal)',
+    !key2($2('add-user'), 40).defaultPrevented);
+  $2('add-user').blur();
+  assert('v1.3.17: 229 reaching the document (DOM focus dropped mid-composition) is never prevented',
+    !key2(d2, 229).defaultPrevented);
+  $2('add-user').focus();
+  key2($2('add-user'), 13);
+  assert('v1.3.17: Enter still advances username -> password in touch mode',
+    d2.activeElement === $2('add-pass'), (d2.activeElement || {}).id);
+  $2('add-user').click();
+  $2('add-user').classList.remove('focused');
+  $2('add-user').blur();
+  await new Promise(r => setTimeout(r, 60));
+  assert('v1.3.17: the blur net does NOT re-assert focus in touch mode',
+    !$2('add-user').classList.contains('focused'));
+  $2('name-arrow').click();
+  assert('v1.3.17: the name panel opens from its arrow',
+    $2('name-panel').className.includes('open'), $2('name-panel').className);
+  $2('add-user').click();
+  assert('v1.3.17: tapping another field dismisses the open panel',
+    !$2('name-panel').className.includes('open'), $2('name-panel').className);
+  dom2.window.close();
+  /* the same blur in the TV boot: the net is alive off-touch */
+  document.querySelector('.hic-btn[data-nav="accounts"]').click();
+  $('add-account-btn').click();
+  $('add-server').focus();
+  const evEnter = new window.KeyboardEvent('keydown', { bubbles: true, cancelable: true });
+  Object.defineProperty(evEnter, 'keyCode', { value: 13 });
+  $('add-server').dispatchEvent(evEnter);
+  assert('v1.3.17: TV boot Enter chain lands on username (setup for the net check)',
+    document.activeElement === $('add-user'), (document.activeElement || {}).id);
+  $('add-user').classList.remove('focused');
+  $('add-user').blur();
+  await new Promise(r => setTimeout(r, 60));
+  assert('v1.3.17: the blur net still re-asserts focus in TV (non-touch) mode',
+    $('add-user').classList.contains('focused'));
   toHomeSync();
 
   console.log('\nFUNCTESTS: ' + passed + ' passed, ' + failed + ' failed');

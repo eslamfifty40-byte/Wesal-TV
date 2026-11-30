@@ -1,4 +1,14 @@
-/* WESAL TV — original webOS app styles. Dark theme, flex layouts only. */
+/* WESAL TV — original webOS app styles. Dark theme, flex layouts only.
+   v1.3.10 (item 1): NO CSS logical properties anywhere in this file.
+   webOS 4.x runs Chromium 53, which does not know inset-inline-* /
+   margin-inline-* / padding-inline-* / border-inline-* (they landed
+   around Chrome 87) and SILENTLY DROPS them — the favorite heart,
+   written as inset-inline-end, never got positioned on the owner's
+   TV at all and sat at the physical top-RIGHT in the RTL UI while
+   every modern-Chrome test showed it top-left. Every direction-
+   sensitive declaration below is a PHYSICAL left/right keyed off
+   html[dir=...] (the app sets dir on <html> per UI language).
+   tests/css-gate.js fails the build if a logical property returns. */
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body {
   width: 100%; height: 100%;
@@ -32,13 +42,17 @@ html, body {
 .login-box { width: 760px; max-width: 92%; text-align: center; }
 .login-box .logo-text { font-size: 58px; }
 .login-sub { margin: 6px 0 22px; font-size: 26px; color: #9fb2d0; }
-.field-label { display: block; text-align: start; font-size: 23px; color: #9fb2d0; margin: 12px 4px 6px; }
+.field-label { display: block; font-size: 23px; color: #9fb2d0; margin: 12px 4px 6px; }
+html[dir="rtl"] .field-label { text-align: right; }
+html[dir="ltr"] .field-label { text-align: left; }
 .field {
   width: 100%; height: 62px; padding: 0 20px;
   font-size: 26px; color: #fff; text-align: left;
   background: #141d31; border: 2px solid #2b3a5c; border-radius: 12px;
 }
-.field::placeholder { color: #5f7195; text-align: start; }
+.field::placeholder { color: #5f7195; }
+html[dir="rtl"] .field::placeholder { text-align: right; }
+html[dir="ltr"] .field::placeholder { text-align: left; }
 .pass-row { display: flex; gap: 12px; align-items: stretch; }
 .pass-row .field { flex: 1; }
 /* v1.3.6 (item 3c): the show/hide toggle sits at the INLINE-START of
@@ -54,7 +68,8 @@ html[dir="ltr"] .pass-row .eye-btn { order: -1; }
   background: #141d31; border: 2px solid #2b3a5c;
   border-radius: 12px; cursor: pointer;
 }
-#search-input { text-align: start; }
+html[dir="rtl"] #search-input { text-align: right; }
+html[dir="ltr"] #search-input { text-align: left; }
 .error-text { min-height: 30px; margin-top: 10px; font-size: 25px; color: #ff7a7a; }
 .big-btn {
   margin: 18px auto 0; width: 340px; height: 72px; line-height: 72px;
@@ -75,7 +90,9 @@ html[dir="ltr"] .pass-row .eye-btn { order: -1; }
 .brand { font-size: 46px; font-weight: 800; letter-spacing: 1px; white-space: nowrap; }
 .brand span { color: #8b5cf6; }
 .brand-sm { font-size: 40px; font-weight: 800; white-space: nowrap; }
-.expiry { font-size: 24px; color: #9fb2d0; margin-inline-start: auto; white-space: nowrap; }
+.expiry { font-size: 24px; color: #9fb2d0; white-space: nowrap; }
+html[dir="rtl"] .expiry { margin-right: auto; }
+html[dir="ltr"] .expiry { margin-left: auto; }
 
 /* ---------- back button (visible, on every screen) ---------- */
 .back-btn {
@@ -91,7 +108,8 @@ html[dir="ltr"] .pass-row .eye-btn { order: -1; }
    in space. The player keeps its corner chip; browse/episodes use the
    chevron in their top bar. */
 #screen-add-account .back-btn, #screen-edit-account .back-btn,
-#screen-settings .back-btn, #screen-search .back-btn {
+#screen-settings .back-btn, #screen-search .back-btn,
+#screen-accounts .back-btn {
   padding: 14px 34px;
   font-size: 25px; font-weight: 700; color: #fff;
   background: linear-gradient(90deg, #2563eb, #7c3aed);
@@ -159,42 +177,137 @@ html[dir="ltr"] .pass-row .eye-btn { order: -1; }
 img.qr-img { width: 144px !important; height: 144px !important; max-width: 144px !important; max-height: 144px !important; }
 .qr-caption { margin-top: 6px; font-size: 20px; color: #9fb2d0; white-space: nowrap; }
 
-/* ---------- home (Smarters/Show Plus style) ---------- */
-.home-topbar { display: flex; align-items: center; gap: 22px; height: 74px; }
+/* ---------- home (v1.3.14 redesign) ----------
+   Top bar: brand + a greeting line (time-aware greeting + the
+   active account's name) on one side; clock (HH:MM) + date and
+   four small round icon buttons (search / accounts / settings /
+   reload) on the other. Below: hero tiles with ORIGINAL CSS
+   artwork — one tall Live tile, a stacked Movies/Series/Sport
+   column, and a side column (app QR + favorites / history pills
+   + the continue-watching pill). Expiry sits in the footer. */
+.home-topbar { display: flex; align-items: flex-start; gap: 22px; height: 112px; }
+.home-brand-row { display: flex; align-items: center; gap: 18px; }
 .home-logo { width: 64px; height: 64px; border-radius: 14px; }
-.home-clock { margin-inline-start: auto; font-size: 25px; color: #9fb2d0; white-space: nowrap; }
-.home-main { display: flex; flex-direction: column; gap: 26px; height: calc(100% - 138px); margin-top: 10px; }
-.home-row4 { flex: 1; display: flex; gap: 30px; min-height: 0; }
-/* v1.3.4 (item 6): all four section tiles are IDENTICAL in size —
-   the 1.3.3 hero Live tile (own width, 80% height) is gone. Each
-   tile is a colored icon box with its label UNDER the box, the way
-   the Search/Accounts/Settings button row reads. */
+.home-greet { margin-top: 8px; font-size: 24px; color: #9fb2d0; white-space: nowrap; }
+.home-top-end { display: flex; align-items: flex-start; gap: 30px; }
+html[dir="rtl"] .home-top-end { margin-right: auto; }
+html[dir="ltr"] .home-top-end { margin-left: auto; }
+/* v1.3.16 (addenda 7+8): clock + date centered together in the
+   top bar's empty middle — the block flex-grows between the brand
+   block and the round buttons and centers its two lines */
+.home-top-center { flex: 1 1 auto; min-width: 0; text-align: center; padding-top: 2px; }
+.home-clock { font-size: 36px; font-weight: 800; color: #fff; white-space: nowrap; text-align: center; }
+html[dir="rtl"] .home-clock { text-align: center; }
+html[dir="ltr"] .home-clock { text-align: center; }
+.home-date { margin-top: 4px; font-size: 20px; color: #9fb2d0; white-space: nowrap; text-align: center; }
+html[dir="rtl"] .home-date { text-align: center; }
+html[dir="ltr"] .home-date { text-align: center; }
+.home-icons { display: flex; gap: 14px; }
+.hic-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  cursor: pointer; color: #9fb2d0; border: 2px solid transparent; border-radius: 16px; padding: 4px 6px;
+}
+.hic-ico {
+  width: 56px; height: 56px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: #1a2745; border: 2px solid #2b3a5c;
+}
+.hic-ico svg { width: 30px; height: 30px; }
+.hic-btn span { font-size: 15px; font-weight: 700; white-space: nowrap; }
+.home-main { height: calc(100% - 190px); margin-top: 12px; }
+.home-hero { display: flex; gap: 26px; height: 100%; min-height: 0; }
 .home-tile {
-  flex: 1; min-width: 0; cursor: pointer; color: #fff;
-  display: flex; flex-direction: column; align-items: stretch; gap: 14px;
-  border-radius: 22px;
+  position: relative; min-width: 0; cursor: pointer; color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.25); border-radius: 22px; overflow: hidden;
   transition: transform 0.12s ease;
 }
-.ht-box {
-  flex: 1; min-height: 0; border-radius: 22px;
-  border: 2px solid rgba(255, 255, 255, 0.25);
+.hero-live { flex: 1.25; background: linear-gradient(160deg, #0d9488 0%, #14b8a6 34%, #1d4ed8 100%); }
+.home-midcol { flex: 1; display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+.home-midcol .home-tile { flex: 1; min-height: 0; }
+.hero-movies { background: linear-gradient(140deg, #db2777 0%, #ec4899 38%, #f97316 100%); }
+.hero-series { background: linear-gradient(140deg, #7c3aed 0%, #8b5cf6 40%, #2563eb 100%); }
+.hero-sport { background: linear-gradient(140deg, #0891b2 0%, #06b6d4 40%, #22c55e 100%); }
+.ht-motif {
+  position: absolute; top: -14px; width: 58%; max-width: 300px; opacity: 0.30;
+}
+html[dir="rtl"] .ht-motif { left: -14px; }
+html[dir="ltr"] .ht-motif { right: -14px; }
+.hero-live .ht-motif { width: 62%; max-width: 380px; }
+/* v1.3.15 (item 1): the hero tiles carry real artwork now — the
+   bundled tiles/*.jpg fill the tile (cover), the section gradient
+   stays behind as the designed fallback, and a soft shade along
+   the label edge keeps the overlaid label readable over any art */
+.ht-art {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  object-fit: cover; display: block;
+}
+.ht-shade {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 58%;
+  background: linear-gradient(180deg, rgba(5, 10, 20, 0) 0%, rgba(5, 10, 20, 0.38) 55%, rgba(5, 10, 20, 0.72) 100%);
+}
+.ht-text { position: absolute; bottom: 22px; z-index: 2; }
+html[dir="rtl"] .ht-text { right: 26px; text-align: right; }
+html[dir="ltr"] .ht-text { left: 26px; text-align: left; }
+.tile-label { font-size: 46px; font-weight: 800; color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35); }
+.hero-live .tile-label { font-size: 58px; }
+.ht-sub { margin-top: 2px; font-size: 19px; font-weight: 700; letter-spacing: 4px; color: rgba(255, 255, 255, 0.85); }
+.home-sidecol { flex: 0 0 302px; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+/* v1.3.15 (item 2): the QR tile is a LIGHT card — on the owner's
+   TV the code rendered invisible on the old dark tile (dark
+   modules on navy). The white plate guarantees contrast for the
+   code itself, and if the image ever fails to load the fallback
+   line shows the short link as text, so the tile is never blank */
+.home-qr {
+  background: #eef2f9; border: 2px solid #c9d4e8; border-radius: 16px;
+  padding: 16px 12px 12px; text-align: center;
+}
+.home-qr .qr-img { margin: 0 auto; background: #fff; }
+.home-qr .qr-caption { white-space: normal; font-size: 17px; line-height: 1.35; color: #22314f; margin-top: 10px; }
+.home-qr .qr-fallback {
+  width: 144px; height: 144px; margin: 0 auto; background: #fff;
+  border: 2px solid #22314f; border-radius: 14px;
   display: flex; align-items: center; justify-content: center;
+  font-size: 21px; font-weight: 800; color: #22314f; direction: ltr;
+  word-break: break-all; padding: 8px; box-sizing: border-box;
 }
-.ht-box svg { width: 104px; height: 104px; }
-.ht-live { background: linear-gradient(180deg, #14b8a6, #1d4ed8); }
-.ht-movies { background: linear-gradient(135deg, #ec4899, #f97316); }
-.ht-series { background: linear-gradient(135deg, #8b5cf6, #2563eb); }
-.ht-sport { background: linear-gradient(135deg, #06b6d4, #22c55e); }
-.tile-label { font-size: 40px; font-weight: 800; text-align: center; color: #e7edf8; }
-.home-rowbtns { display: flex; gap: 30px; height: 84px; flex: 0 0 auto; }
-.home-btn {
-  flex: 1; display: flex; align-items: center; justify-content: center;
-  font-size: 28px; font-weight: 700; color: #e7edf8; cursor: pointer;
-  background: #1a2745; border: 2px solid #2b3a5c; border-radius: 14px;
+.home-pill {
+  padding: 15px 20px; text-align: center;
+  font-size: 24px; font-weight: 700; color: #e7edf8; cursor: pointer;
+  background: #1a2745; border: 2px solid #2b3a5c; border-radius: 999px;
 }
+.home-continue { border-radius: 16px; background: #16233f; }
+/* v1.3.16: WhatsApp contact pill — always visible under the
+   continue pill; deep-green plate so it reads as WhatsApp at a
+   glance while staying in the column's dark palette */
+.home-whatsapp { border-radius: 16px; background: #0f2e1d; border-color: #1f7a44; }
+.home-whatsapp .wa-label { font-size: 22px; }
+.home-whatsapp .wa-number { margin-top: 4px; font-size: 27px; font-weight: 800; color: #4ade80; letter-spacing: 1px; }
+/* v1.3.16 (addendum 5): the accounts list's own top row carrying
+   its visible «رجوع» pill, above the brand/QR header */
+.accounts-toprow { display: flex; margin-bottom: 12px; }
+html[dir="rtl"] .home-continue { text-align: right; }
+html[dir="ltr"] .home-continue { text-align: left; }
+#home-continue-label { font-size: 22px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.continue-track {
+  position: relative; height: 10px; margin-top: 10px;
+  background: rgba(255, 255, 255, 0.16); border-radius: 999px; overflow: hidden;
+}
+#home-continue-fill {
+  position: absolute; top: 0; height: 100%; width: 0;
+  background: linear-gradient(90deg, #2563eb, #7c3aed);
+}
+html[dir="rtl"] #home-continue-fill { right: 0; }
+html[dir="ltr"] #home-continue-fill { left: 0; }
 .home-footer {
   display: flex; justify-content: space-between; align-items: center;
   height: 54px; font-size: 25px; color: #9fb2d0;
+}
+/* ---------- section picker dialog (v1.3.14) ---------- */
+.pick-list { display: flex; flex-direction: column; gap: 12px; min-width: 340px; }
+.pick-opt {
+  padding: 15px 22px; text-align: center;
+  font-size: 27px; font-weight: 700; color: #e7edf8; cursor: pointer;
+  background: #1a2745; border: 2px solid #2b3a5c; border-radius: 12px;
 }
 
 /* ---------- colored section bars (browse / episodes) ---------- */
@@ -206,6 +319,7 @@ img.qr-img { width: 144px !important; height: 144px !important; max-width: 144px
 .bar-live { background: linear-gradient(90deg, #e33, #f80); }
 .bar-movies { background: linear-gradient(90deg, #d6336c, #7b2ff7); }
 .bar-series { background: linear-gradient(90deg, #0aa, #06c); }
+.bar-sport { background: linear-gradient(90deg, #1a9e4b, #0a6ebd); }
 .chev-btn {
   flex: 0 0 auto; width: 64px; height: 64px;
   display: flex; align-items: center; justify-content: center;
@@ -233,11 +347,11 @@ img.qr-img { width: 144px !important; height: 144px !important; max-width: 144px
   flex: 1; min-width: 0; text-align: center;
   font-size: 38px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.section-bar .bar-back {
+#screen-episodes .section-bar .bar-back {
   position: absolute; top: 50%; transform: translateY(-50%); z-index: 1;
 }
-html[dir="rtl"] .section-bar .bar-back { right: 26px; }
-html[dir="ltr"] .section-bar .bar-back { left: 26px; }
+html[dir="rtl"] #screen-episodes .section-bar .bar-back { right: 26px; }
+html[dir="ltr"] #screen-episodes .section-bar .bar-back { left: 26px; }
 .bar-status {
   position: absolute; top: 50%; transform: translateY(-50%); z-index: 1;
   font-size: 24px; color: rgba(255, 255, 255, 0.88); white-space: nowrap;
@@ -254,7 +368,7 @@ html[dir="rtl"] .topbar .back-btn { right: 0; }
 html[dir="ltr"] .topbar .back-btn { left: 0; }
 /* the global .focused scale must not cancel the corner pills'
    centering transform (they would jump by half their height) */
-.section-bar .bar-back.focused, .topbar .back-btn.focused {
+#screen-episodes .section-bar .bar-back.focused, .topbar .back-btn.focused {
   transform: translateY(-50%) scale(1.045);
 }
 /* (v1.3.0: the sort control was removed entirely at the owner's
@@ -265,6 +379,33 @@ html[dir="ltr"] .topbar .back-btn { left: 0; }
    two full poster rows (plus a peek of the third) at 720p. */
 #screen-browse { padding-top: 36px; padding-bottom: 30px; }
 #screen-browse.active { display: flex; flex-direction: column; }
+/* v1.3.16 (addenda 11a + 12b): the section bar IS the header —
+   back pill, title, account chip, then the search box + sort
+   toggle grouped at the far side, all in-flow flex children of
+   the padded bar, so nothing can clip at the screen edge */
+#browse-bar .bar-title { flex: 0 1 auto; }
+.bar-account {
+  display: flex; align-items: center; gap: 10px; flex: 0 1 auto; min-width: 0;
+  padding: 6px 14px; border-radius: 999px;
+  background: rgba(10, 16, 30, 0.30); border: 2px solid rgba(255, 255, 255, 0.35);
+}
+.bar-account-ico { width: 34px; height: 34px; border-radius: 9px; flex: 0 0 auto; }
+#browse-account-name {
+  font-size: 22px; font-weight: 700; color: #fff; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; max-width: 320px;
+}
+.bar-spacer { flex: 1 1 auto; }
+#browse-search {
+  flex: 0 1 430px; height: 54px; font-size: 23px; min-width: 140px;
+  background: rgba(10, 16, 30, 0.35); border-color: rgba(255, 255, 255, 0.45); color: #fff;
+}
+html[dir="rtl"] #browse-search { text-align: right; }
+html[dir="ltr"] #browse-search { text-align: left; }
+.browse-sort {
+  flex: 0 0 auto; padding: 13px 28px; white-space: nowrap;
+  font-size: 23px; font-weight: 700; color: #fff; text-align: center;
+  background: rgba(10, 16, 30, 0.35); border: 2px solid rgba(255, 255, 255, 0.45); border-radius: 999px; cursor: pointer;
+}
 .browse-body { flex: 1; display: flex; gap: 22px; margin-top: 16px; min-height: 0; }
 /* The sidebar scrolls internally (a flex child with min-height:0).
    v1.2.4 gave it a thin native bar, but the owner still could not
@@ -273,12 +414,22 @@ html[dir="ltr"] .topbar .back-btn { left: 0; }
 .sidebar { flex: 1 1 auto; min-width: 0; min-height: 0; overflow-y: auto; padding: 4px 16px 14px 4px; scrollbar-width: none; }
 .sidebar::-webkit-scrollbar { display: none; }
 .side-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 14px 18px; margin-bottom: 10px;
   font-size: 24px; color: #cdd9ee; cursor: pointer;
   background: #141d31; border: 2px solid #2b3a5c; border-radius: 12px;
-  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  overflow: hidden; white-space: nowrap;
+}
+.side-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* v1.3.14: per-row item counts (section total / recently-added /
+   per-category) as a small pill at the row's far side */
+.side-count {
+  flex: 0 0 auto; padding: 2px 13px;
+  font-size: 20px; font-weight: 700; color: #a9bce0;
+  background: rgba(255, 255, 255, 0.09); border-radius: 999px;
 }
 .side-row.selected { background: #2563eb; color: #fff; border-color: transparent; }
+.side-row.selected .side-count { color: #fff; background: rgba(255, 255, 255, 0.22); }
 .side-divider { height: 2px; background: #2b3a5c; margin: 16px 8px; }
 /* v1.2.4: the browse grid is sized by flex alone (flex:1 inside
    .browse-body). The old extra fixed height on .grid-wrap
@@ -305,31 +456,38 @@ html[dir="ltr"] .topbar .back-btn { left: 0; }
    around the same visible 10px track + thumb as 1.3.2. */
 .vsbar {
   position: absolute; top: 8px; bottom: 8px; width: 22px; z-index: 6;
-  inset-inline-end: 0; display: none; pointer-events: auto; cursor: pointer;
+  display: none; pointer-events: auto; cursor: pointer;
 }
 .vsbar::before {
   content: ''; position: absolute; top: 0; bottom: 0; width: 10px;
-  inset-inline-end: 3px; border-radius: 999px;
+  border-radius: 999px;
   background: rgba(4, 8, 18, 0.55);
 }
+html[dir="rtl"] .vsbar::before { left: 3px; }
+html[dir="ltr"] .vsbar::before { right: 3px; }
+html[dir="rtl"] .vsbar { left: 0; }
+html[dir="ltr"] .vsbar { right: 0; }
 .vsbar.on { display: block; }
 .vsbar-thumb {
   position: absolute; top: 0; width: 10px; min-height: 30px;
-  inset-inline-end: 3px; border-radius: 999px;
+  border-radius: 999px;
   background: linear-gradient(180deg, #3b82f6, #7c3aed);
   box-shadow: 0 0 10px rgba(124, 58, 237, 0.55);
 }
+html[dir="rtl"] .vsbar-thumb { left: 3px; }
+html[dir="ltr"] .vsbar-thumb { right: 3px; }
 /* ---------- combobox fields (in-field arrow + dropdown panel) ---------- */
 .combo { position: relative; }
-.combo .field { padding-inline-end: 78px; }
+html[dir="rtl"] .combo .field { padding-left: 78px; }
+html[dir="ltr"] .combo .field { padding-right: 78px; }
 .combo-arrow {
-  position: absolute; top: 0; inset-inline-end: 0; width: 64px; height: 100%;
+  position: absolute; top: 0; width: 64px; height: 100%;
   display: flex; align-items: center; justify-content: center;
   font-size: 26px; color: #fff; cursor: pointer;
-  background: #24365c; border-inline-start: 2px solid #3b4f7d;
-  border-radius: 0 10px 10px 0;
+  background: #24365c;
 }
-html[dir="ltr"] .combo-arrow { border-radius: 10px 0 0 10px; }
+html[dir="rtl"] .combo-arrow { left: 0; border-right: 2px solid #3b4f7d; border-radius: 0 10px 10px 0; }
+html[dir="ltr"] .combo-arrow { right: 0; border-left: 2px solid #3b4f7d; border-radius: 10px 0 0 10px; }
 /* The arrow is a CSS border triangle, not a character: the owner's TV
    font renders the down-triangle glyph as an empty box. Drawn large in
    pure white on a visibly lighter segment so it cannot be missed. */
@@ -370,7 +528,7 @@ html[dir="ltr"] .combo-arrow { border-radius: 10px 0 0 10px; }
 #search-grid { flex: 1 1 auto; min-height: 0; }
 .grid-wrap::-webkit-scrollbar { display: none; }
 .tile {
-  position: relative; margin: 0 0 14px 0; margin-inline-end: 14px; border-radius: 12px; cursor: pointer;
+  position: relative; margin: 0 0 14px 0; border-radius: 12px; cursor: pointer;
   background: #141d31; border: 2px solid #2b3a5c; overflow: hidden;
   display: flex; flex-direction: column;
   transition: transform 0.12s ease;
@@ -380,6 +538,8 @@ html[dir="ltr"] .combo-arrow { border-radius: 10px 0 0 10px; }
      geometry in the calc() dialect this engine speaks. */
   width: calc((100% - 72px) * 0.2);
 }
+html[dir="rtl"] .tile { margin-left: 14px; }
+html[dir="ltr"] .tile { margin-right: 14px; }
 .tile .thumb { position: relative; width: 100%; background: #0d1526; flex: 0 0 auto; }
 .tile.poster .thumb { padding-top: 150%; }
 .tile.chan .thumb { padding-top: 56.25%; }
@@ -391,15 +551,37 @@ html[dir="ltr"] .combo-arrow { border-radius: 10px 0 0 10px; }
 /* v1.3.3 (addendum K): the name tile — shown when an item has no
    poster, a placeholder-detected poster, or a poster that failed to
    load (.nt-on is set by the img onerror swap): the item's own name
-   in clear text on the styled tile background, up to 2 lines */
-.tile .nt-name, .tile .thumb.nt-on::after {
+   in clear text on the styled tile background, up to 2 lines.
+   v1.3.11 (item 3): the name tile is now DESIGNED artwork — the
+   renderer paints a per-name gradient (inline style on .nt-name;
+   tileImgDead paints the same gradient onto the thumb for the
+   nt-on path, whose ::after therefore carries no background of its
+   own) and the text block is padded clear of the corner badges:
+   the heart and the ✕/type badge occupy the top corners (8px
+   offset, 40px wide), so the name lives in the middle band with
+   52px side padding — it can never run under a badge again (the
+   owner's photo: the heart sitting on the «M» of «Max»). */
+.tile .nt-name {
   position: absolute; left: 0; top: 0; width: 100%; height: 100%;
-  display: flex; align-items: center; justify-content: center; text-align: center;
-  padding: 10px; font-size: 21px; font-weight: 700; line-height: 1.3; color: #dbe6f7;
-  background: linear-gradient(160deg, #22335c, #131f38);
+  padding: 0 54px; font-size: 21px; font-weight: 700; line-height: 1.3; color: #eef3fd;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
   overflow: hidden;
+  background: linear-gradient(160deg, #22335c, #131f38);
 }
-.tile .thumb.nt-on::after { content: attr(data-nm); }
+/* the name lives in an inner span, centered by the top/transform
+   trick — NOT a flex item: a flex item's automatic minimum size is
+   its longest word, which let a long word widen the text block
+   past the padded band and under the heart (measured on the real
+   grid). The span is a plain block: it wraps at the padded width
+   and break-word splits any single word that still does not fit,
+   so a line box can NEVER reach the corner badges. Long names
+   step down via the same nm classes the caption uses. */
+.tile .nt-txt {
+  display: block; position: relative; top: 50%; transform: translateY(-50%);
+  text-align: center; overflow-wrap: break-word;
+}
+.tile .nt-name.nm-lg { font-size: 18px; }
+.tile .nt-name.nm-xl { font-size: 15px; }
 /* v1.3.3 (addenda O+T): tile titles WRAP to two lines under the
    poster and shrink moderately when long (floor ~14px, still
    clear); the two-line area is reserved for EVERY tile so rows
@@ -420,10 +602,24 @@ html[dir="ltr"] .combo-arrow { border-radius: 10px 0 0 10px; }
 .ep-name.nm-lg { font-size: 24px; }
 .ep-name.nm-xl { font-size: 20px; }
 .type-badge {
-  position: absolute; top: 10px; inset-inline-start: 10px; z-index: 2;
+  position: absolute; top: 10px; z-index: 2;
   padding: 3px 12px; font-size: 19px; border-radius: 999px; color: #fff;
   background: rgba(37, 99, 235, 0.92);
 }
+html[dir="rtl"] .type-badge { right: 10px; }
+html[dir="ltr"] .type-badge { left: 10px; }
+/* v1.3.14: the VOD rating badge — stacked under the type badge in
+   the corner OPPOSITE the heart, shown only when the item's data
+   carries a rating */
+.rating-badge {
+  position: absolute; top: 54px; z-index: 2;
+  display: flex; align-items: center; gap: 5px;
+  padding: 3px 11px; font-size: 18px; font-weight: 700; border-radius: 999px; color: #fff;
+  background: rgba(8, 12, 22, 0.78);
+}
+html[dir="rtl"] .rating-badge { right: 10px; }
+html[dir="ltr"] .rating-badge { left: 10px; }
+.rating-badge svg { width: 15px; height: 15px; }
 /* v1.3.3 (addenda M/Q): the favorite HEART badge and the history ✕
    badge. Inline SVG, not font glyphs — the TV font turns ♥/✕ into
    tofu boxes. Flat fills only (weak GPU). Both are real focus stops.
@@ -435,17 +631,24 @@ html[dir="ltr"] .combo-arrow { border-radius: 10px 0 0 10px; }
    word's final letters. The heart now sits in the top inline-END
    corner (physical top-left in the RTL UI), the ✕ and the type
    badge take the vacated inline-start corner, so no two badges ever
-   share a corner. */
+   share a corner.
+   v1.3.10 (item 1): «inline-end» above is now spelled PHYSICALLY —
+   html[dir=rtl] .fav-heart { left: 8px } / html[dir=ltr] { right:
+   8px } — because Chromium 53 dropped the logical declaration and
+   the heart rendered top-RIGHT on the owner's TV. Same conversion
+   for .tile-x (rtl: right) and .type-badge (rtl: right). */
 .fav-heart {
-  position: absolute; top: 8px; inset-inline-end: 8px; z-index: 3;
+  position: absolute; top: 8px; z-index: 3;
   width: 40px; height: 40px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   background: rgba(8, 12, 22, 0.55); cursor: pointer;
 }
+html[dir="rtl"] .fav-heart { left: 8px; }
+html[dir="ltr"] .fav-heart { right: 8px; }
 .fav-heart svg { width: 24px; height: 24px; fill: none; stroke: #ffffff; stroke-width: 1.8; }
 .fav-heart.on svg { fill: #fb7185; stroke: #fb7185; }
 .tile-x {
-  position: absolute; top: 8px; inset-inline-start: 8px; z-index: 3;
+  position: absolute; top: 8px; z-index: 3;
   width: 40px; height: 40px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   background: rgba(8, 12, 22, 0.55); cursor: pointer;
@@ -457,6 +660,8 @@ html[dir="ltr"] .combo-arrow { border-radius: 10px 0 0 10px; }
 .ep-row .fav-heart { position: static; flex: 0 0 auto; align-self: center; }
 html[dir="rtl"] .ep-row .fav-heart { margin-right: auto; }
 html[dir="ltr"] .ep-row .fav-heart { margin-left: auto; }
+html[dir="rtl"] .tile-x { right: 8px; }
+html[dir="ltr"] .tile-x { left: 8px; }
 .tile-x svg { width: 22px; height: 22px; fill: none; stroke: #ffffff; stroke-width: 2.2; }
 .grid-msg { width: 100%; text-align: center; margin-top: 90px; font-size: 30px; color: #9fb2d0; }
 /* v1.3.1: retry affordance under a load-error message — a real focusable
@@ -483,13 +688,17 @@ html[dir="ltr"] .ep-row .fav-heart { margin-left: auto; }
   background: #141d31; border: 2px solid #2b3a5c; border-radius: 14px; cursor: pointer;
 }
 .ep-num {
-  flex: 0 0 auto; width: 62px; height: 62px; line-height: 62px; margin-inline-end: 22px;
+  flex: 0 0 auto; width: 62px; height: 62px; line-height: 62px;
   text-align: center; font-size: 27px; font-weight: 700; border-radius: 50%;
   background: #2563eb; color: #fff;
 }
+html[dir="rtl"] .ep-num { margin-left: 22px; }
+html[dir="ltr"] .ep-num { margin-right: 22px; }
 .ep-name { flex: 1; min-width: 0; font-size: 28px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* season rows (v1.3.2): episode count pinned to the inline-end */
-.season-count { flex: 0 0 auto; margin-inline-start: auto; font-size: 23px; color: #9fb2d0; white-space: nowrap; }
+.season-count { flex: 0 0 auto; font-size: 23px; color: #9fb2d0; white-space: nowrap; }
+html[dir="rtl"] .season-count { margin-right: auto; }
+html[dir="ltr"] .season-count { margin-left: auto; }
 
 /* ---------- search / settings ---------- */
 /* v1.2.4: search is a strict flex column too — topbar and search row
@@ -508,9 +717,11 @@ html[dir="ltr"] .ep-row .fav-heart { margin-left: auto; }
 /* v1.3.7 (item 4): the build stamp pinned to the settings screen's
    bottom corner — visible whichever section is open */
 .set-version {
-  position: absolute; bottom: 24px; inset-inline-end: 40px;
+  position: absolute; bottom: 24px;
   font-size: 22px; color: #8ea3c4;
 }
+html[dir="rtl"] .set-version { left: 40px; }
+html[dir="ltr"] .set-version { right: 40px; }
 .set-side { flex: 0 0 320px; }
 .set-main { flex: 1; min-width: 0; overflow-y: auto; padding: 4px 4px 20px; scrollbar-width: none; }
 .set-main::-webkit-scrollbar { display: none; }
@@ -523,7 +734,9 @@ html[dir="ltr"] .ep-row .fav-heart { margin-left: auto; }
   background: #141d31; border: 2px solid #2b3a5c; border-radius: 14px;
 }
 .set-opt .opt-label { font-size: 26px; color: #e7edf8; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.set-opt .opt-val { font-size: 25px; font-weight: 700; color: #a78bfa; white-space: nowrap; margin-inline-start: 20px; max-width: 46%; overflow: hidden; text-overflow: ellipsis; }
+.set-opt .opt-val { font-size: 25px; font-weight: 700; color: #a78bfa; white-space: nowrap; max-width: 46%; overflow: hidden; text-overflow: ellipsis; }
+html[dir="rtl"] .set-opt .opt-val { margin-right: 20px; }
+html[dir="ltr"] .set-opt .opt-val { margin-left: 20px; }
 .set-opt.danger-row .opt-label { color: #ff9a9a; }
 .set-row {
   display: flex; justify-content: space-between; align-items: center;
@@ -562,7 +775,8 @@ html[dir="ltr"] .ep-row .fav-heart { margin-left: auto; }
   display: flex; justify-content: space-between; align-items: flex-start;
   flex: 0 0 auto; max-height: 198px; overflow: hidden; margin-top: 2px;
 }
-.accounts-brand { text-align: start; }
+html[dir="rtl"] .accounts-brand { text-align: right; }
+html[dir="ltr"] .accounts-brand { text-align: left; }
 .accounts-head .logo-text { font-size: 74px; }
 .accounts-head .login-sub { margin-bottom: 0; }
 .accounts-list {
@@ -582,8 +796,10 @@ html[dir="ltr"] .ep-row .fav-heart { margin-left: auto; }
 .acc-info { flex: 1; min-width: 0; }
 .acc-name { font-size: 32px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .acc-host { font-size: 21px; color: #9fb2d0; margin-top: 4px; text-align: left; }
+html[dir="rtl"] .acc-del { margin-right: 22px; }
+html[dir="ltr"] .acc-del { margin-left: 22px; }
 .acc-del {
-  flex: 0 0 auto; margin-inline-start: 22px; padding: 10px 24px;
+  flex: 0 0 auto; padding: 10px 24px;
   font-size: 23px; font-weight: 700; color: #fff; text-align: center;
   background: linear-gradient(90deg, #b91c1c, #7f1d1d);
   border: 2px solid transparent; border-radius: 10px; cursor: pointer;
@@ -592,6 +808,111 @@ html[dir="ltr"] .ep-row .fav-heart { margin-left: auto; }
 #screen-add-account.active { display: flex; align-items: center; justify-content: center; }
 #screen-edit-account { background: radial-gradient(1200px 700px at 50% 30%, #1c2a4a 0%, #0b1220 72%); }
 #screen-edit-account.active { display: flex; align-items: center; justify-content: center; }
+
+/* ---------- detail page (v1.3.14) ----------
+   A movie/series landing page in the family the owner approved:
+   the backdrop fills the screen under a dark shade, the poster
+   card sits at the inline-start, and the info column carries the
+   displayed title, meta chips, genre/cast lines, the plot and
+   the action buttons. All artwork is the item's own imagery or
+   the designed name gradient — nothing borrowed. */
+#screen-detail { padding: 0; background: #0b1220; overflow: hidden; }
+.detail-backdrop {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  object-fit: cover; opacity: 0.55;
+}
+.detail-shade {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  background: linear-gradient(180deg, rgba(11, 18, 32, 0.55) 0%, rgba(11, 18, 32, 0.88) 78%, #0b1220 100%);
+}
+.detail-body {
+  position: relative; z-index: 2; height: 100%;
+  display: block; padding: 64px 72px; box-sizing: border-box;
+}
+/* v1.3.15 (item 5b): the poster card is ABSOLUTELY positioned at
+   the inline-start and the info column clears it with a physical
+   margin — the 1.3.14 flex row let the column slide UNDER the
+   poster on the owner's Chromium 53 (title/cast clipped behind
+   the card). Absolute + margin cannot overlap on any engine.
+   320px ≈ a quarter of the app's canvas, the reference proportion */
+.detail-posterbox { position: absolute; top: 64px; width: 320px; }
+html[dir="rtl"] .detail-posterbox { right: 72px; }
+html[dir="ltr"] .detail-posterbox { left: 72px; }
+.detail-poster {
+  width: 320px; height: 480px; object-fit: cover; display: block;
+  border-radius: 18px; border: 2px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); background: #0d1526;
+}
+.detail-poster-nt {
+  width: 320px; height: 480px; border-radius: 18px; position: relative;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+.detail-poster-nt .nt-txt {
+  display: block; position: relative; top: 50%; transform: translateY(-50%);
+  padding: 0 30px; text-align: center;
+  font-size: 30px; font-weight: 700; line-height: 1.35; color: #eef3fd;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); overflow-wrap: break-word;
+}
+.detail-info {
+  display: flex; flex-direction: column; height: 100%;
+  overflow: hidden; min-width: 0;
+}
+html[dir="rtl"] .detail-info { margin-right: 364px; }
+html[dir="ltr"] .detail-info { margin-left: 364px; }
+.detail-toprow { flex: 0 0 auto; margin-bottom: 18px; }
+.detail-toprow .back-btn {
+  display: inline-block; padding: 12px 30px;
+  font-size: 25px; font-weight: 700; color: #fff;
+  background: linear-gradient(90deg, #2563eb, #7c3aed);
+  border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 999px;
+}
+/* v1.3.16 (addendum 13): NO line-clamp anywhere on this page —
+   the owner's TV photo: a two-line title's second line painted
+   UNDER the chips row, the cast's second line under the plot.
+   Chromium 53's -webkit-line-clamp box mis-measures its own
+   height, so the following block overlaps the clamped line.
+   Every text block now takes its full wrapped height in normal
+   flow («ما يبقاش في كلام مختفي» — no hidden text). */
+.detail-title {
+  font-size: 54px; font-weight: 800; color: #fff; line-height: 1.25;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.6);
+  overflow-wrap: break-word;
+}
+.detail-chips { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+/* v1.3.16 (addendum 14, owner's follow-up): the meta chips are
+   SMALL ROUNDED-RECTANGLE badges like his Show Plus reference —
+   not circles — compact in a row, text dead-center inside (fixed
+   height + flex centering + line-height 1, Chromium-53-safe) */
+.detail-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 42px; padding: 0 15px; line-height: 1;
+  font-size: 21px; font-weight: 700; color: #e7edf8;
+  background: rgba(20, 29, 49, 0.85); border: 2px solid #2b3a5c; border-radius: 10px;
+}
+.detail-chip svg { flex: 0 0 auto; }
+/* genre/cast: plain wrapping blocks in the column's flow */
+.detail-line {
+  margin-top: 16px; font-size: 25px; color: #cdd9ee; line-height: 1.45;
+  overflow-wrap: break-word;
+}
+.detail-line:empty { display: none; }
+/* v1.3.16 (addendum 13, sharpened by the Demon Slayer photo):
+   the text column and the buttons row live in STRICT vertical
+   zones — title/chips/genre/cast keep their natural height, the
+   plot flexes inside the space that remains and clips its own
+   tail inside its own box if it ever runs long, and the buttons
+   row is pinned below it. Text can never slide under the buttons
+   (or under anything) again. */
+.detail-plot {
+  margin-top: 20px; font-size: 25px; line-height: 1.55; color: #dbe6f7;
+  overflow-wrap: break-word; min-height: 0; flex: 1 1 auto; overflow: hidden;
+}
+.detail-plot:empty { display: none; }
+.detail-btns { display: flex; gap: 18px; flex-wrap: wrap; flex: 0 0 auto; margin-top: 28px; }
+.detail-btns .small-btn { height: 68px; line-height: 68px; }
+#detail-fav { background: #1a2745; border-color: #2b3a5c; }
+#detail-fav.on { background: linear-gradient(90deg, #be3455, #7c3aed); border-color: transparent; }
 
 /* ---------- player ---------- */
 .player-screen { padding: 0; background: #000; }
@@ -612,9 +933,11 @@ html[dir="ltr"] .ep-row .fav-heart { margin-left: auto; }
   overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
 .player-back {
-  position: absolute; top: 36px; inset-inline-start: 48px; z-index: 5;
+  position: absolute; top: 36px; z-index: 5;
   background: rgba(8, 12, 22, 0.72); opacity: 0.88;
 }
+html[dir="rtl"] .player-back { right: 48px; }
+html[dir="ltr"] .player-back { left: 48px; }
 .player-hint {
   position: absolute; left: 50%; bottom: 238px; transform: translateX(-50%);
   padding: 12px 34px; font-size: 25px; color: #dbe6f7; white-space: nowrap;
@@ -693,6 +1016,84 @@ html[dir="ltr"] .pb-pop-fill, html[dir="ltr"] .pb-buffered, html[dir="ltr"] .pb-
   background: rgba(8, 12, 22, 0.92); border: 2px solid #3b4f7d; border-radius: 999px;
 }
 .pb-bubble.show { display: block; }
+
+/* ---------- mini player (v1.3.12) ----------
+   In-app picture-in-picture WITHOUT touching the media element.
+   v1.3.11 MOVED the <video> into a floating frame — desktop Chrome
+   survived the reparent, webOS's media stack did not: the pipeline
+   reset on the move («جارٍ إعادة المحاولة» -> «تعذر التشغيل»,
+   the frame rendered in the right corner but black and dead).
+   v1.3.12: mini is a CLASS on the player screen itself. The screen
+   shrinks to 26vw x 14.63vw (16:9) in the physical corner (bottom
+   + dir-keyed side — Chromium 53 has no logical properties) and
+   stays display:block above the browse screens (z 60, below the
+   dialog overlays at 100); every fullscreen chrome child hides;
+   the <video> keeps its DOM place, its hls.js instance and its
+   pipeline — only its layout box changes size. */
+.player-screen.mini {
+  display: block; width: 26vw; height: 14.63vw; top: auto; bottom: 26px;
+  z-index: 60; border: 2px solid #3b4f7d; border-radius: 12px; overflow: hidden;
+}
+html[dir="rtl"] .player-screen.mini { left: 26px; right: auto; }
+html[dir="ltr"] .player-screen.mini { right: 26px; left: auto; }
+.player-screen.mini .player-back,
+.player-screen.mini .player-status,
+.player-screen.mini .player-title,
+.player-screen.mini .player-hint,
+.player-screen.mini .player-retry,
+.player-screen.mini .player-bar,
+.player-screen.mini .pb-popup,
+.player-screen.mini .pb-bubble { display: none !important; }
+.mini-frame {
+  display: none; position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  z-index: 5; cursor: pointer;
+}
+.player-screen.mini .mini-frame { display: block; }
+/* v1.3.16: round X badge at the mini frame's top start corner —
+   always visible in mini (the owner closes it with the phone-
+   remote pointer). The X is two rotated CSS bars: the span is one
+   bar, its ::after the other; no font glyph anywhere. */
+.mini-x {
+  display: none; position: absolute; top: 8px; width: 44px; height: 44px;
+  border-radius: 50%; background: rgba(10, 16, 30, 0.88);
+  border: 2px solid #ffffff; z-index: 7; cursor: pointer;
+}
+html[dir="rtl"] .mini-x { right: 8px; }
+html[dir="ltr"] .mini-x { left: 8px; }
+.player-screen.mini .mini-x { display: block; }
+.mini-x-bar {
+  position: absolute; left: 50%; top: 50%; width: 22px; height: 3px;
+  margin-left: -11px; margin-top: -2px; background: #ffffff; border-radius: 2px;
+  transform: rotate(45deg);
+}
+.mini-x-bar::after {
+  content: ''; position: absolute; left: 0; top: 0; width: 22px; height: 3px;
+  background: #ffffff; border-radius: 2px; transform: rotate(90deg);
+}
+/* v1.3.16 (addendum 3 clarification): the tap state mark — a big
+   centered glyph flashing over the mini picture on every tap:
+   pause = two bars, play = a triangle, both pure CSS shapes on
+   a soft dark disc; it fades out on its own and never takes the
+   pointer (clicks pass straight through to the frame) */
+.player-screen .mini-state { display: none; }
+.player-screen.mini .mini-state { display: block; position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin-left: -42px; margin-top: -42px; border-radius: 50%; background: rgba(5,10,18,.55); opacity: 0; transition: opacity .25s ease; pointer-events: none; z-index: 8; }
+.player-screen.mini .mini-state.on { opacity: 1; }
+.mini-state .ms-bar { display: none; position: absolute; top: 25px; width: 11px; height: 34px; background: #ffffff; border-radius: 3px; }
+.mini-state .ms-bar:first-child { left: 26px; }
+.mini-state .ms-bar:nth-child(2) { left: 47px; }
+.mini-state.st-pause .ms-bar { display: block; }
+.mini-state .ms-tri { display: none; position: absolute; top: 24px; left: 31px; width: 0; height: 0; border-top: 18px solid transparent; border-bottom: 18px solid transparent; border-left: 30px solid #ffffff; }
+.mini-state.st-play .ms-tri { display: block; }
+
+.mini-btns {
+  display: none; position: absolute; left: 0; right: 0; bottom: 10px; z-index: 6;
+  justify-content: center; gap: 10px;
+}
+.player-screen.mini.has-focus .mini-btns { display: flex; }
+.mini-btn {
+  padding: 7px 20px; font-size: 21px; font-weight: 700; color: #fff; text-align: center;
+  background: rgba(26, 39, 69, 0.95); border: 2px solid #2b3a5c; border-radius: 10px; cursor: pointer;
+}
 
 /* ---------- exit confirmation dialog ---------- */
 .dialog-overlay {

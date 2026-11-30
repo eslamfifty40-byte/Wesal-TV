@@ -1,4 +1,14 @@
-/* Wesal TV v1.3.16 — real-Chrome suite (Chrome-for-Testing).
+/* Wesal TV v1.3.17 — real-Chrome suite (Chrome-for-Testing).
+   v1.3.17 adds: ANDROID PHONE PARITY in emulated phone contexts
+   (Android UA + touch): the guarded viewport rewrite fits the
+   1920 canvas to the phone (portrait 400x800: scale ~0.25, not
+   the pinned 1.0; landscape 915x412: the whole canvas visible),
+   the add-account form is complete and typeable with REAL taps
+   and REAL typing, the open combo panel flows in-form and does
+   NOT cover the server field, an outside tap dismisses it, and
+   focus stays in the field while typing. The desktop context
+   proves the TV surface is untouched (meta unchanged, panel
+   still absolute).
    v1.3.16 adds: NO speed control anywhere (the button is gone,
    no .m3u8 twin is ever requested, playbackRate stays 1 — the
    former speed sections prove the inverse now), the mini
@@ -1176,6 +1186,119 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await sleep(300);
   assert('chrome form: Enter after the guard window advances to the save button',
     await page.evaluate(() => document.getElementById('add-save-btn').classList.contains('focused')));
+
+  /* ===== v1.3.17: ANDROID PHONE PARITY (emulated phone contexts) =====
+     The owner's three phone defects, proven in real Chrome with
+     an Android UA + touch: (A) the app opened zoomed at scale 1
+     on a cropped slice — the guarded meta rewrite must fit the
+     canvas; (B) typing never landed in the form — real taps +
+     real typing must fill the fields and focus must stay put;
+     (C) the server row was gone under the open name panel — the
+     panel must flow in-form and never cover it. */
+  const PHONE_UA = 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36';
+  const pctx = await browser.newContext({
+    viewport: { width: 400, height: 800 }, deviceScaleFactor: 2,
+    isMobile: true, hasTouch: true, userAgent: PHONE_UA
+  });
+  const pp = await pctx.newPage();
+  pp.on('pageerror', e => console.log('  [phone pageerror] ' + e.message));
+  await pp.goto(origin + '/app/index.html');
+  await pp.waitForSelector('#screen-accounts.active', { timeout: 10000 });
+  const fitP = await pp.evaluate(() => ({
+    meta: document.querySelector('meta[name="viewport"]').getAttribute('content'),
+    scale: window.visualViewport ? window.visualViewport.scale : 0,
+    vw: window.visualViewport ? Math.round(window.visualViewport.width) : 0,
+    touch: document.documentElement.classList.contains('touch')
+  }));
+  assert('v1.3.17 phone: the Android-guarded viewport rewrite fired (pin dropped)',
+    fitP.meta === 'width=1920', fitP.meta);
+  assert('v1.3.17 phone: the canvas is FITTED on load (scale ~0.25, not the pinned 1.0)',
+    fitP.scale > 0.2 && fitP.scale < 0.3 && fitP.vw >= 1500, fitP);
+  assert('v1.3.17 phone: touch mode is on', fitP.touch === true);
+  await pp.tap('#add-account-btn');
+  await pp.waitForSelector('#screen-add-account.active', { timeout: 5000 });
+  const boxes = await pp.evaluate(() => {
+    const out = {};
+    ['add-name', 'add-server', 'add-user', 'add-pass', 'add-save-btn'].forEach(id => {
+      const r = document.getElementById(id).getBoundingClientRect();
+      out[id] = { w: Math.round(r.width), h: Math.round(r.height) };
+    });
+    return out;
+  });
+  assert('v1.3.17 phone: form complete at 400px — name/server/user/password/save all have boxes',
+    Object.keys(boxes).every(id => boxes[id].w > 0 && boxes[id].h > 0), boxes);
+  const panelPos = await pp.evaluate(() =>
+    getComputedStyle(document.getElementById('name-panel')).position);
+  assert('v1.3.17 phone: combo panels are in-flow on touch (position static)',
+    panelPos === 'static', panelPos);
+  /* the server field takes a value by real typing (and unlocks the name) */
+  await pp.tap('#add-server');
+  await pp.keyboard.press('Control+a');
+  await pp.keyboard.type('http://example.com:8080');
+  const srvVal = await pp.evaluate(() => ({
+    v: document.getElementById('add-server').value,
+    nameRO: document.getElementById('add-name').readOnly,
+    ae: (document.activeElement || {}).id
+  }));
+  assert('v1.3.17 phone: typed text LANDS in the server field; the name unlocks; focus stays',
+    srvVal.v === 'http://example.com:8080' && srvVal.nameRO === false && srvVal.ae === 'add-server', srvVal);
+  /* typing lands in the username too, and focus does not churn away */
+  await pp.tap('#add-user');
+  const aeTap = await pp.evaluate(() => (document.activeElement || {}).id);
+  await pp.keyboard.type('fixtureuser');
+  const userVal = await pp.evaluate(() => ({
+    v: document.getElementById('add-user').value,
+    ae: (document.activeElement || {}).id
+  }));
+  assert('v1.3.17 phone: tapping the username field focuses it',
+    aeTap === 'add-user', aeTap);
+  assert('v1.3.17 phone: typed text LANDS in the username field; focus stays put while typing',
+    userVal.v === 'fixtureuser' && userVal.ae === 'add-user', userVal);
+  /* the open name panel must NOT cover the server field */
+  await pp.tap('#name-arrow');
+  await pp.waitForFunction(() =>
+    document.getElementById('name-panel').className.includes('open'), null, { timeout: 5000 });
+  const cover = await pp.evaluate(() => {
+    const pr = document.getElementById('name-panel').getBoundingClientRect();
+    const sr = document.getElementById('add-server').getBoundingClientRect();
+    const cx = sr.left + sr.width / 2, cy = sr.top + sr.height / 2;
+    return {
+      panelBottom: Math.round(pr.bottom), serverTop: Math.round(sr.top),
+      hit: (document.elementFromPoint(cx, cy) || {}).id
+    };
+  });
+  assert('v1.3.17 phone: the open name panel does NOT cover the server field (in-flow, hit-test clean)',
+    cover.panelBottom <= cover.serverTop + 2 && cover.hit === 'add-server', cover);
+  /* an outside tap dismisses the panel */
+  await pp.tap('#add-user');
+  const panelAfter = await pp.evaluate(() =>
+    document.getElementById('name-panel').className);
+  assert('v1.3.17 phone: tapping another field dismisses the open panel',
+    !panelAfter.includes('open'), panelAfter);
+  await pctx.close();
+  /* landscape — the APK's locked orientation: the WHOLE canvas fits */
+  const lctx = await browser.newContext({
+    viewport: { width: 915, height: 412 }, deviceScaleFactor: 2,
+    isMobile: true, hasTouch: true, userAgent: PHONE_UA
+  });
+  const lp = await lctx.newPage();
+  await lp.goto(origin + '/app/index.html');
+  await lp.waitForSelector('#screen-accounts.active', { timeout: 10000 });
+  const fitL = await lp.evaluate(() => ({
+    scale: window.visualViewport ? window.visualViewport.scale : 0,
+    vw: window.visualViewport ? Math.round(window.visualViewport.width) : 0
+  }));
+  assert('v1.3.17 phone: landscape fits the WHOLE 1920 canvas (visual width 1920, scale ~0.48)',
+    fitL.vw === 1920 && fitL.scale > 0.45 && fitL.scale < 0.5, fitL);
+  await lctx.close();
+  /* the desktop/TV context is untouched: meta unchanged, panel absolute */
+  const tvMeta = await page.evaluate(() => ({
+    meta: document.querySelector('meta[name="viewport"]').getAttribute('content'),
+    pos: getComputedStyle(document.getElementById('name-panel')).position,
+    touch: document.documentElement.classList.contains('touch')
+  }));
+  assert('v1.3.17: TV/desktop surface unchanged (meta pin intact, panel absolute, no touch class)',
+    tvMeta.meta === 'width=1920, initial-scale=1.0' && tvMeta.pos === 'absolute' && tvMeta.touch === false, tvMeta);
 
   console.log('\nCHROME: ' + passed + ' passed, ' + failed + ' failed');
   await browser.close();

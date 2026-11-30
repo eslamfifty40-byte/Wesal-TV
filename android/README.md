@@ -2,7 +2,7 @@
 
 A thin native wrapper that hosts the Wesal TV web app (`../app/`, the same
 code as the webOS build) in a fullscreen WebView. Package `com.wesal.tv`,
-versionName 1.3.7. Targets phones and Android TV (LEANBACK launcher entry,
+versionName 1.3.8. Targets phones and Android TV (LEANBACK launcher entry,
 touchscreen not required).
 
 ## Build

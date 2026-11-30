@@ -19,7 +19,8 @@ rm -rf "$BUILD"
 mkdir -p "$BUILD/assets" "$BUILD/gen" "$BUILD/classes" "$BUILD/dex"
 
 # Bundle the web app EXACTLY as shipped (same files as the webOS build).
-cp "$APP_SRC"/* "$BUILD/assets/"
+# -r: app/ gained a portraits/ subdirectory in v1.3.8.
+cp -r "$APP_SRC"/* "$BUILD/assets/"
 
 echo "== aapt2 compile + link =="
 "$BT/aapt2" compile --dir res -o "$BUILD/compiled.zip"

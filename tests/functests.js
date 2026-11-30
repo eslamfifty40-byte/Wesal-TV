@@ -49,6 +49,13 @@
    add/edit forms only (never home), every pre-home QR block
    stacks its caption under the code, and the CSS pins hold the
    contain fit, the fade and the column layout.
+   1.3.22: SEASONS FIRST — a series tile (grid, search results,
+   section favorites) lands directly on its seasons list (2+
+   seasons) or its one season's episodes; the series detail page
+   is no longer an entry gate, the episode resume rides the home
+   continue pill, and Back unwinds to the origin list. Plus the
+   detail backdrop's two-layer portrait treatment, driven with
+   stubbed natural sizes + dispatched load/error events.
    Boots the REAL app (index.html + portraits.js + logos.js + app.js
    inlined) against a fake Xtream server (stubbed XMLHttpRequest)
    and drives it the way the owner does: home tiles, sidebar rows,
@@ -114,7 +121,9 @@ const VOD_ITEMS = [
   { stream_id: 602, name: 'Max Kids Movie', stream_icon: '', category_id: '20', container_extension: 'mp4' }
 ];
 const SER_CATS = [{ category_id: '30', category_name: 'Series' }];
-const SER_ITEMS = [{ series_id: 701, name: 'Some Series', cover: '', category_id: '30' }];
+const SER_ITEMS = [{ series_id: 701, name: 'Some Series', cover: '', category_id: '30' },
+  /* v1.3.22: TWO seasons — the seasons-first entry proof */
+  { series_id: 702, name: 'Multi Season Series', cover: '', category_id: '30' }];
 
 function route(url) {
   const q = url.includes('?') ? url.slice(url.indexOf('?') + 1) : '';
@@ -122,6 +131,7 @@ function route(url) {
   const action = params.get('action');
   const cat = params.get('category_id');
   const vodId = params.get('vod_id');
+  const seriesId = params.get('series_id');
   let body;
   if (!action) body = { user_info: { auth: 1, status: 'Active', exp_date: '1893541200' }, server_info: {} };
   /* v1.3.14: exp_date = 2030-01-01 13:00 UTC — a REAL date (not
@@ -145,6 +155,16 @@ function route(url) {
             releasedate: '2021-05-04',
             movie_image: vodId === '602' ? 'http://img.example/movie602.jpg' : '', backdrop_path: '' },
     movie_data: { stream_id: 601, container_extension: 'mp4' }
+  };
+  /* v1.3.22: 702 carries TWO seasons for the seasons-first proof */
+  else if (action === 'get_series_info' && seriesId === '702') body = {
+    info: { name: 'Multi Season Series', cover: '', plot: 'قصة مسلسل بموسمين', cast: 'ممثل أول',
+            genre: 'دراما', rating: '8.5', releaseDate: '2022-03-01', backdrop_path: '' },
+    episodes: { '1': [{ id: 811, title: 'حلقة أ١', episode_num: 1, container_extension: 'mp4', info: {} },
+                      { id: 812, title: 'حلقة أ٢', episode_num: 2, container_extension: 'mp4', info: {} }],
+                '2': [{ id: 821, title: 'حلقة ب١', episode_num: 1, container_extension: 'mp4', info: {} }] },
+    seasons: [{ season_number: 1, name: 'Season 1', episode_count: 2, cover: '' },
+              { season_number: 2, name: 'Season 2', episode_count: 1, cover: '' }]
   };
   else if (action === 'get_series_info') body = {
     info: { name: 'Some Series', cover: '', plot: 'قصة المسلسل التجريبية', cast: 'ممثل أول',
@@ -972,27 +992,24 @@ function back() {
   await waitFor(() => $('screen-browse').classList.contains('active'), 6000, 'e2e: back to browse');
   back();
   await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home after detail');
-  /* a series lands on the same style of page; «شاهد الآن» enters
-     the unchanged seasons/episodes flow */
+  /* v1.3.22 (owner's order): SEASONS FIRST — a series tile lands
+     DIRECTLY on the seasons/episodes screen; the detail page is
+     never a gate for series (the 1.3.15-era series-detail flow
+     asserted here before is superseded). 701 has ONE season, so
+     it lands on that season's episodes. The episode's resume is
+     proven through the home continue pill — the flow that
+     replaces the old detail-page «أكمل المشاهدة» pair. */
   document.querySelector('.home-tile[data-nav="series"]').click();
-  await waitFor(() => tileById('701'), 6000, 'series for detail');
+  await waitFor(() => tileById('701'), 6000, 'series for seasons-first');
   tileById('701').click();
-  await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'series opens its detail page');
-  assert('detail: series title shown', $('detail-title').textContent === 'Some Series',
-    $('detail-title').textContent);
-  assert('detail: series shows «شاهد الآن»', $('detail-watch').style.display !== 'none');
-  /* v1.3.15 (item 5a): the server backdrop_path wins on the
-     series detail page */
-  await waitFor(() => $('detail-backdrop').getAttribute('src') === 'http://img.example/bd701.jpg',
-    6000, 'series backdrop arrives');
-  assert('detail: series backdrop uses the server backdrop_path', true);
-  $('detail-watch').click();
-  await waitFor(() => $('screen-episodes').classList.contains('active'), 6000, 'series watch enters episodes');
+  await waitFor(() => $('screen-episodes').classList.contains('active'), 6000, 'series opens episodes directly');
   await waitFor(() => document.querySelector('.ep-row'), 6000, 'episode rows render');
-  assert('detail: the seasons/episodes flow is intact after the detail page', !!document.querySelector('.ep-row'));
-  /* v1.3.15 (item 5d): series resume through the REAL write
-     path — play the episode, exit at t=700 (stubbed clock), the
-     series detail must then offer «أكمل المشاهدة» for it */
+  assert('seasons-first: a single-season series lands on its episodes, NOT a detail page',
+    !$('screen-detail').classList.contains('active') && !!document.querySelector('.ep-row'));
+  assert('seasons-first: the episodes screen is headed by the series name',
+    $('ep-title').textContent === 'Some Series', $('ep-title').textContent);
+  /* series resume through the REAL write path — play the
+     episode, exit at t=700 (stubbed clock) */
   document.querySelector('.ep-row').click();
   await waitFor(() => $('screen-player').classList.contains('active'), 6000, 'episode plays');
   const evid = document.querySelector('video');
@@ -1006,21 +1023,211 @@ function back() {
     !!epEntry && epEntry.pos === 700 && typeof epEntry.ts === 'number' && epEntry.ts > 0,
     JSON.stringify(epEntry));
   back();
-  await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'back to series detail');
-  await waitFor(() => $('detail-continue').style.display !== 'none', 6000, 'series pair appears');
-  assert('series e2e: the series detail offers «أكمل المشاهدة» for the resumable episode', true);
+  await waitFor(() => $('screen-browse').classList.contains('active'), 6000, 'back from episodes lands on browse (no detail page)');
+  back();
+  await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home for the episode pill');
+  await waitFor(() => $('home-continue').style.display !== 'none', 6000, 'episode pill appears');
+  assert('series e2e: the home continue pill offers the resumable episode',
+    $('home-continue-label').textContent.includes('Some Series') &&
+    $('home-continue-label').textContent.includes('الحلقة الأولى'),
+    $('home-continue-label').textContent);
   evid.currentTime = 0;   /* zero the stub: the app must re-apply 700 */
-  $('detail-continue').click();
-  await waitFor(() => $('screen-player').classList.contains('active'), 6000, 'series continue plays');
+  $('home-continue').click();
+  await waitFor(() => $('screen-player').classList.contains('active'), 6000, 'pill continue plays');
   const ecSrc = document.querySelector('video').getAttribute('src') || '';
-  assert('series e2e: continue resumes episode 801', ecSrc.includes('/series/u/p/801'), ecSrc);
+  assert('series e2e: the pill resumes episode 801', ecSrc.includes('/series/u/p/801'), ecSrc);
   evid.dispatchEvent(new window.Event('loadedmetadata'));
-  assert('series e2e: continue applies the saved episode position (700)', eFakeT === 700, String(eFakeT));
+  assert('series e2e: the pill applies the saved episode position (700)', eFakeT === 700, String(eFakeT));
   back();
-  await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'back from episode player lands on detail');
+  await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'back from episode player lands home');
   delete evid.currentTime; delete evid.duration;
-  back();
-  await waitFor(() => $('screen-browse').classList.contains('active'), 6000, 'back from series detail to browse');
+
+  /* ================= v1.3.22 =================
+     (a) SEASONS FIRST from every entry point: a multi-season
+     series opens on its SEASONS LIST from the grid, from search
+     and from the section favorites — never a detail page, never
+     a play step first; Back unwinds one level at a time to where
+     the user came from.
+     (b) The detail backdrop's two-layer portrait treatment,
+     driven with stubbed natural sizes + dispatched load events
+     (jsdom never loads images itself): portrait -> main layer
+     contain + fill shown; wide -> cover + fill hidden; error ->
+     both layers hidden, the flat fallback untouched. */
+  {
+    /* --- (a1) grid entry, multi-season --- */
+    document.querySelector('.home-tile[data-nav="series"]').click();
+    await waitFor(() => tileById('702'), 6000, '702 in the series grid');
+    tileById('702').click();
+    await waitFor(() => $('screen-episodes').classList.contains('active'), 6000, '702 opens the episodes screen');
+    await waitFor(() => document.querySelectorAll('.season-row').length === 2, 6000, 'seasons list renders');
+    assert('seasons-first: a 2-season series lands on the SEASONS LIST (no detail, no play step)',
+      !$('screen-detail').classList.contains('active') &&
+      document.querySelectorAll('.season-row').length === 2 &&
+      $('ep-title').textContent === 'Multi Season Series',
+      $('ep-title').textContent);
+    document.querySelector('.season-row[data-season="2"]').click();
+    await waitFor(() => document.querySelector('.ep-row[data-epid="821"]'), 6000, 'season 2 episodes');
+    assert('seasons-first: season 2 opens ITS episodes', !!document.querySelector('.ep-row[data-epid="821"]'));
+    back();
+    await waitFor(() => document.querySelectorAll('.season-row').length === 2, 6000, 'back to the seasons list');
+    assert('seasons-first: Back from a season returns to the seasons list', true);
+    document.querySelector('.season-row[data-season="1"]').click();
+    await waitFor(() => document.querySelector('.ep-row[data-epid="812"]'), 6000, 'season 1 episodes');
+    assert('seasons-first: season 1 opens its two episodes',
+      !!document.querySelector('.ep-row[data-epid="811"]') && !!document.querySelector('.ep-row[data-epid="812"]'));
+    back();
+    await waitFor(() => document.querySelectorAll('.season-row').length === 2, 6000, 'back to the seasons list 2');
+    back();
+    await waitFor(() => $('screen-browse').classList.contains('active'), 6000, 'back from seasons to browse');
+    assert('seasons-first: Back from the seasons list returns to the section (not a detail page)', true);
+    back();
+    await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home after seasons-first');
+
+    /* --- (a2) search entry --- */
+    document.querySelector('.home-btn[data-nav="search"]').click();
+    await waitFor(() => $('screen-search').classList.contains('active'), 6000, 'search opens');
+    $('search-input').value = 'Multi';
+    $('search-input').dispatchEvent(new window.Event('input', { bubbles: true }));
+    await waitFor(() => $('search-grid').querySelector('.tile[data-id="702"]'), 6000, '702 in search results');
+    $('search-grid').querySelector('.tile[data-id="702"]').click();
+    await waitFor(() => $('screen-episodes').classList.contains('active'), 6000, 'search entry opens the episodes screen');
+    await waitFor(() => document.querySelectorAll('.season-row').length === 2, 6000, 'search entry seasons list');
+    assert('seasons-first: entry from SEARCH lands on the seasons list too',
+      !$('screen-detail').classList.contains('active'));
+    back();
+    await waitFor(() => $('screen-search').classList.contains('active'), 6000, 'back from seasons returns to SEARCH');
+    assert('seasons-first: Back returns to where the user came from (search)', true);
+    back();
+    await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home after search entry');
+
+    /* --- (a3) favorites entry (inside the series section) --- */
+    document.querySelector('.home-tile[data-nav="series"]').click();
+    await waitFor(() => tileById('702'), 6000, '702 for hearting');
+    tileById('702').querySelector('.fav-heart').click();
+    assert('seasons-first: hearting 702 files it under the series favorites',
+      store('wesaltv_favs_v1').some(e => e.kind === 'series' && String(e.id) === '702'));
+    sideRow('favs').click();
+    await waitFor(() => tileById('702'), 6000, '702 in the favs view');
+    tileById('702').click();
+    await waitFor(() => $('screen-episodes').classList.contains('active'), 6000, 'favs entry opens the episodes screen');
+    await waitFor(() => document.querySelectorAll('.season-row').length === 2, 6000, 'favs entry seasons list');
+    assert('seasons-first: entry from FAVORITES lands on the seasons list too',
+      !$('screen-detail').classList.contains('active'));
+    back();
+    await waitFor(() => $('screen-browse').classList.contains('active'), 6000, 'back from seasons to the favs view');
+    await waitFor(() => tileById('702'), 6000, '702 back in the grid');
+    tileById('702').querySelector('.fav-heart').click();   /* cleanup: un-heart */
+    back();
+    await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home after favs entry');
+
+    /* --- (b) detail backdrop: two-layer portrait treatment --- */
+    const cssTxt = fs.readFileSync(path.join(__dirname, '..', 'app', 'style.css'), 'utf8');
+    assert('backdrop: CSS pins — the fill layer is cover + blurred, the portrait main layer is contain',
+      /\.detail-backdrop-fill\s*\{[^}]*object-fit:\s*cover/.test(cssTxt) &&
+      /\.detail-backdrop-fill\s*\{[^}]*blur\(/.test(cssTxt) &&
+      /\.detail-backdrop\.is-portrait\s*\{[^}]*object-fit:\s*contain/.test(cssTxt));
+    document.querySelector('.home-tile[data-nav="movies"]').click();
+    await waitFor(() => tileById('602'), 6000, '602 for the backdrop gate');
+    tileById('602').click();
+    await waitFor(() => $('screen-detail').classList.contains('active'), 6000, '602 detail');
+    await waitFor(() => $('detail-backdrop').getAttribute('src') === 'http://img.example/movie602.jpg',
+      6000, 'backdrop src set');
+    const bdEl = $('detail-backdrop'), fillEl = $('detail-backdrop-fill');
+    assert('backdrop: the fill layer carries the SAME image and starts hidden (nothing loaded yet)',
+      !!fillEl && fillEl.getAttribute('src') === 'http://img.example/movie602.jpg' &&
+      fillEl.style.display === 'none' && !bdEl.classList.contains('is-portrait'));
+    Object.defineProperty(bdEl, 'naturalWidth', { value: 200, configurable: true });
+    Object.defineProperty(bdEl, 'naturalHeight', { value: 300, configurable: true });
+    bdEl.dispatchEvent(new window.Event('load'));
+    assert('backdrop: a PORTRAIT image switches the main layer to contain and shows the blurred fill',
+      bdEl.classList.contains('is-portrait') && fillEl.style.display !== 'none');
+    Object.defineProperty(bdEl, 'naturalWidth', { value: 640, configurable: true });
+    Object.defineProperty(bdEl, 'naturalHeight', { value: 360, configurable: true });
+    bdEl.dispatchEvent(new window.Event('load'));
+    assert('backdrop: a WIDE image keeps cover — portrait class removed, fill hidden',
+      !bdEl.classList.contains('is-portrait') && fillEl.style.display === 'none');
+    bdEl.dispatchEvent(new window.Event('error'));
+    assert('backdrop: an image error hides BOTH layers (flat fallback untouched)',
+      bdEl.style.display === 'none' && fillEl.style.display === 'none');
+    delete bdEl.naturalWidth; delete bdEl.naturalHeight;
+    back();
+    await waitFor(() => $('screen-browse').classList.contains('active'), 6000, 'back to browse after backdrop');
+    /* NB: this section ends on BROWSE, not home — the 1.3.16
+       banner below opens with a Back press, and Back AT HOME
+       would open the exit-confirm dialog and poison its flows */
+  }
+
+  /* ================= v1.3.22 addendum 2: VOLUME =================
+     When the luna read-back answers, applyVolume walks the system
+     volume to the slider target with RELATIVE volumeUp/Down steps
+     (the absolute setVolume is not honored for this sideloaded app
+     on the owner's TV). Driven through the REAL UI path — player
+     -> volume popup -> arrow keys — with a mock audio service
+     whose stored volume the relative calls actually move, like
+     the TV's. No bridge -> no stepping, element volume only,
+     exactly the pre-1.3.22 behavior. Ends back on browse, like
+     the block above. */
+  {
+    const calls = [];
+    let sysVol = 30;
+    window.webOS = { service: { request: (uri, opts) => {
+      calls.push(opts.method);
+      if (opts.method === 'getVolume' && opts.onSuccess) {
+        opts.onSuccess({ volume: sysVol, returnValue: true });
+      } else if (opts.method === 'volumeUp') { sysVol = Math.min(100, sysVol + 1); }
+      else if (opts.method === 'volumeDown') { sysVol = Math.max(0, sysVol - 1); }
+    } } };
+    const key = (code) => {
+      const ev = new window.KeyboardEvent('keydown', { bubbles: true, cancelable: true });
+      Object.defineProperty(ev, 'keyCode', { value: code });
+      document.dispatchEvent(ev);
+    };
+    const ups = () => calls.filter(m => m === 'volumeUp').length;
+    const downs = () => calls.filter(m => m === 'volumeDown').length;
+    document.documentElement.dir = 'ltr';   /* Right = +5 in the popup */
+    window.localStorage.setItem('wesaltv_volume', '30');
+    tileById('601').click();
+    await waitFor(() => $('screen-detail').classList.contains('active'), 6000, '601 detail for volume');
+    document.getElementById('detail-watch').click();
+    await waitFor(() => $('screen-player').classList.contains('active'), 6000, 'player for volume');
+    document.getElementById('pb-vol').click();
+    await waitFor(() => document.querySelector('.focused') &&
+      document.querySelector('.focused').id === 'pb-pop-slider', 6000, 'volume popup open');
+    calls.length = 0;
+    key(39);   /* slider 30 -> 35; the read answers 30 */
+    assert('volume: the absolute setVolume fires, then the read-back',
+      calls[0] === 'setVolume' && calls[1] === 'getVolume', calls);
+    assert('volume: read 30, target 35 -> exactly 5 volumeUp steps',
+      ups() === 5 && downs() === 0 && sysVol === 35, { calls: calls, sysVol: sysVol });
+    calls.length = 0;
+    key(39);   /* slider 35 -> 40; the read now answers 35 */
+    assert('volume: read 35, target 40 -> exactly 5 more volumeUp steps',
+      ups() === 5 && downs() === 0 && sysVol === 40, { calls: calls, sysVol: sysVol });
+    calls.length = 0; sysVol = 90;   /* the TV was turned up outside the app */
+    key(37);   /* slider 40 -> 35; the read answers 90 */
+    assert('volume: read 90, target 35 -> volumeDown steps capped at 20',
+      downs() === 20 && ups() === 0, { calls: calls, sysVol: sysVol });
+    back();   /* close the popup */
+    await sleep(200);
+    delete window.webOS;
+    document.getElementById('pb-vol').click();
+    await waitFor(() => document.querySelector('.focused') &&
+      document.querySelector('.focused').id === 'pb-pop-slider', 6000, 'volume popup reopened');
+    let threw = false;
+    try { key(39); } catch (e) { threw = true; }   /* slider 35 -> 40, no bridge at all */
+    const vid = document.getElementById('video');
+    assert('volume: NO bridge -> no throw, element volume still follows the slider',
+      !threw && window.localStorage.getItem('wesaltv_volume') === '40' &&
+      Math.abs(vid.volume - 0.40) < 0.001,
+      { threw: threw, v: vid.volume, stored: window.localStorage.getItem('wesaltv_volume') });
+    back();   /* close the popup */
+    back();   /* exit the player -> detail */
+    await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'detail after volume');
+    back();   /* -> browse */
+    await waitFor(() => $('screen-browse').classList.contains('active'), 6000, 'browse after volume');
+    document.documentElement.dir = 'rtl';
+    window.localStorage.setItem('wesaltv_volume', '100');
+  }
 
   /* ================= v1.3.16 ================= */
   back();
@@ -1086,18 +1293,18 @@ function back() {
     back(); await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'A exit home');
     let p = pill();
     assert('pill: after movie A the pill names A at 33%', p.shown && p.label.includes('Some Movie') && p.fill === '33%', JSON.stringify(p));
-    /* play B (series episode 801) to 900/1200, exit home */
+    /* play B (series episode 801) to 900/1200, exit home —
+       v1.3.22: the series tile lands on the episodes screen
+       directly (seasons-first), one Back fewer than the old
+       detail-gated flow */
     document.querySelector('.home-tile[data-nav="series"]').click();
     await waitFor(() => tileById('701'), 6000, 'series for pill B');
     tileById('701').click();
-    await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'B detail');
-    $('detail-watch').click();
     await waitFor(() => $('screen-episodes').classList.contains('active'), 6000, 'B episodes');
     document.querySelector('.ep-row').click();
     await waitFor(() => $('screen-player').classList.contains('active'), 6000, 'B plays');
     pT = 900;
     back(); await waitFor(() => $('screen-episodes').classList.contains('active'), 6000, 'B exit to episodes');
-    back(); await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'B exit to detail');
     back(); await waitFor(() => $('screen-browse').classList.contains('active'), 6000, 'B exit to browse');
     back(); await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'B exit home');
     p = pill();
@@ -1392,10 +1599,10 @@ function back() {
   assert('back15: detail Back lands on the section (consumed)', ev15.defaultPrevented && active() === 'screen-browse', active());
   openSection('series');
   tileById('701').click();
-  document.getElementById('detail-watch').click();
-  assert('back15: on episodes', active() === 'screen-episodes', active());
+  assert('back15: on episodes (v1.3.22: seasons-first, no detail step)', active() === 'screen-episodes', active());
   ev15 = backEv();
-  assert('back15: episodes Back lands on detail (consumed)', ev15.defaultPrevented && active() === 'screen-detail', active());
+  assert('back15: episodes Back lands on the section, NOT a detail page (consumed)',
+    ev15.defaultPrevented && active() === 'screen-browse', active());
   toHomeSync();
   openSection('movies');
   tileById('601').click();

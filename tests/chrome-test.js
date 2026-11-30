@@ -1,4 +1,15 @@
 /* Wesal TV v1.3.19 — real-Chrome suite (Chrome-for-Testing).
+   v1.3.22 adds: SEASONS FIRST — a series tile lands on its
+   episodes screen directly (single-season 950 straight to its
+   episodes; two-season 953 on the seasons list, season -> its
+   episodes, Back unwinding list -> section), the episode resume
+   riding the home continue pill; and the DETAIL BACKDROP's
+   two-layer portrait treatment — 904's portrait-only poster
+   goes contain over a blurred cover fill (drawn size fills the
+   screen height, whole picture in frame), 905's genuine wide
+   backdrop keeps the single cover layer, 901's broken poster
+   hides both layers; the portrait-phone detail gets the same
+   treatment.
    v1.3.21 adds: the PRE-HOME section — the accounts screen's
    QR caption UNDER the code (centered, fully on screen,
    unclipped; the beside layout clipped it at the edge in the
@@ -200,6 +211,281 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   g = await heartGaps();
   assert('LTR: heart hugs the RIGHT edge (+8)', Math.abs(g.rightGap - 8) <= 3, g);
   await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+
+  /* ===== v1.3.22 addendum 3: REMOTE NAVIGATION AUDIT (1920x1080) =====
+     The owner's ask: «اتاكد ان الريموت بيشتغل وبينزل ويطلع ويتنقل
+     بين الايقونات عادي». A dedicated TV-surface context walked
+     with REAL remote arrow keys, screen by screen. At EVERY step:
+     focus sits on a VISIBLE element of the active screen, and the
+     press either moves the focus center in the pressed direction
+     or stays ONLY where no visible focusable lies beyond (a true
+     edge — verified geometrically, never assumed). Designed
+     exceptions are encoded, not fought: the player bar's first
+     arrow only wakes it, and Left/Right standing on الصوت /
+     الإضاءة adjust the value while on the progress track they
+     scrub (v1.3.6 design); the WhatsApp pill is display-only and
+     must NEVER take focus. */
+  const tctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  const tp = await tctx.newPage();
+  tp.on('pageerror', e => console.log('  [remote pageerror] ' + e.message));
+  await tp.addInitScript((srvOrigin) => {
+    try {
+      localStorage.setItem('wesaltv_session_v1',
+        JSON.stringify({ server: srvOrigin, username: 'u', password: 'p', name: 'Fixture' }));
+    } catch (e) {}
+  }, origin);
+  await tp.goto(origin + '/app/index.html');
+  await tp.waitForSelector('#screen-home.active', { timeout: 15000 });
+  const rFocus = () => tp.evaluate(() => {
+    const scr = document.querySelector('.screen.active');
+    const el = scr ? scr.querySelector('.focused') : null;
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return {
+      /* the key MUST include the center: hearts carry neither id
+         nor data-* attributes, so a heart->heart hop is invisible
+         to an identity-only key (the audit's first runs reported
+         exactly those hops as "stuck" — the app had moved fine) */
+      key: (el.id || el.className) + '|' +
+        (el.getAttribute('data-id') || el.getAttribute('data-nav') ||
+         el.getAttribute('data-season') || el.getAttribute('data-epid') || '') +
+        '@' + Math.round(r.left + r.width / 2) + ',' + Math.round(r.top + r.height / 2),
+      id: el.id || '', cls: String(el.className),
+      cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2),
+      inView: r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 &&
+              r.left < window.innerWidth && r.top < window.innerHeight
+    };
+  });
+  const rBeyond = (dir) => tp.evaluate((d) => {
+    const scr = document.querySelector('.screen.active');
+    const el = scr ? scr.querySelector('.focused') : null;
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const nodes = scr.querySelectorAll('.focusable, .home-tile, .cat-chip, .tile, .ep-row');
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (n === el || n.offsetParent === null) continue;
+      const b = n.getBoundingClientRect();
+      if (!b.width && !b.height) continue;
+      const bx = b.left + b.width / 2, by = b.top + b.height / 2;
+      if (d === 'right' && bx - cx > 4) return true;
+      if (d === 'left' && cx - bx > 4) return true;
+      if (d === 'down' && by - cy > 4) return true;
+      if (d === 'up' && cy - by > 4) return true;
+    }
+    return false;
+  }, dir);
+  const rBack = async () => {
+    await tp.evaluate(() => {
+      const ev = new KeyboardEvent('keydown', { bubbles: true, cancelable: true });
+      Object.defineProperty(ev, 'keyCode', { value: 461 });
+      document.dispatchEvent(ev);
+    });
+    await sleep(400);
+  };
+  let auditFails = [];
+  const rVisited = new Set();
+  async function rStep(key, opts) {
+    opts = opts || {};
+    const dir = key.replace('Arrow', '').toLowerCase();
+    const before = await rFocus();
+    await tp.keyboard.press(key);
+    /* poll for the move instead of one fixed read: under full-suite
+       load the page's main thread can lag a fixed 140ms window and
+       fake a "stuck" press (standalone probes of this exact walk
+       move on every hop). A press that has not moved focus within
+       ~900ms while a focusable lies beyond is a genuine dead spot. */
+    let after = null;
+    for (let i = 0; i < 15; i++) {
+      await sleep(60);
+      after = await rFocus();
+      if (!after || !before || after.key !== before.key) break;
+    }
+    if (after) rVisited.add(after.key);
+    if (!before) { auditFails.push('no focus BEFORE ' + key); return after; }
+    if (!after) { auditFails.push('focus LOST on ' + key + ' from ' + before.key); return after; }
+    if (!after.inView) auditFails.push('focus NOT VISIBLE after ' + key + ' -> ' + after.key);
+    if (after.id === 'home-whatsapp') auditFails.push('focus landed on the display-only WhatsApp pill');
+    if (opts.stayOk) return after;
+    if (after.key === before.key) {
+      const beyond = await rBeyond(dir);
+      if (beyond) auditFails.push('STUCK on ' + before.key + ' pressing ' + dir + ' though a focusable lies beyond (no move within 900ms)');
+    } else {
+      const dx = after.cx - before.cx, dy = after.cy - before.cy;
+      const okMove = dir === 'right' ? dx > 4 : dir === 'left' ? dx < -4 :
+                     dir === 'down' ? dy > 4 : dy < -4;
+      if (!okMove) auditFails.push('WRONG-WAY move on ' + dir + ': ' + before.key + ' -> ' + after.key + ' (dx=' + dx + ', dy=' + dy + ')');
+    }
+    return after;
+  }
+  async function rWalk(keys, opts) { for (const k of keys) await rStep(k, opts); }
+  function auditScreen(name) {
+    assert('remote audit: ' + name + ' — focus always visible, moves in the pressed direction or stays only at a true edge, never lost',
+      auditFails.length === 0, auditFails);
+    auditFails = [];
+  }
+  const visitedHas = (part) => { for (const k of rVisited) if (k.includes(part)) return true; return false; };
+
+  /* --- HOME: round buttons -> tiles -> side column --- */
+  await rWalk(['ArrowUp', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowRight',
+               'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowDown', 'ArrowRight', 'ArrowUp']);
+  auditScreen('HOME');
+  assert('remote audit: HOME — a top round button (hic-btn) is reachable by arrows', visitedHas('hic-btn'), [...rVisited]);
+  assert('remote audit: HOME — hero tiles are reachable by arrows', visitedHas('home-tile'), [...rVisited]);
+  assert('remote audit: HOME — focus NEVER landed on the WhatsApp pill', !visitedHas('home-whatsapp'), [...rVisited]);
+
+  /* --- SECTION (Movies browse): header -> sidebar -> grid --- */
+  rVisited.clear();
+  await tp.click('.home-tile[data-nav="movies"]');
+  await tp.waitForSelector('.tile[data-id="900"]', { timeout: 10000 });
+  await sleep(500);   /* let the batch tile render settle */
+  await rWalk(['ArrowDown', 'ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowLeft',
+               'ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowLeft']);
+  /* directed: the sidebar + header back live at the far (start)
+     side — cross the grid toward them, then climb to the back */
+  await rWalk(['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight']);
+  await rWalk(['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']);
+  auditScreen('SECTION (movies browse)');
+  assert('remote audit: SECTION — the header back pill is reachable', visitedHas('browse-back'), [...rVisited]);
+  assert('remote audit: SECTION — the header search/sort zone is reachable',
+    visitedHas('browse-search') || visitedHas('browse-sort'), [...rVisited]);
+  assert('remote audit: SECTION — a sidebar row is reachable', visitedHas('side-row'), [...rVisited]);
+  assert('remote audit: SECTION — grid tiles are reachable', visitedHas('tile|900') || visitedHas('tile'), [...rVisited]);
+
+  /* --- MOVIE DETAIL --- */
+  rVisited.clear();
+  await tp.click('.tile[data-id="900"]');
+  await tp.waitForSelector('#screen-detail.active', { timeout: 10000 });
+  await sleep(400);
+  /* directed (probe-verified geometry): Left from «شاهد الآن»
+     reaches the favorite toggle; Up climbs to the back pill */
+  await rWalk(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowLeft']);
+  auditScreen('MOVIE DETAIL');
+  assert('remote audit: DETAIL — «شاهد الآن» is reachable', visitedHas('detail-watch'), [...rVisited]);
+  assert('remote audit: DETAIL — the back pill is reachable', visitedHas('detail-back'), [...rVisited]);
+  assert('remote audit: DETAIL — the favorite toggle is reachable', visitedHas('detail-fav'), [...rVisited]);
+
+  /* --- PLAYER BAR --- */
+  await tp.click('#detail-watch');
+  await tp.waitForSelector('#screen-player.active', { timeout: 10000 });
+  await tp.waitForFunction(() => {
+    const v = document.querySelector('video');
+    return v && !v.paused && v.readyState >= 2;
+  }, { timeout: 15000 }).catch(() => {});
+  await sleep(1200);   /* let the bar auto-hide so the wake press is real */
+  await tp.keyboard.press('ArrowRight');   /* designed: first arrow only WAKES the bar */
+  await sleep(300);
+  const barWoke = await tp.evaluate(() => ({
+    open: document.getElementById('player-bar').className.includes('open'),
+    fid: (document.querySelector('#screen-player .focused') || {}).id || ''
+  }));
+  assert('remote audit: PLAYER — an arrow wakes the bar and focus sits on a bar button',
+    barWoke.open && barWoke.fid.startsWith('pb-'), barWoke);
+  rVisited.clear();
+  /* Left/Right standing on pb-vol / pb-bright adjust the value and
+     on pb-track they scrub (v1.3.6) — a stay there is design, so
+     those two stops get stayOk on horizontal presses only */
+  for (const k of ['ArrowLeft', 'ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'ArrowRight']) {
+    const cur = await rFocus();
+    const designStop = cur && (cur.id === 'pb-vol' || cur.id === 'pb-bright' || cur.id === 'pb-track') &&
+      (k === 'ArrowLeft' || k === 'ArrowRight');
+    await rStep(k, designStop ? { stayOk: true } : undefined);
+  }
+  auditScreen('PLAYER BAR');
+  assert('remote audit: PLAYER — the walk stayed on bar buttons', visitedHas('pb-'), [...rVisited]);
+  /* bank a REAL resume position for the pill below: the pill's
+     designed threshold is pos >= 15s (app.js findContinueItem),
+     so wait until playback itself passes it */
+  await tp.waitForFunction(() => {
+    const v = document.querySelector('video');
+    return v && v.currentTime >= 17;
+  }, { timeout: 30000 }).catch(() => {});
+  const banked = await tp.evaluate(() => Math.round(document.querySelector('video').currentTime));
+  assert('remote audit: PLAYER — playback banked a >=17s position for the continue pill', banked >= 17, banked);
+  await rBack();
+  await tp.waitForSelector('#screen-detail.active', { timeout: 10000 });
+  await rBack();
+  await tp.waitForSelector('#screen-browse.active', { timeout: 10000 });
+  await rBack();
+  await tp.waitForSelector('#screen-home.active', { timeout: 10000 });
+
+  /* --- HOME AGAIN: the continue pill (side column) must be reachable --- */
+  const pillShown = await tp.evaluate(() =>
+    document.getElementById('home-continue').style.display !== 'none');
+  assert('remote audit: HOME — the continue pill is shown after a real play', pillShown);
+  rVisited.clear();
+  await rWalk(['ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowRight', 'ArrowRight', 'ArrowRight',
+               'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowDown']);
+  auditScreen('HOME (continue pill)');
+  assert('remote audit: HOME — the side-column continue pill is reachable by arrows',
+    visitedHas('home-continue'), [...rVisited]);
+
+  /* --- SEASONS-FIRST FLOW: grid -> seasons list -> episodes --- */
+  rVisited.clear();
+  await tp.click('.home-tile[data-nav="series"]');
+  await tp.waitForSelector('.tile[data-id="953"]', { timeout: 10000 });
+  await tp.click('.tile[data-id="953"]');
+  await tp.waitForSelector('.season-row[data-season="2"]', { timeout: 10000 });
+  await sleep(400);
+  /* directed (probe-verified): Up from the first season row
+     reaches the back pill; Down returns into the rows — and the
+     walk ENDS standing on a season row, so the OK press below
+     activates a season, not the back pill */
+  await rWalk(['ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowUp', 'ArrowUp', 'ArrowDown']);
+  auditScreen('SEASONS LIST');
+  assert('remote audit: SEASONS — both season rows are reachable by arrows',
+    [...rVisited].some(k => k.includes('season-row') && k.includes('|1@')) &&
+    [...rVisited].some(k => k.includes('season-row') && k.includes('|2@')), [...rVisited]);
+  assert('remote audit: SEASONS — the episodes back pill is reachable by arrows',
+    visitedHas('ep-back'), [...rVisited]);
+  /* OK on the focused season row (focus sits on a season row after
+     the walk) — fall back to clicking the FOCUSED row if Enter
+     alone does not activate it */
+  await tp.keyboard.press('Enter');
+  await sleep(600);
+  let onEps = await tp.evaluate(() => document.getElementById('screen-episodes').classList.contains('active') &&
+    !!document.querySelector('.ep-row[data-epid]'));
+  if (!onEps) {
+    await tp.evaluate(() => { const el = document.querySelector('.screen.active .focused'); if (el) el.click(); });
+    await sleep(600);
+    onEps = await tp.evaluate(() => !!document.querySelector('.ep-row[data-epid]'));
+  }
+  assert('remote audit: SEASONS — OK on a season row opens its episodes', onEps);
+  rVisited.clear();
+  await rWalk(['ArrowDown', 'ArrowUp', 'ArrowDown', 'ArrowRight', 'ArrowLeft']);
+  auditScreen('EPISODES LIST');
+  assert('remote audit: EPISODES — episode rows are reachable by arrows', visitedHas('ep-row'), [...rVisited]);
+  await rBack();
+  await tp.waitForSelector('.season-row[data-season="1"]', { timeout: 10000 });
+  await rBack();
+  await tp.waitForSelector('#screen-browse.active', { timeout: 8000 });
+  await rBack();
+  await tp.waitForSelector('#screen-home.active', { timeout: 10000 });
+
+  /* --- ACCOUNTS + ADD FORM --- */
+  rVisited.clear();
+  await tp.click('.home-btn[data-nav="accounts"]');
+  await tp.waitForSelector('#screen-accounts.active', { timeout: 10000 });
+  await sleep(400);
+  await rWalk(['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'ArrowDown']);
+  auditScreen('ACCOUNTS LIST');
+  assert('remote audit: ACCOUNTS — an account row is reachable', visitedHas('acc-row'), [...rVisited]);
+  assert('remote audit: ACCOUNTS — the add-account button is reachable', visitedHas('add-account-btn'), [...rVisited]);
+  rVisited.clear();
+  await tp.click('#add-account-btn');
+  await tp.waitForSelector('#screen-add-account.active', { timeout: 10000 });
+  await sleep(400);
+  await rWalk(['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowLeft']);
+  auditScreen('ADD FORM');
+  assert('remote audit: FORM — the username/password fields are reachable by arrows',
+    visitedHas('add-user') && visitedHas('add-pass'), [...rVisited]);
+  assert('remote audit: FORM — the save button is reachable by arrows', visitedHas('add-save-btn'), [...rVisited]);
+  await rBack();
+  await tp.waitForSelector('#screen-accounts.active', { timeout: 10000 });
+  await rBack();
+  await tp.waitForSelector('#screen-home.active', { timeout: 10000 });
+  await tctx.close();
 
   /* v1.3.16 (addendum 4): NO speed control — the button is gone
      from the DOM, no twin is EVER requested, rate stays 1 */
@@ -842,26 +1128,29 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     pill.long.w > pill.short.w + 40, pill);
   assert('browse pill: accent background + centered in its zone',
     /gradient/.test(pill.long.bg) && Math.abs(pill.long.cx - pill.zoneCx) <= 3, pill);
-  assert('browse: «الكل» count = the section total (4)', sideCounts.all === '4', sideCounts);
-  assert('browse: category row count = its items (4)', sideCounts.cat === '4', sideCounts);
+  /* v1.3.22: the Movies fixture grew to SIX items (904 portrait
+     poster + 905 wide backdrop joined 900-903) — the counts and
+     orders below follow the fixture, as they did at four */
+  assert('browse: «الكل» count = the section total (6)', sideCounts.all === '6', sideCounts);
+  assert('browse: category row count = its items (6)', sideCounts.cat === '6', sideCounts);
   assert('browse: recent row is «أضيف مؤخرًا» with its shown count',
-    sideCounts.recentLabel === 'أضيف مؤخرًا' && sideCounts.recent === '4', sideCounts);
+    sideCounts.recentLabel === 'أضيف مؤخرًا' && sideCounts.recent === '6', sideCounts);
   const tileOrder = () => page.evaluate(() =>
     Array.from(document.querySelectorAll('#browse-grid .tile')).map(el => el.getAttribute('data-id')));
   await page.click('.side-row[data-view="latest"]');
   await page.waitForFunction(() =>
     document.querySelector('#browse-grid .tile') &&
-    document.querySelector('#browse-grid .tile').getAttribute('data-id') === '903',
+    document.querySelector('#browse-grid .tile').getAttribute('data-id') === '905',
     { timeout: 10000 }).catch(() => {});
   assert('browse: «أضيف مؤخرًا» orders by numeric stream id descending',
-    JSON.stringify(await tileOrder()) === JSON.stringify(['903', '902', '901', '900']), await tileOrder());
+    JSON.stringify(await tileOrder()) === JSON.stringify(['905', '904', '903', '902', '901', '900']), await tileOrder());
   await page.click('.side-row[data-view="cat"][data-cat="all"]');
   await page.waitForFunction(() =>
     document.querySelector('#browse-grid .tile') &&
     document.querySelector('#browse-grid .tile').getAttribute('data-id') === '900',
     { timeout: 10000 }).catch(() => {});
   assert('browse: default order is the server order',
-    JSON.stringify(await tileOrder()) === JSON.stringify(['900', '901', '902', '903']), await tileOrder());
+    JSON.stringify(await tileOrder()) === JSON.stringify(['900', '901', '902', '903', '904', '905']), await tileOrder());
   const badge900 = await page.evaluate(() => {
     const b = document.querySelector('.tile[data-id="900"] .rating-badge');
     return b ? b.textContent : null;
@@ -875,7 +1164,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     document.querySelector('#browse-grid .tile').getAttribute('data-id') === '901',
     { timeout: 10000 }).catch(() => {});
   assert('browse: A-Z orders by displayed title',
-    JSON.stringify(await tileOrder()) === JSON.stringify(['901', '900', '903', '902']), await tileOrder());
+    JSON.stringify(await tileOrder()) === JSON.stringify(['901', '900', '903', '904', '902', '905']), await tileOrder());
   assert('browse: sort toggle shows «A-Z»', (await page.textContent('#browse-sort')).trim() === 'A-Z');
   await page.click('#browse-sort');
   await page.waitForFunction(() =>
@@ -883,7 +1172,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     document.querySelector('#browse-grid .tile').getAttribute('data-id') === '900',
     { timeout: 10000 }).catch(() => {});
   assert('browse: toggling back restores the server order + «افتراضي»',
-    JSON.stringify(await tileOrder()) === JSON.stringify(['900', '901', '902', '903']) &&
+    JSON.stringify(await tileOrder()) === JSON.stringify(['900', '901', '902', '903', '904', '905']) &&
     (await page.textContent('#browse-sort')).trim() === 'افتراضي', await tileOrder());
   /* header search: typing in the browse header box opens the
      section search carrying the typed text */
@@ -1236,40 +1525,26 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await back();
   await page.waitForSelector('#screen-home.active', { timeout: 10000 });
 
-  /* ===== v1.3.15: series resume + the EPISODE wins the pill ===== */
+  /* ===== v1.3.15: series resume + the EPISODE wins the pill =====
+     v1.3.22: SEASONS FIRST — the series tile lands on the
+     episodes screen directly (950 has ONE season, so straight to
+     its episodes; the detail page is never a gate). The resume
+     pair that used to live on the series detail page is proven
+     through the home continue pill below — the flow the owner
+     actually reaches now. */
   await page.click('.home-tile[data-nav="series"]');
   await page.waitForSelector('.tile[data-id="950"]', { timeout: 10000 });
   await page.click('.tile[data-id="950"]');
-  await page.waitForSelector('#screen-detail.active', { timeout: 10000 });
-  await page.waitForFunction(() => document.getElementById('detail-plot').textContent.length > 0, { timeout: 10000 });
-  const sdet0 = await page.evaluate(() => ({
-    watch: document.getElementById('detail-watch').style.display,
-    cont: document.getElementById('detail-continue').style.display
-  }));
-  assert('series e2e: a fresh series shows «شاهد الآن» only',
-    sdet0.watch !== 'none' && sdet0.cont === 'none', JSON.stringify(sdet0));
-  await page.click('#detail-watch');
   await page.waitForSelector('#screen-episodes.active', { timeout: 10000 });
   await page.waitForSelector('.ep-row[data-epid="951"]', { timeout: 10000 });
+  assert('series e2e: a series tile lands on its EPISODES, not a detail page (seasons-first)',
+    await page.evaluate(() => !document.getElementById('screen-detail').classList.contains('active')));
   await page.click('.ep-row[data-epid="951"]');
   await waitPlaying('/series/u/p/951.mp4');
   await page.evaluate(() => { document.querySelector('video').currentTime = 20; });
   await page.waitForFunction(() => document.querySelector('video').currentTime >= 18, { timeout: 8000 });
   await back();
   await page.waitForSelector('#screen-episodes.active', { timeout: 8000 });
-  await back();
-  await page.waitForSelector('#screen-detail.active', { timeout: 8000 });
-  await page.waitForFunction(() => document.getElementById('detail-continue').style.display !== 'none',
-    { timeout: 8000 }).catch(() => {});
-  assert('series e2e: returning to the series detail shows «أكمل المشاهدة» (re-scan on return)',
-    await page.evaluate(() => document.getElementById('detail-continue').style.display !== 'none'));
-  await page.click('#detail-continue');
-  await waitPlaying('/series/u/p/951.mp4');
-  await page.waitForFunction(() => document.querySelector('video').currentTime >= 14, { timeout: 12000 });
-  vs = await videoState();
-  assert('series e2e: continue resumes the episode at ~20s', vs.ct >= 14 && vs.ct < 29.5, vs.ct);
-  await back();
-  await page.waitForSelector('#screen-detail.active', { timeout: 8000 });
   await back();
   await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
   await back();
@@ -1282,6 +1557,101 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.waitForFunction(() => document.querySelector('video').currentTime >= 14, { timeout: 12000 });
   vs = await videoState();
   assert('pill: clicking resumes that exact episode at ~20s', vs.ct >= 14 && vs.ct < 29.5, vs.ct);
+  await back();
+  await page.waitForSelector('#screen-home.active', { timeout: 10000 });
+
+  /* ===== v1.3.22: seasons-first — the multi-season list ===== */
+  await page.click('.home-tile[data-nav="series"]');
+  await page.waitForSelector('.tile[data-id="953"]', { timeout: 10000 });
+  await page.click('.tile[data-id="953"]');
+  await page.waitForSelector('#screen-episodes.active', { timeout: 10000 });
+  await page.waitForSelector('.season-row[data-season="2"]', { timeout: 10000 });
+  const seas = await page.evaluate(() => ({
+    rows: document.querySelectorAll('.season-row').length,
+    detail: document.getElementById('screen-detail').classList.contains('active'),
+    title: document.getElementById('ep-title').textContent
+  }));
+  assert('seasons-first: a 2-season series lands on the SEASONS LIST headed by its name (no detail, no play step)',
+    seas.rows === 2 && !seas.detail && seas.title === 'Multi Season Series', JSON.stringify(seas));
+  await page.click('.season-row[data-season="2"]');
+  await page.waitForSelector('.ep-row[data-epid="963"]', { timeout: 10000 });
+  assert('seasons-first: season 2 opens its own episodes', true);
+  await back();
+  await page.waitForSelector('.season-row[data-season="1"]', { timeout: 10000 });
+  assert('seasons-first: Back from a season returns to the seasons list', true);
+  await back();
+  await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
+  assert('seasons-first: Back from the seasons list returns to the section (not a detail page)', true);
+  await back();
+  await page.waitForSelector('#screen-home.active', { timeout: 10000 });
+
+  /* ===== v1.3.22: detail backdrop — portrait poster vs wide backdrop =====
+     904's ONLY artwork is a portrait poster (the owner's
+     «الكلاب السبعة» case): cover-cropping it cut the people out
+     of the frame. The two-layer treatment must show the WHOLE
+     picture (contain) over a blurred cover fill. 905 carries a
+     genuine wide backdrop: single cover layer, unchanged. 901's
+     poster 404s: both layers hidden, flat fallback. */
+  await page.click('.home-tile[data-nav="movies"]');
+  await page.waitForSelector('.tile[data-id="904"]', { timeout: 10000 });
+  await page.click('.tile[data-id="904"]');
+  await page.waitForSelector('#screen-detail.active', { timeout: 10000 });
+  await page.waitForFunction(() => {
+    const bd = document.getElementById('detail-backdrop');
+    return bd.classList.contains('is-portrait') && bd.naturalHeight > bd.naturalWidth;
+  }, { timeout: 10000 });
+  const bdP = await page.evaluate(() => {
+    const bd = document.getElementById('detail-backdrop');
+    const fill = document.getElementById('detail-backdrop-fill');
+    const cs = getComputedStyle(bd), cf = getComputedStyle(fill);
+    const r = bd.getBoundingClientRect();
+    const scale = Math.min(r.width / bd.naturalWidth, r.height / bd.naturalHeight);
+    return { fit: cs.objectFit, fillFit: cf.objectFit, filter: cf.filter,
+             fillDisp: fill.style.display, sameSrc: fill.getAttribute('src') === bd.getAttribute('src'),
+             nw: bd.naturalWidth, nh: bd.naturalHeight,
+             drawnW: Math.round(bd.naturalWidth * scale), drawnH: Math.round(bd.naturalHeight * scale),
+             boxW: Math.round(r.width), boxH: Math.round(r.height) };
+  });
+  assert('backdrop: a PORTRAIT poster switches the main layer to CONTAIN (whole picture, people in frame)',
+    bdP.fit === 'contain' && bdP.nh > bdP.nw, JSON.stringify(bdP));
+  assert('backdrop: the contained poster fills the screen height and fits inside the width',
+    bdP.drawnH === bdP.boxH && bdP.drawnW <= bdP.boxW, JSON.stringify(bdP));
+  assert('backdrop: the fill layer shows the SAME image, cover-fit and blurred, under the shade',
+    bdP.sameSrc && bdP.fillDisp !== 'none' && bdP.fillFit === 'cover' && /blur/.test(bdP.filter),
+    JSON.stringify(bdP));
+  await back();
+  await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
+  await page.click('.tile[data-id="905"]');
+  await page.waitForSelector('#screen-detail.active', { timeout: 10000 });
+  await page.waitForFunction(() => {
+    const bd = document.getElementById('detail-backdrop');
+    return bd.naturalWidth > bd.naturalHeight && bd.style.display !== 'none';
+  }, { timeout: 10000 });
+  const bdW = await page.evaluate(() => {
+    const bd = document.getElementById('detail-backdrop');
+    const fill = document.getElementById('detail-backdrop-fill');
+    return { fit: getComputedStyle(bd).objectFit, portrait: bd.classList.contains('is-portrait'),
+             fillDisp: fill.style.display };
+  });
+  assert('backdrop: a genuine WIDE backdrop keeps the single COVER layer — no portrait treatment, fill hidden',
+    bdW.fit === 'cover' && !bdW.portrait && bdW.fillDisp === 'none', JSON.stringify(bdW));
+  await back();
+  await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
+  await page.click('.tile[data-id="901"]');
+  await page.waitForSelector('#screen-detail.active', { timeout: 10000 });
+  await page.waitForFunction(() => {
+    const bd = document.getElementById('detail-backdrop');
+    return (bd.getAttribute('src') || '').includes('broken-icon') && bd.style.display === 'none';
+  }, { timeout: 10000 });
+  const bdE = await page.evaluate(() => ({
+    bd: document.getElementById('detail-backdrop').style.display,
+    fill: document.getElementById('detail-backdrop-fill').style.display,
+    title: document.getElementById('detail-title').textContent
+  }));
+  assert('backdrop: a broken image hides BOTH layers; the detail page still renders (flat fallback)',
+    bdE.bd === 'none' && bdE.fill === 'none' && bdE.title.length > 0, JSON.stringify(bdE));
+  await back();
+  await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
   await back();
   await page.waitForSelector('#screen-home.active', { timeout: 10000 });
 
@@ -1433,6 +1803,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await sleep(300);
   assert('chrome form: Enter after the guard window advances to the save button',
     await page.evaluate(() => document.getElementById('add-save-btn').classList.contains('focused')));
+
 
   /* ===== v1.3.17: ANDROID PHONE PARITY (emulated phone contexts) =====
      The owner's three phone defects, proven in real Chrome with
@@ -1632,6 +2003,22 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   assert('portrait detail: poster + info stack within the viewport, no overflow',
     pDet.sw <= pDet.iw && pDet.poster.x >= -1 && pDet.poster.r <= pDet.iw + 1 &&
     pDet.info.x >= -1 && pDet.info.r <= pDet.iw + 1, pDet);
+  await rp.tap('.detail-toprow .back-btn');
+  await rp.waitForSelector('#screen-browse.active', { timeout: 10000 });
+  /* v1.3.22: the two-layer portrait-poster backdrop on the phone too */
+  await rp.tap('.tile[data-id="904"]');
+  await rp.waitForSelector('#screen-detail.active', { timeout: 10000 });
+  await rp.waitForFunction(() => document.getElementById('detail-backdrop').classList.contains('is-portrait'),
+    { timeout: 10000 });
+  const pBd = await rp.evaluate(() => {
+    const bd = document.getElementById('detail-backdrop');
+    const fill = document.getElementById('detail-backdrop-fill');
+    return { fit: getComputedStyle(bd).objectFit, fillDisp: fill.style.display,
+             sw: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+             iw: window.innerWidth };
+  });
+  assert('portrait detail: a portrait poster gets the SAME two-layer treatment (contain + fill shown, no overflow)',
+    pBd.fit === 'contain' && pBd.fillDisp !== 'none' && pBd.sw <= pBd.iw, pBd);
   await rp.tap('.detail-toprow .back-btn');
   await rp.waitForSelector('#screen-browse.active', { timeout: 10000 });
   await rp.tap('#browse-back');

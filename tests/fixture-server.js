@@ -19,6 +19,54 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
+
+/* v1.3.22: tiny generated PNG fixtures — a PORTRAIT poster
+   (240x360) and a WIDE backdrop (640x360), built in memory so
+   the detail-backdrop aspect gate can be exercised with real
+   image loads (naturalWidth/naturalHeight) in Chrome. Solid
+   bands of colour are enough: only the aspect is under test. */
+const CRC_TABLE = (() => {
+  const t = [];
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function pngChunk(type, data) {
+  const len = Buffer.alloc(4); len.writeUInt32BE(data.length, 0);
+  const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+  let crc = 0xFFFFFFFF;
+  for (let i = 0; i < body.length; i++) crc = CRC_TABLE[(crc ^ body[i]) & 0xFF] ^ (crc >>> 8);
+  const c = Buffer.alloc(4); c.writeUInt32BE((crc ^ 0xFFFFFFFF) >>> 0, 0);
+  return Buffer.concat([len, body, c]);
+}
+function makePng(w, h, rgb) {
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4);
+  ihdr[8] = 8; ihdr[9] = 2;   /* 8-bit truecolor */
+  const raw = Buffer.alloc(h * (1 + w * 3));
+  for (let y = 0; y < h; y++) {
+    const off = y * (1 + w * 3);
+    raw[off] = 0;
+    for (let x = 0; x < w; x++) {
+      const band = Math.floor(y / Math.max(1, Math.floor(h / 4))) % 2;
+      raw[off + 1 + x * 3] = band ? rgb[0] : Math.floor(rgb[0] / 2);
+      raw[off + 2 + x * 3] = rgb[1];
+      raw[off + 3 + x * 3] = band ? Math.floor(rgb[2] / 2) : rgb[2];
+    }
+  }
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]),
+    pngChunk('IHDR', ihdr),
+    pngChunk('IDAT', zlib.deflateSync(raw)),
+    pngChunk('IEND', Buffer.alloc(0))
+  ]);
+}
+const PNG_PORTRAIT = makePng(240, 360, [200, 60, 60]);
+const PNG_WIDE = makePng(640, 360, [60, 90, 200]);
 
 const APP_DIR = path.join(__dirname, '..', 'app');
 const MEDIA = path.join(__dirname, 'media');
@@ -73,13 +121,23 @@ const VOD_ITEMS = {
     { stream_id: 902, name: 'Twin Audio Movie', stream_icon: '', category_id: '20', container_extension: 'mp4', rating: '7.4' },
     /* v1.3.14: a VOD direct file whose .m3u8 twin 404s — a speed
        press must revert SILENTLY to the file at 1x */
-    { stream_id: 903, name: 'No Twin Movie', stream_icon: '', category_id: '20', container_extension: 'mp4' }
+    { stream_id: 903, name: 'No Twin Movie', stream_icon: '', category_id: '20', container_extension: 'mp4' },
+    /* v1.3.22: the ONLY artwork is a PORTRAIT poster (the owner's
+       «الكلاب السبعة» case) — the detail backdrop must switch to
+       the two-layer treatment (contain over a blurred fill) */
+    { stream_id: 904, name: 'Portrait Poster Movie', stream_icon: 'ORIGIN/fixture-portrait.png', category_id: '20', container_extension: 'mp4' },
+    /* v1.3.22: a genuine WIDE server backdrop — the detail
+       backdrop must keep the single cover layer, no fill */
+    { stream_id: 905, name: 'Wide Backdrop Movie', stream_icon: '', category_id: '20', container_extension: 'mp4' }
   ]
 };
 const SER_CATS = [{ category_id: '30', category_name: 'Series' }];
 const SER_ITEMS = {
   '30': [
-    { series_id: 950, name: 'Broken Cover Series', cover: 'ORIGIN/broken-icon.png', category_id: '30' }
+    { series_id: 950, name: 'Broken Cover Series', cover: 'ORIGIN/broken-icon.png', category_id: '30' },
+    /* v1.3.22: TWO seasons — opening it must land on the seasons
+       list directly (seasons-first entry), never a detail page */
+    { series_id: 953, name: 'Multi Season Series', cover: '', category_id: '30' }
   ]
 };
 
@@ -134,11 +192,30 @@ function createFixtureServer() {
                 plot: 'A fixture plot about a small crew chasing a lost signal across the desert, through the flooded delta towns and the mountain relay stations, arguing about maps and batteries while the storm season closes every road behind them and the only way home is the old coastal track.',
                 cast: 'Actor One, Actor Two, Actor Three, Actor Four, Actor Five, Actor Six, Actor Seven, Actor Eight, Actor Nine, Actor Ten, Actor Eleven, Actor Twelve',
                 director: 'Fixture Director', genre: 'Drama',
-                duration: '0:19:03', duration_secs: 1800, rating: '8.5', releasedate: '2020-01-15', movie_image: '', backdrop_path: '' },
+                duration: '0:19:03', duration_secs: 1800, rating: '8.5', releasedate: '2020-01-15',
+                /* v1.3.22: 905 carries a genuine WIDE backdrop;
+                   904 (and the rest) carry none — 904's backdrop
+                   falls back to its portrait stream_icon */
+                movie_image: '', backdrop_path: u.searchParams.get('vod_id') === '905' ? 'ORIGIN/fixture-wide.png' : '' },
         movie_data: { stream_id: 900, container_extension: 'mp4' }
       };
       /* v1.3.15: series info for the detail-page series proof —
-         two episodes on the same 30s base media */
+         two episodes on the same 30s base media.
+         v1.3.22: 953 is the TWO-season fixture for the
+         seasons-first entry proof. */
+      else if (action === 'get_series_info' && u.searchParams.get('series_id') === '953') body = {
+        info: { name: 'Multi Season Series', cover: '',
+                plot: 'A two-season fixture series.', cast: 'Actor One', genre: 'Drama',
+                rating: '8.0', releaseDate: '2022-01-01', backdrop_path: [] },
+        episodes: { '1': [
+          { id: 961, title: 'S1 Episode 1', episode_num: 1, container_extension: 'mp4', info: {} },
+          { id: 962, title: 'S1 Episode 2', episode_num: 2, container_extension: 'mp4', info: {} }
+        ], '2': [
+          { id: 963, title: 'S2 Episode 1', episode_num: 1, container_extension: 'mp4', info: {} }
+        ] },
+        seasons: [{ season_number: 1, name: 'Season 1', episode_count: 2, cover: '' },
+                  { season_number: 2, name: 'Season 2', episode_count: 1, cover: '' }]
+      };
       else if (action === 'get_series_info') body = {
         info: { name: 'Broken Cover Series', cover: 'ORIGIN/broken-icon.png',
                 plot: 'A fixture series plot.', cast: 'Actor One', genre: 'Drama',
@@ -194,12 +271,23 @@ function createFixtureServer() {
       return sendFile(req, res, path.join(MEDIA, '1.ts'), 'video/mp4');
     }
     if (p === '/movie/u/p/900.mp4' || p === '/movie/u/p/901.mp4' ||
-        p === '/movie/u/p/902.mp4' || p === '/movie/u/p/903.mp4') {
+        p === '/movie/u/p/902.mp4' || p === '/movie/u/p/903.mp4' ||
+        p === '/movie/u/p/904.mp4' || p === '/movie/u/p/905.mp4') {
       return sendFile(req, res, path.join(MEDIA, 'base.mp4'), 'video/mp4');
     }
     /* v1.3.15: episode media for the series detail proof */
-    if (p === '/series/u/p/951.mp4' || p === '/series/u/p/952.mp4') {
+    if (p === '/series/u/p/951.mp4' || p === '/series/u/p/952.mp4' ||
+        p === '/series/u/p/961.mp4' || p === '/series/u/p/962.mp4' || p === '/series/u/p/963.mp4') {
       return sendFile(req, res, path.join(MEDIA, 'base.mp4'), 'video/mp4');
+    }
+    /* v1.3.22: generated aspect fixtures for the detail backdrop */
+    if (p === '/fixture-portrait.png') {
+      res.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': PNG_PORTRAIT.length });
+      return res.end(PNG_PORTRAIT);
+    }
+    if (p === '/fixture-wide.png') {
+      res.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': PNG_WIDE.length });
+      return res.end(PNG_WIDE);
     }
     /* v1.3.14: the 902 twin — a real VOD playlist (ENDLIST) over
        the same audio-carrying segments as hls1; segments resolve

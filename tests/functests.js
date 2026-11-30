@@ -1202,6 +1202,21 @@ function back() {
       back();
       await waitFor(() => $('screen-home').classList.contains('active'), 6000, nav + ' back home');
     }
+    /* v1.3.20: the start zone is a STACK — the brand sits UNDER
+       the «رجوع» pill with the small app logo beside it; the
+       title is a snug accent pill in the centered zone */
+    const bhStart = document.querySelector('#browse-head .bh-start');
+    assert('header: the start stack holds the «رجوع» pill and the brand',
+      !!bhStart && !!bhStart.querySelector('#browse-back') && !!bhStart.querySelector('.bh-brand'));
+    assert('header: the brand is UNDER the «رجوع» pill (second in the stack)',
+      !!bhStart && bhStart.children[0].id === 'browse-back' &&
+      bhStart.children[1].classList.contains('bh-brand'),
+      bhStart ? Array.from(bhStart.children).map(c => c.id || c.className).join(',') : 'no stack');
+    assert('header: the brand row carries the small app logo (icon.png)',
+      !!document.querySelector('.bh-brand img.bh-logo') &&
+      document.querySelector('.bh-brand img.bh-logo').getAttribute('src') === 'icon.png');
+    assert('header: the title pill lives in the centered zone',
+      !!document.querySelector('.browse-head-center #browse-title'));
     /* CSS-source pins for the geometry jsdom cannot measure:
        the side column is hard-pinned at its 1.3.15 width, and
        the portrait block exists, touch-scoped */
@@ -1211,6 +1226,14 @@ function back() {
       /@media \(orientation: portrait\)/.test(cssTxt) && /html\.touch \.home-hero\s*\{[^}]*flex-direction:\s*column/.test(cssTxt));
     assert('css: header title carries NO ellipsis truncation',
       !/\.browse-head-title\s*\{[^}]*text-overflow/.test(cssTxt));
+    assert('css: the header start stack is a column (brand under back)',
+      /\.bh-start\s*\{[^}]*flex-direction:\s*column/.test(cssTxt));
+    assert('css: the brand logo is a simple small mark (34px)',
+      /\.bh-logo\s*\{[^}]*width:\s*34px[^}]*height:\s*34px/.test(cssTxt));
+    assert('css: the title is a snug accent pill (inline-block, accent gradient, pill radius)',
+      /\.browse-head-title\s*\{[^}]*display:\s*inline-block/.test(cssTxt) &&
+      /\.browse-head-title\s*\{[^}]*background:[^}]*#7c3aed/.test(cssTxt) &&
+      /\.browse-head-title\s*\{[^}]*border-radius:\s*999px/.test(cssTxt));
   }
 
   /* ----- (addendum 12a) full name localization ----- */

@@ -789,6 +789,51 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     assert('browse: title «' + longTitle + '» fully rendered (scrollWidth <= clientWidth, on-screen)',
       tt.sw <= tt.cw && tt.left >= 0 && tt.right <= tt.vw, tt);
   }
+  /* v1.3.20: the brand STACK (brand UNDER «رجوع», small quiet
+     logo) + the title PILL sized exactly to its text */
+  const stack = await page.evaluate(() => {
+    const R = sel => { const el = document.querySelector(sel); if (!el) return null;
+      const b = el.getBoundingClientRect();
+      return { x: b.x, y: b.y, w: b.width, h: b.height, r: b.x + b.width, bot: b.y + b.height }; };
+    return { back: R('#browse-back'), brand: R('.bh-brand'), logo: R('.bh-logo'),
+      head: R('#browse-head'), body: R('.browse-body'), vw: window.innerWidth };
+  });
+  assert('browse stack: the brand row sits UNDER the «رجوع» pill, sharing its start edge',
+    stack.back && stack.brand && stack.brand.y >= stack.back.bot - 2 &&
+    (Math.abs(stack.brand.r - stack.back.r) <= 8 || Math.abs(stack.brand.x - stack.back.x) <= 8), stack);
+  assert('browse stack: the logo is a small quiet mark beside the brand text (26–38px, inside the brand row)',
+    stack.logo && stack.logo.w >= 26 && stack.logo.w <= 38 &&
+    stack.logo.y >= stack.brand.y - 2 && stack.logo.bot <= stack.brand.bot + 2, stack.logo);
+  assert('browse stack: header zones on-screen and the taller header does not overlap the grid',
+    stack.head && stack.body && stack.head.x >= -1 && stack.head.r <= stack.vw + 1 &&
+    stack.body.y >= stack.head.bot - 2, stack);
+  const pill = await page.evaluate(() => {
+    const el = document.getElementById('browse-title');
+    const zone = document.querySelector('.browse-head-center');
+    const measure = txt => {
+      el.textContent = txt;
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const tr = range.getBoundingClientRect();
+      return { w: r.width, textW: tr.width, cx: r.left + r.width / 2,
+        pad: parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight),
+        bord: parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth),
+        bg: cs.backgroundImage };
+    };
+    const short = measure('أفلام');
+    const long = measure('أحدث الأفلام العربية');
+    const zr = zone.getBoundingClientRect();
+    return { short, long, zoneCx: zr.left + zr.width / 2 };
+  });
+  assert('browse pill: width == text width + padding + border (fitted exactly to the word)',
+    Math.abs(pill.short.w - (pill.short.textW + pill.short.pad + pill.short.bord)) <= 3 &&
+    Math.abs(pill.long.w - (pill.long.textW + pill.long.pad + pill.long.bord)) <= 3, pill);
+  assert('browse pill: the pill GROWS when the title text grows',
+    pill.long.w > pill.short.w + 40, pill);
+  assert('browse pill: accent background + centered in its zone',
+    /gradient/.test(pill.long.bg) && Math.abs(pill.long.cx - pill.zoneCx) <= 3, pill);
   assert('browse: «الكل» count = the section total (4)', sideCounts.all === '4', sideCounts);
   assert('browse: category row count = its items (4)', sideCounts.cat === '4', sideCounts);
   assert('browse: recent row is «أضيف مؤخرًا» with its shown count',

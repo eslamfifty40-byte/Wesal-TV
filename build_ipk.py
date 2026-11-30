@@ -16,12 +16,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 APP_DIR = os.path.join(HERE, "app")
 OUT = os.path.join(HERE, "dist", "WESAL-TV.ipk")
 APP_ID = "com.wesal.tv"
-VERSION = "1.3.7"
+VERSION = "1.3.8"
 MTIME = 1700000000
 
 CONTROL = (
     "Package: com.wesal.tv\n"
-    "Version: 1.3.7\n"
+    "Version: 1.3.8\n"
     "Architecture: all\n"
     "Maintainer: WESAL <wesal@example.com>\n"
     "Description: Wesal TV player for LG webOS\n"
@@ -98,6 +98,17 @@ def main():
             continue
         with open(fpath, "rb") as fh:
             members.append((base + "/" + fname, 0o644, fh.read()))
+    # v1.3.8 (item 11): the bundled portrait pack lives in a
+    # subdirectory — package it (dir entry 0755, files 0644)
+    portraits_dir = os.path.join(APP_DIR, "portraits")
+    if os.path.isdir(portraits_dir):
+        members.append((base + "/portraits", 0o755, None))
+        for fname in sorted(os.listdir(portraits_dir)):
+            fpath = os.path.join(portraits_dir, fname)
+            if not os.path.isfile(fpath):
+                continue
+            with open(fpath, "rb") as fh:
+                members.append((base + "/portraits/" + fname, 0o644, fh.read()))
     data_tar = make_tar(members)
     data_gz = gzip_bytes(data_tar)
 

@@ -1,11 +1,14 @@
-/* Wesal TV v1.3.12 — jsdom functional suite (items 2 + 4 of
+/* Wesal TV v1.3.13 — jsdom functional suite (items 2 + 4 of
    1.3.10; 1.3.11 adds: i18n parity incl. the new keys, the
    word-level Arabicization pass, the designed name tile, a
    per-surface pictures audit with forcibly-broken icons, and the
    mini-player DOM flow; 1.3.12 rebuilds the mini player as a CSS
    class on the player screen — the media-call spy section below
    proves the <video> element never moves and shrink/grow issue
-   ZERO play/pause/load/src calls).
+   ZERO play/pause/load/src calls; 1.3.13 adds the form Enter
+   advancement section: focus order on the add-account and
+   edit-account forms, no mid-form submission, and the IME-echo
+   double-Enter guard).
    Boots the REAL app (index.html + portraits.js + logos.js + app.js
    inlined) against a fake Xtream server (stubbed XMLHttpRequest)
    and drives it the way the owner does: home tiles, sidebar rows,
@@ -366,6 +369,100 @@ function back() {
     calls.pause > 0 && calls.load > 0, callsNow());
   srcObs.disconnect();
   ['play', 'pause', 'load'].forEach(m => { proto[m] = origMethods[m]; });
+
+  /* ---------- v1.3.13: form Enter advancement ----------
+     The owner: «كل لما بملا أي خانة وبدوس Enter مش بيجيبني للي
+     بعديها». Enter on a form field must walk the form:
+     name -> server -> user -> password -> «حفظ ودخول» (and
+     user -> password -> «حفظ» on the edit form), never submit
+     mid-way, and a rapid double-Enter (the webOS IME delivers one
+     confirm as two keydowns) must not skip a field. Chain-walk
+     Enters are spaced past the 400ms echo guard — typing a field
+     takes longer than that in real use; the raw rapid-fire case
+     is asserted separately below. */
+  function enterOn(el) {
+    const ev = new window.KeyboardEvent('keydown', { bubbles: true, cancelable: true });
+    Object.defineProperty(ev, 'keyCode', { value: 13 });
+    el.dispatchEvent(ev);
+  }
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function enterKey(el) { el.focus(); enterOn(el); await sleep(500); }
+  /* Back out of a form/search screen takes two presses when a field
+     holds DOM focus (the first only leaves the field, by design) */
+  async function backTo(screenId) {
+    for (let i = 0; i < 5 && !$(screenId).classList.contains('active'); i++) { back(); await sleep(350); }
+  }
+  for (let gi = 0; gi < 4 && !$('screen-home').classList.contains('active'); gi++) { back(); await sleep(350); }
+  assert('home before the form tests', $('screen-home').classList.contains('active'));
+  /* the search box is in NO chain: Enter there changes nothing */
+  document.querySelector('.home-btn[data-nav="search"]').click();
+  await waitFor(() => $('screen-search').classList.contains('active'), 6000, 'search opens for Enter check');
+  $('search-input').focus();
+  enterOn($('search-input'));
+  assert('search box: Enter does NOT advance or leave the field', document.activeElement === $('search-input'));
+  await backTo('screen-home');
+  await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home after search check');
+  /* --- add-account form --- */
+  document.querySelector('.home-btn[data-nav="accounts"]').click();
+  await waitFor(() => $('screen-accounts').classList.contains('active'), 6000, 'accounts open');
+  $('add-account-btn').click();
+  await waitFor(() => $('screen-add-account').classList.contains('active'), 6000, 'add-account form opens');
+  assert('form opens on our gateway with the name locked', $('add-name').readOnly === true);
+  $('add-server').value = 'http://foreign.example:8080';
+  $('add-server').dispatchEvent(new window.Event('input', { bubbles: true }));
+  assert('a foreign server unlocks the name field',
+    !$('add-name').readOnly && $('add-name').classList.contains('focusable'));
+  /* fill everything up front: an accidental submit would flip the
+     error line to «checking» synchronously — a hard probe */
+  $('add-name').value = 'Test'; $('add-user').value = 'u1'; $('add-pass').value = 'p1';
+  const noSubmit = () => $('add-error').textContent === '' && $('screen-add-account').classList.contains('active');
+  await enterKey($('add-name'));
+  assert('Enter on name advances to server (DOM + visual focus)',
+    document.activeElement === $('add-server') && $('add-server').classList.contains('focused'));
+  assert('no submission after the name Enter', noSubmit());
+  await enterKey($('add-server'));
+  assert('Enter on server advances to username', document.activeElement === $('add-user'));
+  assert('no submission after the server Enter', noSubmit());
+  await enterKey($('add-user'));
+  assert('Enter on username advances to password', document.activeElement === $('add-pass'));
+  await enterKey($('add-pass'));
+  assert('Enter on password lands on «حفظ ودخول» (focused, keyboard closed)',
+    $('add-save-btn').classList.contains('focused') && document.activeElement === document.body);
+  assert('landing on the save button does NOT submit', noSubmit());
+  /* the IME echo: a second Enter landing on the just-advanced-to
+     field inside the guard window must not skip a field */
+  $('add-name').focus();
+  enterOn($('add-name'));
+  enterOn($('add-server'));   /* the echo, same confirm */
+  assert('rapid double-Enter does not skip a field', document.activeElement === $('add-server'));
+  await sleep(500);
+  enterOn($('add-server'));
+  assert('Enter after the guard window advances normally', document.activeElement === $('add-user'));
+  /* with the name locked (our gateway), server -> username directly */
+  $('add-server').value = 'https://tv.wesaltv.workers.dev';
+  $('add-server').dispatchEvent(new window.Event('input', { bubbles: true }));
+  assert('the gateway server re-locks the name',
+    $('add-name').readOnly === true && !$('add-name').classList.contains('focusable'));
+  await enterKey($('add-server'));
+  assert('name locked: Enter on server goes straight to username', document.activeElement === $('add-user'));
+  /* --- edit-account form (Settings -> account -> edit credentials) --- */
+  await backTo('screen-accounts');
+  await waitFor(() => $('screen-accounts').classList.contains('active'), 6000, 'back to accounts');
+  await backTo('screen-home');
+  await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home before settings');
+  document.querySelector('.home-btn[data-nav="settings"]').click();
+  await waitFor(() => $('screen-settings').classList.contains('active'), 6000, 'settings open');
+  document.querySelector('.side-row[data-sec="account"]').click();
+  await waitFor(() => document.querySelector('.set-opt[data-act="edit-creds"]'), 6000, 'account section renders');
+  document.querySelector('.set-opt[data-act="edit-creds"]').click();
+  await waitFor(() => $('screen-edit-account').classList.contains('active'), 6000, 'edit-account form opens');
+  await enterKey($('edit-user'));
+  assert('edit form: Enter on username advances to password', document.activeElement === $('edit-pass'));
+  await enterKey($('edit-pass'));
+  assert('edit form: Enter on password lands on «حفظ»',
+    $('edit-save-btn').classList.contains('focused') && document.activeElement === document.body);
+  assert('edit form: landing on save does not submit',
+    $('edit-error').textContent === '' && $('screen-edit-account').classList.contains('active'));
 
   console.log('\nFUNCTESTS: ' + passed + ' passed, ' + failed + ' failed');
   window.close();

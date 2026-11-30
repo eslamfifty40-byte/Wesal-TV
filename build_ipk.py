@@ -16,12 +16,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 APP_DIR = os.path.join(HERE, "app")
 OUT = os.path.join(HERE, "dist", "WESAL-TV.ipk")
 APP_ID = "com.wesal.tv"
-VERSION = "1.3.12"
+VERSION = "1.3.13"
 MTIME = 1700000000
 
 CONTROL = (
     "Package: com.wesal.tv\n"
-    "Version: 1.3.12\n"
+    "Version: 1.3.13\n"
     "Architecture: all\n"
     "Maintainer: WESAL <wesal@example.com>\n"
     "Description: Wesal TV player for LG webOS\n"

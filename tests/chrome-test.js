@@ -1,4 +1,8 @@
-/* Wesal TV v1.3.12 — real-Chrome suite (Chrome-for-Testing).
+/* Wesal TV v1.3.13 — real-Chrome suite (Chrome-for-Testing).
+   v1.3.13 adds: form Enter advancement with a REAL keyboard —
+   focus order name -> server -> username -> password -> save
+   button on the add-account form, no mid-form submission, and
+   the rapid double-Enter (IME-echo) guard.
    Proves, against the Xtream-shaped fixture (tests/fixture-server.js):
    v1.3.11 ITEM 1 — a speed trial can NEVER surface the play-error
      screen: twin shapes (a) playlist 200 but segments 404 and
@@ -488,6 +492,73 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.waitForSelector('.tile[data-id="9"]', { timeout: 15000 });
   const enName = await page.textContent('.tile[data-id="9"] .tname');
   assert('EN UI untouched by the word pass («Max Kids HD» stays)', (enName || '').trim() === 'Max Kids HD', enName);
+
+  /* ===== v1.3.13: form Enter advancement — REAL keyboard =====
+     The owner fills the add-account form field by field with the
+     TV remote + on-screen keyboard; Enter must walk the form
+     (name -> server -> username -> password -> «حفظ ودخول»),
+     never submit mid-way, and a rapid double-Enter (the IME-echo
+     shape) must not skip a field. Real focus is asserted through
+     document.activeElement after real key presses. */
+  await back();
+  await page.waitForSelector('#screen-home.active', { timeout: 10000 });
+  await page.click('.home-btn[data-nav="accounts"]');
+  await page.waitForSelector('#screen-accounts.active', { timeout: 10000 });
+  await page.click('#add-account-btn');
+  await page.waitForSelector('#screen-add-account.active', { timeout: 10000 });
+  const activeId = async () => page.evaluate(() => (document.activeElement || {}).id || '');
+  /* unlock the name: a foreign server URL frees the name field */
+  await page.fill('#add-server', 'http://foreign.example:8080');
+  assert('chrome form: foreign server unlocks the name field',
+    await page.evaluate(() => {
+      const n = document.getElementById('add-name');
+      return !n.readOnly && n.classList.contains('focusable');
+    }));
+  await page.click('#add-name');
+  await page.keyboard.type('Test');
+  await sleep(500);
+  await page.keyboard.press('Enter');
+  await sleep(300);
+  assert('chrome form: Enter on name -> server (real DOM focus)', (await activeId()) === 'add-server', await activeId());
+  assert('chrome form: visual focus follows to the server field',
+    await page.evaluate(() => document.getElementById('add-server').classList.contains('focused')));
+  assert('chrome form: no submission after the name Enter',
+    await page.evaluate(() => document.getElementById('add-error').textContent === ''));
+  await sleep(500);
+  await page.keyboard.press('Enter');
+  await sleep(300);
+  assert('chrome form: Enter on server -> username', (await activeId()) === 'add-user', await activeId());
+  await page.keyboard.type('u1');
+  await sleep(500);
+  await page.keyboard.press('Enter');
+  await sleep(300);
+  assert('chrome form: Enter on username -> password', (await activeId()) === 'add-pass', await activeId());
+  await page.keyboard.type('p1');
+  await sleep(500);
+  await page.keyboard.press('Enter');
+  await sleep(300);
+  const landedSave = await page.evaluate(() => ({
+    ae: (document.activeElement || {}).tagName || '',
+    btn: document.getElementById('add-save-btn').classList.contains('focused'),
+    err: document.getElementById('add-error').textContent,
+    form: document.getElementById('screen-add-account').classList.contains('active')
+  }));
+  assert('chrome form: Enter on password lands on the save button (keyboard closed, button focused)',
+    landedSave.ae === 'BODY' && landedSave.btn === true, landedSave);
+  assert('chrome form: landing on save does NOT submit', landedSave.err === '' && landedSave.form === true, landedSave);
+  /* rapid double-Enter with the real keyboard: the second press is
+     the echo shape and must be swallowed by the guard */
+  await page.click('#add-user');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await sleep(300);
+  assert('chrome form: rapid double-Enter does not skip a field (still on password)',
+    (await activeId()) === 'add-pass', await activeId());
+  await sleep(600);
+  await page.keyboard.press('Enter');
+  await sleep(300);
+  assert('chrome form: Enter after the guard window advances to the save button',
+    await page.evaluate(() => document.getElementById('add-save-btn').classList.contains('focused')));
 
   console.log('\nCHROME: ' + passed + ' passed, ' + failed + ' failed');
   await browser.close();

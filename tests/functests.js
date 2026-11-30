@@ -1,4 +1,4 @@
-/* Wesal TV v1.3.13 — jsdom functional suite (items 2 + 4 of
+/* Wesal TV v1.3.14 — jsdom functional suite (items 2 + 4 of
    1.3.10; 1.3.11 adds: i18n parity incl. the new keys, the
    word-level Arabicization pass, the designed name tile, a
    per-surface pictures audit with forcibly-broken icons, and the
@@ -8,7 +8,13 @@
    ZERO play/pause/load/src calls; 1.3.13 adds the form Enter
    advancement section: focus order on the add-account and
    edit-account forms, no mid-form submission, and the IME-echo
-   double-Enter guard).
+   double-Enter guard; 1.3.14 adds the home-redesign section:
+   greeting by mocked hour, HH:MM clock, the expiry line from a
+   fixture exp_date (+ exp captured into the account record),
+   the section picker behind the favorites/history pills, the
+   continue-watching pill (presence/absence, label, progress,
+   direct play), sidebar counts, «أضيف مؤخرًا» ordering, the
+   A-Z sort toggle, header search, and the rating badge).
    Boots the REAL app (index.html + portraits.js + logos.js + app.js
    inlined) against a fake Xtream server (stubbed XMLHttpRequest)
    and drives it the way the owner does: home tiles, sidebar rows,
@@ -55,7 +61,7 @@ const LIVE_ITEMS = {
 };
 const VOD_CATS = [{ category_id: '20', category_name: 'Movies' }];
 const VOD_ITEMS = [
-  { stream_id: 601, name: 'Some Movie', stream_icon: '', category_id: '20', container_extension: 'mp4' },
+  { stream_id: 601, name: 'Some Movie', stream_icon: '', category_id: '20', container_extension: 'mp4', rating: '9.1' },
   { stream_id: 602, name: 'Max Kids Movie', stream_icon: '', category_id: '20', container_extension: 'mp4' }
 ];
 const SER_CATS = [{ category_id: '30', category_name: 'Series' }];
@@ -67,13 +73,29 @@ function route(url) {
   const action = params.get('action');
   const cat = params.get('category_id');
   let body;
-  if (!action) body = { user_info: { auth: 1, status: 'Active', exp_date: '4102444800' }, server_info: {} };
+  if (!action) body = { user_info: { auth: 1, status: 'Active', exp_date: '1893541200' }, server_info: {} };
+  /* v1.3.14: exp_date = 2030-01-01 13:00 UTC — a REAL date (not
+     the >=2100 lifetime sentinel) so the home expiry line can be
+     asserted as «تاريخ الانتهاء: 01-01-2030» */
   else if (action === 'get_live_categories') body = LIVE_CATS;
   else if (action === 'get_live_streams') body = LIVE_ITEMS[cat] || [];
   else if (action === 'get_vod_categories') body = VOD_CATS;
   else if (action === 'get_vod_streams') body = VOD_ITEMS;
   else if (action === 'get_series_categories') body = SER_CATS;
   else if (action === 'get_series') body = SER_ITEMS;
+  /* v1.3.14: the detail page's metadata endpoints */
+  else if (action === 'get_vod_info') body = {
+    info: { name: 'Some Movie', plot: 'قصة الفيلم التجريبية عن بطل يبحث عن كنز قديم', cast: 'ممثل أول، ممثل ثان',
+            director: 'مخرج تجريبي', genre: 'دراما', duration: '1:45:00', rating: '9.1',
+            releasedate: '2021-05-04', movie_image: '', backdrop_path: '' },
+    movie_data: { stream_id: 601, container_extension: 'mp4' }
+  };
+  else if (action === 'get_series_info') body = {
+    info: { name: 'Some Series', cover: '', plot: 'قصة المسلسل التجريبية', cast: 'ممثل أول',
+            genre: 'دراما', rating: '8.0', releaseDate: '2019-03-01', backdrop_path: [] },
+    episodes: { '1': [{ id: 801, title: 'الحلقة الأولى', episode_num: 1, container_extension: 'mp4', info: {} }] },
+    seasons: [{ season_number: 1, name: 'Season 1', episode_count: 1, cover: '' }]
+  };
   else body = {};
   return { status: 200, body: JSON.stringify(body) };
 }
@@ -104,6 +126,10 @@ const dom = new JSDOM(html, {
     };
     window.localStorage.setItem('wesaltv_session_v1',
       JSON.stringify({ server: 'http://fixture.local', username: 'u', password: 'p', name: 'Fixture' }));
+    /* v1.3.14: the matching saved account — the boot login must
+       capture the auth exp_date into this record */
+    window.localStorage.setItem('wesal_accounts',
+      JSON.stringify([{ name: 'Fixture', server: 'http://fixture.local', user: 'u', pass: 'p' }]));
     /* a legacy favorite stored by 1.3.9 as kind 'live' from a sports
        category — 1.3.10 must re-file it under Sport */
     window.localStorage.setItem('wesaltv_favs_v1', JSON.stringify(LEGACY_FAVS));
@@ -329,6 +355,11 @@ function back() {
   document.querySelector('.home-tile[data-nav="movies"]').click();
   await waitFor(() => tileById('601'), 6000, 'movies again');
   tileById('601').click();
+  /* v1.3.14: a film lands on its detail page first — «شاهد الآن»
+     is what starts playback (the mini assertions below are
+     unchanged: they begin once the player is up) */
+  await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'detail for mini');
+  $('detail-watch').click();
   await waitFor(() => $('screen-player').classList.contains('active'), 6000, 'player for mini');
   const vid = document.querySelector('video');
   assert('mini: stream loaded before shrink', (vid.getAttribute('src') || '').includes('/movie/u/p/601'),
@@ -350,7 +381,9 @@ function back() {
   $('pb-shrink').click();
   assert('mini: player screen carries the mini class after shrink', $('screen-player').classList.contains('mini'));
   assert('mini: video element NEVER moved (still inside the player screen)', vid.parentNode === $('screen-player'));
-  assert('mini: back on the browse screen while the player floats', $('screen-browse').classList.contains('active'));
+  /* v1.3.14: the player was opened FROM the detail page, so the
+     shrink lands back on the detail screen (the player's origin) */
+  assert('mini: back on the detail screen while the player floats', $('screen-detail').classList.contains('active'));
   assert('mini: stream NOT released by shrink', (vid.getAttribute('src') || '').includes('/movie/u/p/601'));
   assert('mini: ZERO media calls on shrink (play/pause/load/src)', zeroCalls(), callsNow());
   $('mini-grow').click();
@@ -463,6 +496,235 @@ function back() {
     $('edit-save-btn').classList.contains('focused') && document.activeElement === document.body);
   assert('edit form: landing on save does not submit',
     $('edit-error').textContent === '' && $('screen-edit-account').classList.contains('active'));
+
+  /* ---------- v1.3.14: home redesign ---------- */
+  await backTo('screen-home');
+  await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home for 1.3.14');
+  const hrNow = new Date().getHours();
+  assert('home: greeting shows the time-aware greeting + the active account name',
+    $('home-greet').textContent.includes(hrNow < 12 ? 'صباح الخير' : 'مساء الخير') &&
+    $('home-greet').textContent.includes('Fixture'), $('home-greet').textContent);
+  assert('home: clock renders HH:MM', /^\d{2}:\d{2}$/.test($('home-clock').textContent), $('home-clock').textContent);
+  assert('home: date line is filled', $('home-date').textContent.length > 3, $('home-date').textContent);
+  assert('home: expiry line from the fixture exp_date (2030-01-01)',
+    $('home-expire').textContent === 'تاريخ الانتهاء: 01-01-2030' && $('home-expire').style.display !== 'none',
+    $('home-expire').textContent);
+  const accRec = JSON.parse(window.localStorage.getItem('wesal_accounts') || '[]')[0];
+  assert('accounts: exp_date captured into the saved account record',
+    !!accRec && accRec.exp === 1893541200, JSON.stringify(accRec));
+  assert('home: four top-bar icon buttons (search/accounts/settings/reload)',
+    ['search', 'accounts', 'settings', 'reload'].every(n => !!document.querySelector('.hic-btn[data-nav="' + n + '"]')));
+  assert('home: hero tiles carry the four sections with Latin subtitles',
+    ['live', 'movies', 'series', 'sport'].every(n => !!document.querySelector('.home-tile[data-nav="' + n + '"] .ht-sub')));
+  assert('home: QR tile with the scan-to-download caption',
+    !!document.querySelector('.home-qr .qr-img') &&
+    document.querySelector('.home-qr .qr-caption').textContent === 'امسح الرمز لتحميل التطبيق');
+  assert('home: every home control is a focus stop (4 icons + 4 tiles + 2 pills + continue)',
+    document.querySelectorAll('#screen-home .focusable').length >= 11,
+    document.querySelectorAll('#screen-home .focusable').length);
+  /* greeting by hour — mock the clock; «تحديث» refreshes it */
+  const RealDate = window.Date;
+  function mockHour(h) {
+    const fixed = new RealDate(); fixed.setHours(h, 15, 0, 0);
+    window.Date = class extends RealDate {
+      constructor(...a) { super(...(a.length ? a : [fixed.getTime()])); }
+      static now() { return fixed.getTime(); }
+    };
+  }
+  mockHour(9);
+  document.querySelector('.hic-btn[data-nav="reload"]').click();
+  assert('home: morning greeting at hour 9', $('home-greet').textContent.includes('صباح الخير'), $('home-greet').textContent);
+  assert('home: clock follows the mocked hour (09:15)', $('home-clock').textContent === '09:15', $('home-clock').textContent);
+  mockHour(20);
+  document.querySelector('.hic-btn[data-nav="reload"]').click();
+  assert('home: evening greeting at hour 20', $('home-greet').textContent.includes('مساء الخير'), $('home-greet').textContent);
+  window.Date = RealDate;
+  document.querySelector('.hic-btn[data-nav="reload"]').click();
+  await sleep(300);
+
+  /* ---------- v1.3.14: continue-watching pill ---------- */
+  assert('home: continue pill hidden with no resumable item', $('home-continue').style.display === 'none');
+  const resStore = {}; resStore[ACCOUNT_KEY] = { 'movies|601': { pos: 600, dur: 1200 } };
+  window.localStorage.setItem('wesaltv_resume_v1', JSON.stringify(resStore));
+  const histStore = {}; histStore[ACCOUNT_KEY] = [
+    { kind: 'movies', id: '601', name: 'Some Movie', logo: '', cat: '20' },
+    { kind: 'live', id: '501', name: 'Al Jazeera', logo: '', cat: '10' }
+  ];
+  window.localStorage.setItem('wesaltv_history_v1', JSON.stringify(histStore));
+  document.querySelector('.home-tile[data-nav="live"]').click();
+  await waitFor(() => $('screen-browse').classList.contains('active'), 6000, 'browse for pill check');
+  back();
+  await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home with pill');
+  assert('home: continue pill appears for a resumable movie', $('home-continue').style.display !== 'none');
+  assert('home: continue pill names the item', $('home-continue-label').textContent === 'أكمل المشاهدة: Some Movie',
+    $('home-continue-label').textContent);
+  assert('home: continue pill progress bar at 50%', $('home-continue-fill').style.width === '50%',
+    $('home-continue-fill').style.width);
+  $('home-continue').click();
+  await waitFor(() => $('screen-player').classList.contains('active'), 6000, 'continue plays directly');
+  const contSrc = document.querySelector('video').getAttribute('src') || '';
+  assert('home: continue plays the movie directly', contSrc.includes('/movie/u/p/601'), contSrc);
+  back();
+  await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home after continue');
+
+  /* ---------- v1.3.14: section picker behind the pills ---------- */
+  $('home-favs-pill').click();
+  await waitFor(() => $('pick-dialog').classList.contains('open'), 3000, 'picker opens');
+  assert('picker: dialog offers the four sections', document.querySelectorAll('.pick-opt').length === 4);
+  document.querySelector('.pick-opt[data-sec="movies"]').click();
+  await waitFor(() => $('screen-browse').classList.contains('active'), 6000, 'picker opens movies browse');
+  await waitFor(() => document.querySelector('.side-row[data-view="favs"].selected'), 6000, 'movies favs view selected');
+  assert('picker: choosing أفلام opens the MOVIES favorites view', true);
+  back();
+  await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home after picker');
+  $('home-hist-pill').click();
+  await waitFor(() => $('pick-dialog').classList.contains('open'), 3000, 'picker opens 2');
+  document.querySelector('.pick-opt[data-sec="live"]').click();
+  await waitFor(() => tileById('501'), 6000, 'live history via picker');
+  assert('picker: Live history shows the news entry, not the movie', !!tileById('501') && !tileById('601'));
+  back();
+  await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home after picker 2');
+
+  /* ---------- v1.3.14: sidebar counts + «أضيف مؤخرًا» ---------- */
+  document.querySelector('.home-tile[data-nav="live"]').click();
+  await waitFor(() => sideRow('cat'), 6000, 'live browse for counts');
+  document.querySelector('.side-row[data-view="cat"][data-cat="all"]').click();
+  await waitFor(() => {
+    const c = document.querySelector('.side-row[data-view="cat"][data-cat="all"] .side-count');
+    return c && c.textContent === '7';
+  }, 8000, 'all-row count settles');
+  assert('browse: «الكل» count = the section total (7)', true);
+  const catCount = document.querySelector('.side-row[data-cat="10"] .side-count');
+  assert('browse: News category count = 6', !!catCount && catCount.textContent === '6', catCount && catCount.textContent);
+  const recRow = sideRow('latest');
+  assert('browse: the recent row reads «أضيف مؤخرًا»',
+    !!recRow && recRow.querySelector('.side-label').textContent === 'أضيف مؤخرًا', recRow && recRow.textContent);
+  assert('browse: recent row count = the number it shows (7)',
+    !!recRow && recRow.querySelector('.side-count').textContent === '7');
+  recRow.click();
+  await waitFor(() => tileById('507'), 6000, 'recent view renders');
+  const recOrder = Array.from(document.querySelectorAll('#browse-grid .tile')).map(el => el.getAttribute('data-id'));
+  assert('browse: «أضيف مؤخرًا» orders by numeric stream id descending',
+    JSON.stringify(recOrder.slice(0, 7)) === JSON.stringify(['507', '506', '505', '504', '503', '502', '501']),
+    recOrder.join(','));
+  back();
+  await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home before movies checks');
+
+  /* ---------- v1.3.14: sort toggle + rating badge + header search ---------- */
+  document.querySelector('.home-tile[data-nav="movies"]').click();
+  await waitFor(() => tileById('601'), 6000, 'movies for sort/rating');
+  const defOrder = Array.from(document.querySelectorAll('#browse-grid .tile')).map(el => el.getAttribute('data-id'));
+  assert('browse: default order is the server order', JSON.stringify(defOrder) === JSON.stringify(['601', '602']),
+    defOrder.join(','));
+  const rb601 = tileById('601').querySelector('.rating-badge');
+  assert('tile: rating badge shows the item rating', !!rb601 && rb601.textContent.includes('9.1'), rb601 && rb601.textContent);
+  assert('tile: no rating badge when the item carries no rating', !tileById('602').querySelector('.rating-badge'));
+  assert('browse: sort toggle starts on «افتراضي»', $('browse-sort').textContent === 'افتراضي', $('browse-sort').textContent);
+  $('browse-sort').click();
+  await waitFor(() => {
+    const ids = Array.from(document.querySelectorAll('#browse-grid .tile')).map(el => el.getAttribute('data-id'));
+    return ids[0] === '602';
+  }, 6000, 'A-Z reorder lands');
+  assert('browse: A-Z orders by displayed title (Max Kids Movie before Some Movie)',
+    $('browse-sort').textContent === 'A-Z', $('browse-sort').textContent);
+  $('browse-sort').click();
+  await waitFor(() => {
+    const ids = Array.from(document.querySelectorAll('#browse-grid .tile')).map(el => el.getAttribute('data-id'));
+    return ids[0] === '601';
+  }, 6000, 'default order restored');
+  assert('browse: toggling back restores the server order + «افتراضي»', $('browse-sort').textContent === 'افتراضي');
+  $('browse-search').value = 'Max';
+  $('browse-search').dispatchEvent(new window.Event('input', { bubbles: true }));
+  await waitFor(() => $('screen-search').classList.contains('active'), 6000, 'header search opens the search screen');
+  assert('browse: header search carries the typed text into the search box',
+    $('search-input').value === 'Max', $('search-input').value);
+  await waitFor(() => tileById('602'), 6000, 'header search results render');
+  assert('browse: header search finds the movie', !!tileById('602'));
+  /* the header search handed DOM focus to the search box, so the
+     first Back only leaves the field (the standing typing rule) */
+  await backTo('screen-browse');
+  await waitFor(() => $('screen-browse').classList.contains('active'), 6000, 'back to browse from header search');
+
+  /* ---------- v1.3.14: the DETAIL page ----------
+     The owner's approved landing page for a film or a series:
+     poster card, title, meta chips (duration / rating / year),
+     genre + cast, plot, «شاهد الآن» — and when a saved position
+     exists, «أكمل المشاهدة» + «ابدأ من البداية» instead, plus
+     «المفضلة». The resume entry seeded above (movies|601 at
+     600/1200) is still saved, so 601 opens in the resume state. */
+  back();
+  await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home for detail');
+  document.querySelector('.home-tile[data-nav="movies"]').click();
+  await waitFor(() => tileById('601'), 6000, 'movies for detail');
+  tileById('601').click();
+  await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'movie opens its detail page');
+  assert('detail: a movie opens the DETAIL page, not the player directly',
+    !$('screen-player').classList.contains('active'));
+  assert('detail: title is the movie name', $('detail-title').textContent === 'Some Movie',
+    $('detail-title').textContent);
+  await waitFor(() => $('detail-plot').textContent.length > 0, 6000, 'detail info loads');
+  assert('detail: plot arrives from get_vod_info', $('detail-plot').textContent.includes('قصة الفيلم'),
+    $('detail-plot').textContent);
+  assert('detail: genre + cast lines filled',
+    $('detail-genre').textContent === 'دراما' && $('detail-cast').textContent.includes('ممثل أول'),
+    $('detail-genre').textContent + ' / ' + $('detail-cast').textContent);
+  const chipsTxt = $('detail-chips').textContent;
+  assert('detail: meta chips carry duration + rating + year',
+    chipsTxt.includes('1:45:00') && chipsTxt.includes('9.1') && chipsTxt.includes('2021'), chipsTxt);
+  assert('detail: poster card present (image or the designed name tile)',
+    $('detail-poster').style.display !== 'none' || $('detail-poster-nt').style.display !== 'none');
+  assert('detail: resume state shows «أكمل المشاهدة» + «ابدأ من البداية», «شاهد الآن» hidden',
+    $('detail-continue').style.display !== 'none' && $('detail-restart').style.display !== 'none' &&
+    $('detail-watch').style.display === 'none');
+  assert('detail: continue names the saved position (10:00 of 20:00)',
+    $('detail-continue').textContent.includes('10:00'), $('detail-continue').textContent);
+  assert('detail: «المفضلة» button present', $('detail-fav').textContent === 'المفضلة');
+  $('detail-fav').click();
+  assert('detail: «المفضلة» marks the movie as favorite in place',
+    $('detail-fav').classList.contains('on') && store('wesaltv_favs_v1').some(e => String(e.id) === '601'));
+  $('detail-fav').click();
+  assert('detail: «المفضلة» toggles back off',
+    !$('detail-fav').classList.contains('on') && !store('wesaltv_favs_v1').some(e => String(e.id) === '601'));
+  $('detail-continue').click();
+  await waitFor(() => $('screen-player').classList.contains('active'), 6000, 'continue from detail plays');
+  const dSrc = document.querySelector('video').getAttribute('src') || '';
+  assert('detail: «أكمل المشاهدة» plays the movie', dSrc.includes('/movie/u/p/601'), dSrc);
+  back();
+  await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'back from player lands on detail');
+  assert('detail: Back from the player returns to the detail page', true);
+  back();
+  await waitFor(() => $('screen-browse').classList.contains('active'), 6000, 'back from detail lands on browse');
+  /* a fresh movie (no saved position): «شاهد الآن» only */
+  tileById('602').click();
+  await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'detail for the fresh movie');
+  assert('detail: fresh movie shows «شاهد الآن» and no resume pair',
+    $('detail-watch').style.display !== 'none' && $('detail-continue').style.display === 'none' &&
+    $('detail-restart').style.display === 'none');
+  $('detail-watch').click();
+  await waitFor(() => $('screen-player').classList.contains('active'), 6000, 'watch-now plays');
+  back();
+  await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'back to detail 2');
+  back();
+  await waitFor(() => $('screen-browse').classList.contains('active'), 6000, 'back to browse 2');
+  back();
+  await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home after detail');
+  /* a series lands on the same style of page; «شاهد الآن» enters
+     the unchanged seasons/episodes flow */
+  document.querySelector('.home-tile[data-nav="series"]').click();
+  await waitFor(() => tileById('701'), 6000, 'series for detail');
+  tileById('701').click();
+  await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'series opens its detail page');
+  assert('detail: series title shown', $('detail-title').textContent === 'Some Series',
+    $('detail-title').textContent);
+  assert('detail: series shows «شاهد الآن»', $('detail-watch').style.display !== 'none');
+  $('detail-watch').click();
+  await waitFor(() => $('screen-episodes').classList.contains('active'), 6000, 'series watch enters episodes');
+  await waitFor(() => document.querySelector('.ep-row'), 6000, 'episode rows render');
+  assert('detail: the seasons/episodes flow is intact after the detail page', !!document.querySelector('.ep-row'));
+  back();
+  await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'back from episodes lands on detail');
+  back();
+  await waitFor(() => $('screen-browse').classList.contains('active'), 6000, 'back from series detail to browse');
 
   console.log('\nFUNCTESTS: ' + passed + ' passed, ' + failed + ' failed');
   window.close();

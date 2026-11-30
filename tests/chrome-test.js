@@ -1,4 +1,17 @@
-/* Wesal TV v1.3.13 — real-Chrome suite (Chrome-for-Testing).
+/* Wesal TV v1.3.14 — real-Chrome suite (Chrome-for-Testing).
+   v1.3.14 adds: the home chrome (time-aware greeting + account
+   name, HH:MM clock, the expiry line), the home focus graph with
+   real geometry (hero -> top-bar icons -> tiles -> side pills),
+   browse header brand + sidebar counts + «أضيف مؤخرًا» ordering
+   + the A-Z sort toggle + header search + the rating badge, the
+   VOD speed twin trial (a .mp4 whose .m3u8 twin carries audio
+   holds 1.25x WITH sound and position; a 404 twin reverts
+   silently at 1x and is cached), the DETAIL page (title, meta
+   chips, genre/cast, plot from get_vod_info; resume-state
+   buttons) and the continue-watching pill resuming at a real
+   saved position. Movie tiles now land on the detail page, so
+   the 1.3.12 mini-player sections start playback via «شاهد الآن»
+   and the shrink lands on the detail screen.
    v1.3.13 adds: form Enter advancement with a REAL keyboard —
    focus order name -> server -> username -> password -> save
    button on the add-account form, no mid-form submission, and
@@ -369,7 +382,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.waitForSelector('#screen-home.active', { timeout: 10000 });
   await page.click('.home-tile[data-nav="movies"]');
   await page.waitForSelector('.tile[data-id="900"]', { timeout: 10000 });
+  /* v1.3.14: a film lands on its detail page — «شاهد الآن» plays it */
   await page.click('.tile[data-id="900"]');
+  await page.waitForSelector('#screen-detail.active', { timeout: 10000 });
+  await page.click('#detail-watch');
   await waitPlaying('/movie/u/p/900.mp4');
   await page.evaluate(() => {
     window.__mediaCalls = { play: 0, pause: 0, load: 0 };
@@ -387,7 +403,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const mini0 = await videoState();
   const calls0 = await mediaCalls();
   await page.evaluate(() => document.getElementById('pb-shrink').click());
-  await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
+  /* v1.3.14: the movie was opened from its detail page, so the
+     shrink lands back on the detail screen with the mini floating */
+  await page.waitForSelector('#screen-detail.active', { timeout: 8000 });
   const mini1 = await page.evaluate(() => {
     const v = document.querySelector('video');
     return { parent: v.parentNode.id, mini: document.getElementById('screen-player').classList.contains('mini'),
@@ -395,7 +413,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   });
   const miniS1 = await videoState();
   const calls1 = await mediaCalls();
-  assert('mini: player screen carries the mini class (floats over browse)', mini1.mini === true, mini1);
+  assert('mini: player screen carries the mini class (floats over the detail page)', mini1.mini === true, mini1);
   assert('mini: video element NEVER moved (parent is still the player screen)', mini1.parent === 'screen-player', mini1);
   assert('mini: ZERO media calls on shrink (play/pause/load)',
     JSON.stringify(calls1) === JSON.stringify(calls0), { before: calls0, after: calls1 });
@@ -403,7 +421,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await sleep(1500);
   const miniS2 = await videoState();
   assert('mini: position keeps advancing while browsing', miniS2.ct > miniS1.ct, { a: miniS1.ct, b: miniS2.ct });
-  assert('mini: browse focus is live (a tile/side-row holds focus)', /tile|side-row/.test(mini1.focusedCls), mini1.focusedCls);
+  assert('mini: origin-screen focus is live (a detail button holds focus)', /small-btn/.test(mini1.focusedCls), mini1.focusedCls);
   await page.evaluate(() => document.getElementById('mini-frame').click());
   await page.waitForSelector('#screen-player.active', { timeout: 8000 });
   const miniS3 = await videoState();
@@ -421,8 +439,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   /* ===== ITEM 4b: mini -> start another item -> fullscreen takeover ===== */
   await page.evaluate(() => document.getElementById('pb-shrink').click());
+  await page.waitForSelector('#screen-detail.active', { timeout: 8000 });
+  /* v1.3.14: the takeover now goes detail -> back -> tile -> detail
+     -> «شاهد الآن»; the mini must survive the detail stop and
+     exit on play */
+  await back();
   await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
   await page.click('.tile[data-id="901"]');
+  await page.waitForSelector('#screen-detail.active', { timeout: 10000 });
+  await page.click('#detail-watch');
   await waitPlaying('/movie/u/p/901.mp4');
   const take = await page.evaluate(() => ({
     playerActive: document.getElementById('screen-player').classList.contains('active'),
@@ -434,14 +459,19 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   /* shrink the new item, then close via remote-style focus navigation */
   await page.evaluate(() => document.getElementById('pb-shrink').click());
-  await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
-  let closeFocused = false;
+  await page.waitForSelector('#screen-detail.active', { timeout: 8000 });
+  let closeFocused = false, lastFid = '';
   for (let i = 0; i < 24 && !closeFocused; i++) {
     const fid = await page.evaluate(() => (document.querySelector('.focused') || {}).id || '');
     if (fid === 'mini-close') { closeFocused = true; break; }
     /* inside the frame's button row (RTL: grow sits right, close
-       left), walk left; everywhere else walk down toward the frame */
-    await page.keyboard.press((fid === 'mini-frame' || fid === 'mini-grow') ? 'ArrowLeft' : 'ArrowDown');
+       left), walk left; everywhere else walk down toward the
+       frame — and when Down is stuck (v1.3.14: the shrink lands
+       on the detail page, whose buttons sit at the bottom with
+       nothing below them), walk left toward the frame instead */
+    const stuck = fid === lastFid;
+    lastFid = fid;
+    await page.keyboard.press((fid === 'mini-frame' || fid === 'mini-grow' || stuck) ? 'ArrowLeft' : 'ArrowDown');
     await sleep(120);
   }
   assert('mini: إغلاق reachable by remote focus navigation', closeFocused);
@@ -466,6 +496,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     callsClose.pause > calls0.pause && callsClose.load > calls0.load, callsClose);
   /* live mini: shrink a live channel, it keeps playing */
   await back();
+  await page.waitForSelector('#screen-browse.active', { timeout: 10000 });
+  await back();
   await page.waitForSelector('#screen-home.active', { timeout: 10000 });
   await page.click('.home-tile[data-nav="live"]');
   await page.waitForSelector('.tile[data-id="1"]', { timeout: 10000 });
@@ -484,6 +516,257 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.waitForSelector('#screen-player.active', { timeout: 8000 });
   assert('mini: live grow restores the fullscreen player', true);
   await toBrowse();
+
+  /* ===== v1.3.14: home chrome — greeting, clock, expiry ===== */
+  await page.evaluate(() => location.reload());
+  await page.waitForSelector('#screen-home.active', { timeout: 20000 });
+  const homeChrome = await page.evaluate(() => {
+    const hr = new Date().getHours();
+    return {
+      greet: document.getElementById('home-greet').textContent,
+      wantGreet: hr < 12 ? 'صباح الخير' : 'مساء الخير',
+      clock: document.getElementById('home-clock').textContent,
+      date: document.getElementById('home-date').textContent,
+      expire: document.getElementById('home-expire').textContent,
+      expireShown: document.getElementById('home-expire').style.display !== 'none'
+    };
+  });
+  assert('home: greeting line shows the time-aware greeting + the account name',
+    homeChrome.greet.includes(homeChrome.wantGreet) && homeChrome.greet.includes('Fixture'), homeChrome);
+  assert('home: clock renders HH:MM', /^\d{2}:\d{2}$/.test(homeChrome.clock), homeChrome.clock);
+  assert('home: date line is filled', homeChrome.date.length > 3, homeChrome.date);
+  /* the fixture exp_date is the >=2100 lifetime sentinel */
+  assert('home: expiry line shows «تاريخ الانتهاء» with the lifetime label',
+    homeChrome.expireShown && homeChrome.expire.includes('تاريخ الانتهاء') && homeChrome.expire.includes('مدى الحياة'),
+    homeChrome.expire);
+
+  /* ===== v1.3.14: home focus graph (real geometry) ===== */
+  const focusNav = () => page.evaluate(() => {
+    const f = document.querySelector('.focused');
+    return f ? (f.getAttribute('data-nav') || f.id || '') + '|' + (f.className || '') : '';
+  });
+  assert('home focus: boot lands on the Live hero tile', (await focusNav()).startsWith('live|'), await focusNav());
+  /* the tall Live tile's center sits BELOW the stacked column's
+     top tile, so the first Up lands there; the second reaches the
+     top bar — both are legitimate spatial steps */
+  await page.keyboard.press('ArrowUp');
+  await sleep(250);
+  assert('home focus: Up from the hero moves within the home grid', /home-tile|hic-btn/.test(await focusNav()), await focusNav());
+  await page.keyboard.press('ArrowUp');
+  await sleep(250);
+  assert('home focus: a second Up reaches a top-bar icon button', /hic-btn/.test(await focusNav()), await focusNav());
+  await page.keyboard.press('ArrowDown');
+  await sleep(250);
+  assert('home focus: Down returns to the tiles/pills zone', /home-tile|home-pill/.test(await focusNav()), await focusNav());
+  /* the side column sits at the physical left in RTL, level with
+     the stacked column's bottom tile: walk Down the stack first,
+     then step Left into the pills (a direct Left from the top of
+     the stack diagonals back into the top-bar icon row instead) */
+  let pillReached = false;
+  for (let i = 0; i < 14 && !pillReached; i++) {
+    const nav = await focusNav();
+    if (/home-pill/.test(nav)) { pillReached = true; break; }
+    await page.keyboard.press(nav.startsWith('sport|') ? 'ArrowLeft' : 'ArrowDown');
+    await sleep(150);
+  }
+  assert('home focus: the side-column pills are reachable by remote', pillReached);
+
+  /* ===== v1.3.14: browse header, counts, «أضيف مؤخرًا», sort, rating ===== */
+  await page.click('.home-tile[data-nav="movies"]');
+  await page.waitForSelector('.tile[data-id="900"]', { timeout: 10000 });
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.side-row[data-view="cat"] .side-count');
+    return el && el.textContent === '4';
+  }, { timeout: 10000 }).catch(() => {});
+  const sideCounts = await page.evaluate(() => {
+    const cnt = el => (el && el.querySelector('.side-count')) ? el.querySelector('.side-count').textContent : null;
+    const recent = document.querySelector('.side-row[data-view="latest"]');
+    return {
+      brand: document.querySelector('.browse-brand').textContent,
+      all: cnt(document.querySelector('.side-row[data-view="cat"]')),
+      recent: cnt(recent),
+      recentLabel: recent.querySelector('.side-label').textContent,
+      cat: cnt(document.querySelector('.side-row[data-cat="20"]'))
+    };
+  });
+  assert('browse: header carries the «Wesal TV» brand', sideCounts.brand.includes('Wesal'), sideCounts.brand);
+  assert('browse: «الكل» count = the section total (4)', sideCounts.all === '4', sideCounts);
+  assert('browse: category row count = its items (4)', sideCounts.cat === '4', sideCounts);
+  assert('browse: recent row is «أضيف مؤخرًا» with its shown count',
+    sideCounts.recentLabel === 'أضيف مؤخرًا' && sideCounts.recent === '4', sideCounts);
+  const tileOrder = () => page.evaluate(() =>
+    Array.from(document.querySelectorAll('#browse-grid .tile')).map(el => el.getAttribute('data-id')));
+  await page.click('.side-row[data-view="latest"]');
+  await page.waitForFunction(() =>
+    document.querySelector('#browse-grid .tile') &&
+    document.querySelector('#browse-grid .tile').getAttribute('data-id') === '903',
+    { timeout: 10000 }).catch(() => {});
+  assert('browse: «أضيف مؤخرًا» orders by numeric stream id descending',
+    JSON.stringify(await tileOrder()) === JSON.stringify(['903', '902', '901', '900']), await tileOrder());
+  await page.click('.side-row[data-view="cat"][data-cat="all"]');
+  await page.waitForFunction(() =>
+    document.querySelector('#browse-grid .tile') &&
+    document.querySelector('#browse-grid .tile').getAttribute('data-id') === '900',
+    { timeout: 10000 }).catch(() => {});
+  assert('browse: default order is the server order',
+    JSON.stringify(await tileOrder()) === JSON.stringify(['900', '901', '902', '903']), await tileOrder());
+  const badge900 = await page.evaluate(() => {
+    const b = document.querySelector('.tile[data-id="900"] .rating-badge');
+    return b ? b.textContent : null;
+  });
+  assert('tile: rating badge shows on a rated movie', !!badge900 && badge900.includes('8.5'), badge900);
+  assert('tile: no rating badge without rating data',
+    await page.evaluate(() => !document.querySelector('.tile[data-id="901"] .rating-badge')));
+  await page.click('#browse-sort');
+  await page.waitForFunction(() =>
+    document.querySelector('#browse-grid .tile') &&
+    document.querySelector('#browse-grid .tile').getAttribute('data-id') === '901',
+    { timeout: 10000 }).catch(() => {});
+  assert('browse: A-Z orders by displayed title',
+    JSON.stringify(await tileOrder()) === JSON.stringify(['901', '900', '903', '902']), await tileOrder());
+  assert('browse: sort toggle shows «A-Z»', (await page.textContent('#browse-sort')).trim() === 'A-Z');
+  await page.click('#browse-sort');
+  await page.waitForFunction(() =>
+    document.querySelector('#browse-grid .tile') &&
+    document.querySelector('#browse-grid .tile').getAttribute('data-id') === '900',
+    { timeout: 10000 }).catch(() => {});
+  assert('browse: toggling back restores the server order + «افتراضي»',
+    JSON.stringify(await tileOrder()) === JSON.stringify(['900', '901', '902', '903']) &&
+    (await page.textContent('#browse-sort')).trim() === 'افتراضي', await tileOrder());
+  /* header search: typing in the browse header box opens the
+     section search carrying the typed text */
+  await page.evaluate(() => {
+    const inp = document.getElementById('browse-search');
+    inp.value = 'Twin';
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.waitForSelector('#screen-search.active', { timeout: 8000 });
+  assert('browse: header search carries the typed text into the search box',
+    await page.evaluate(() => document.getElementById('search-input').value) === 'Twin');
+  await page.waitForSelector('#search-grid .tile[data-id="902"]', { timeout: 10000 });
+  assert('browse: header search finds the twin movie', true);
+  await back();
+  await page.waitForSelector('#screen-browse.active', { timeout: 6000 }).catch(async () => {
+    await back();
+    await page.waitForSelector('#screen-browse.active', { timeout: 6000 });
+  });
+
+  /* ===== v1.3.14: VOD speed — the .m3u8 twin trial for direct files ===== */
+  await page.click('.tile[data-id="902"]');
+  await page.waitForSelector('#screen-detail.active', { timeout: 10000 });
+  await page.click('#detail-watch');
+  let vs = await waitPlaying('/movie/u/p/902.mp4');
+  assert('vod speed: the movie starts natively on the .mp4 file', vs.src.includes('/movie/u/p/902.mp4'), vs.src);
+  /* park at ~12s so the twin swap must preserve a real position */
+  await page.evaluate(() => { document.querySelector('video').currentTime = 12; });
+  await page.waitForFunction(() => document.querySelector('video').currentTime >= 11, { timeout: 8000 });
+  const vBase = await videoState();
+  const watchVod = await watchErrors();
+  await page.evaluate(() => document.getElementById('pb-speed').click());
+  assert('vod speed: the .m3u8 twin was requested', await waitHits('/movie/u/p/902.m3u8', 1, 10000));
+  vs = await waitPlaying('blob:', 20000);
+  const vt0 = Date.now();
+  for (;;) { vs = await videoState(); if (vs.rate === 1.25) break; if (Date.now() - vt0 > 12000) break; await sleep(300); }
+  await sleep(2000);
+  vs = await videoState();
+  assert('vod speed: pipeline swapped to hls.js (blob:)', vs.src.startsWith('blob:'), vs.src);
+  assert('vod speed: rate held at 1.25x on the twin', vs.rate === 1.25, vs.rate);
+  assert('vod speed: audio bytes grew past the native baseline', vs.audioBytes > vBase.audioBytes,
+    { base: vBase.audioBytes, now: vs.audioBytes });
+  assert('vod speed: position preserved across the swap (no restart to 0)', vs.ct >= 9 && vs.ct < 29.5, vs.ct);
+  assert('vod speed: still playing, error UI never appeared', !vs.paused && !(await watchVod.seen()), vs);
+  await back();
+  await page.waitForSelector('#screen-detail.active', { timeout: 8000 });
+  await back();
+  await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
+  /* twin 404s -> silent revert at 1x, failure cached */
+  await page.click('.tile[data-id="903"]');
+  await page.waitForSelector('#screen-detail.active', { timeout: 10000 });
+  await page.click('#detail-watch');
+  vs = await waitPlaying('/movie/u/p/903.mp4');
+  assert('vod speed 404: the movie starts natively on the .mp4 file', vs.src.includes('/movie/u/p/903.mp4'), vs.src);
+  const watch903 = await watchErrors();
+  await page.evaluate(() => document.getElementById('pb-speed').click());
+  assert('vod speed 404: the twin was attempted', await waitHits('/movie/u/p/903.m3u8', 1, 10000));
+  const rev903 = await waitReverted('/movie/u/p/903.mp4');
+  assert('vod speed 404: silent revert to the file at 1x, still playing', !!rev903, rev903);
+  assert('vod speed 404: error UI never appeared', !(await watch903.seen()));
+  const twinHits903 = srv.hits['/movie/u/p/903.m3u8'] || 0;
+  await page.evaluate(() => document.getElementById('pb-speed').click());
+  const toast903 = await page.waitForFunction(
+    () => (document.getElementById('player-status').textContent || '').includes('السرعة غير متاحة'),
+    null, { timeout: 6000 }).then(() => true).catch(() => false);
+  assert('vod speed 404: second press shows «السرعة غير متاحة» and does NOT retry the twin',
+    toast903 && (srv.hits['/movie/u/p/903.m3u8'] || 0) === twinHits903,
+    { toast903, hits: srv.hits['/movie/u/p/903.m3u8'] });
+  await back();
+  await page.waitForSelector('#screen-detail.active', { timeout: 8000 });
+  await back();
+  await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
+
+  /* ===== v1.3.14: detail page + continue pill (real resume position) ===== */
+  await back();
+  await page.waitForSelector('#screen-home.active', { timeout: 10000 });
+  await page.evaluate((org) => {
+    const key = org + '|u';
+    const res = {}; res[key] = { 'movies|900': { pos: 20, dur: 30 } };
+    localStorage.setItem('wesaltv_resume_v1', JSON.stringify(res));
+    const hist = {}; hist[key] = [{ kind: 'movies', id: '900', name: 'Fixture Movie', logo: '', cat: '20' }];
+    localStorage.setItem('wesaltv_history_v1', JSON.stringify(hist));
+    location.reload();
+  }, origin);
+  await page.waitForSelector('#screen-home.active', { timeout: 20000 });
+  await page.waitForSelector('#home-continue', { state: 'visible', timeout: 10000 });
+  const pillTxt = await page.textContent('#home-continue-label');
+  assert('continue pill: names the resumable movie', (pillTxt || '').includes('Fixture Movie'), pillTxt);
+  assert('continue pill: progress bar reflects 20/30 (67%)',
+    await page.evaluate(() => document.getElementById('home-continue-fill').style.width) === '67%');
+  await page.click('.home-tile[data-nav="movies"]');
+  await page.waitForSelector('.tile[data-id="900"]', { timeout: 10000 });
+  await page.click('.tile[data-id="900"]');
+  await page.waitForSelector('#screen-detail.active', { timeout: 10000 });
+  await page.waitForFunction(() => document.getElementById('detail-plot').textContent.length > 0, { timeout: 10000 });
+  const det = await page.evaluate(() => ({
+    title: document.getElementById('detail-title').textContent,
+    chips: document.getElementById('detail-chips').textContent,
+    genre: document.getElementById('detail-genre').textContent,
+    cast: document.getElementById('detail-cast').textContent,
+    watch: document.getElementById('detail-watch').style.display,
+    cont: document.getElementById('detail-continue').style.display,
+    restart: document.getElementById('detail-restart').style.display,
+    contTxt: document.getElementById('detail-continue').textContent
+  }));
+  assert('detail: title + genre/cast arrive from get_vod_info',
+    det.title === 'Fixture Movie' && det.genre === 'Drama' && det.cast.includes('Actor One'), det);
+  assert('detail: meta chips carry duration + rating + year',
+    det.chips.includes('0:30:00') && det.chips.includes('8.5') && det.chips.includes('2020'), det.chips);
+  assert('detail: resume state — continue + start-over shown, watch-now hidden',
+    det.cont !== 'none' && det.restart !== 'none' && det.watch === 'none', det);
+  assert('detail: continue names the saved position (0:20)', det.contTxt.includes('0:20'), det.contTxt);
+  await page.click('#detail-continue');
+  vs = await waitPlaying('/movie/u/p/900.mp4');
+  await page.waitForFunction(() => document.querySelector('video').currentTime >= 14, { timeout: 12000 });
+  vs = await videoState();
+  assert('detail: «أكمل المشاهدة» resumes at the saved position (~20s)', vs.ct >= 14 && vs.ct < 29.5, vs.ct);
+  await back();
+  await page.waitForSelector('#screen-detail.active', { timeout: 8000 });
+  await page.click('#detail-restart');
+  vs = await waitPlaying('/movie/u/p/900.mp4');
+  assert('detail: «ابدأ من البداية» plays from the start', vs.ct < 8, vs.ct);
+  await back();
+  await page.waitForSelector('#screen-detail.active', { timeout: 8000 });
+  const det2 = await page.evaluate(() => ({
+    watch: document.getElementById('detail-watch').style.display,
+    cont: document.getElementById('detail-continue').style.display
+  }));
+  assert('detail: after start-over the page is back to the «شاهد الآن» state',
+    det2.watch !== 'none' && det2.cont === 'none', det2);
+  await back();
+  await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
+  await back();
+  await page.waitForSelector('#screen-home.active', { timeout: 10000 });
+  assert('continue pill: gone once the resume point is wiped',
+    await page.evaluate(() => document.getElementById('home-continue').style.display === 'none'));
 
   /* ===== word pass: the English UI is untouched ===== */
   await page.evaluate(() => { localStorage.setItem('wesaltv_lang', 'en'); location.reload(); });

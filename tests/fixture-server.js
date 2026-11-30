@@ -62,8 +62,15 @@ const ITEMS = {
 const VOD_CATS = [{ category_id: '20', category_name: 'Movies' }];
 const VOD_ITEMS = {
   '20': [
-    { stream_id: 900, name: 'Fixture Movie', stream_icon: '', category_id: '20', container_extension: 'mp4' },
-    { stream_id: 901, name: 'Broken Poster Movie', stream_icon: 'ORIGIN/broken-icon.png', category_id: '20', container_extension: 'mp4' }
+    { stream_id: 900, name: 'Fixture Movie', stream_icon: '', category_id: '20', container_extension: 'mp4', rating: '8.5' },
+    { stream_id: 901, name: 'Broken Poster Movie', stream_icon: 'ORIGIN/broken-icon.png', category_id: '20', container_extension: 'mp4' },
+    /* v1.3.14: a VOD direct file whose .m3u8 TWIN EXISTS with
+       audio — a speed press must move it onto hls.js and HOLD
+       the rate with sound, position preserved */
+    { stream_id: 902, name: 'Twin Audio Movie', stream_icon: '', category_id: '20', container_extension: 'mp4', rating: '7.4' },
+    /* v1.3.14: a VOD direct file whose .m3u8 twin 404s — a speed
+       press must revert SILENTLY to the file at 1x */
+    { stream_id: 903, name: 'No Twin Movie', stream_icon: '', category_id: '20', container_extension: 'mp4' }
   ]
 };
 const SER_CATS = [{ category_id: '30', category_name: 'Series' }];
@@ -111,6 +118,13 @@ function createFixtureServer() {
       else if (action === 'get_vod_streams') body = VOD_ITEMS[cat] || [];
       else if (action === 'get_series_categories') body = SER_CATS;
       else if (action === 'get_series') body = SER_ITEMS[cat] || [];
+      /* v1.3.14: the detail page's metadata endpoint */
+      else if (action === 'get_vod_info') body = {
+        info: { name: 'Fixture Movie', plot: 'A fixture plot about a small crew chasing a lost signal across the desert.',
+                cast: 'Actor One, Actor Two', director: 'Fixture Director', genre: 'Drama',
+                duration: '0:30:00', rating: '8.5', releasedate: '2020-01-15', movie_image: '', backdrop_path: '' },
+        movie_data: { stream_id: 900, container_extension: 'mp4' }
+      };
       else body = [];
       const s = JSON.stringify(body).split('ORIGIN').join('http://' + req.headers.host);
       res.writeHead(200, { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(s) });
@@ -155,9 +169,21 @@ function createFixtureServer() {
     if (p === '/live/u/p/8.ts' || p === '/live/u/p/9.ts' || p === '/live/u/p/10.ts' || p === '/live/u/p/12.ts') {
       return sendFile(req, res, path.join(MEDIA, '1.ts'), 'video/mp4');
     }
-    if (p === '/movie/u/p/900.mp4' || p === '/movie/u/p/901.mp4') {
+    if (p === '/movie/u/p/900.mp4' || p === '/movie/u/p/901.mp4' ||
+        p === '/movie/u/p/902.mp4' || p === '/movie/u/p/903.mp4') {
       return sendFile(req, res, path.join(MEDIA, 'base.mp4'), 'video/mp4');
     }
+    /* v1.3.14: the 902 twin — a real VOD playlist (ENDLIST) over
+       the same audio-carrying segments as hls1; segments resolve
+       relative to the playlist URL, i.e. under /movie/u/p/ */
+    if (p === '/movie/u/p/902.m3u8') {
+      const pl = '#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:10\n#EXT-X-MEDIA-SEQUENCE:0\n' +
+        '#EXTINF:10.0,\nseg0.ts\n#EXTINF:10.0,\nseg1.ts\n#EXTINF:10.0,\nseg2.ts\n#EXT-X-ENDLIST\n';
+      res.writeHead(200, { 'Content-Type': 'application/vnd.apple.mpegurl', 'Content-Length': Buffer.byteLength(pl) });
+      return res.end(pl);
+    }
+    if (/^\/movie\/u\/p\/seg\d+\.ts$/.test(p)) return sendFile(req, res, path.join(MEDIA, 'hls1', path.basename(p)), 'video/mp2t');
+    if (p === '/movie/u/p/903.m3u8') { res.writeHead(404); return res.end('no twin'); }
     if (p === '/broken-icon.png') { res.writeHead(404); return res.end('no icon'); }
     if (p.startsWith('/app/')) {
       const rel = p.slice(5);

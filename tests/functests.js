@@ -56,6 +56,14 @@
    continue pill, and Back unwinds to the origin list. Plus the
    detail backdrop's two-layer portrait treatment, driven with
    stubbed natural sizes + dispatched load/error events.
+   1.3.23: the touch-viewport orientation decision reads the
+   PHYSICAL screen, not the layout shape (the WebView's wide
+   canvas deadlocked the old test — a meta stuck at width=1920
+   must heal on re-check), and the ORIENTATION LOCK: the
+   Settings row exists only in touch mode, boot hands the
+   persisted choice to the mocked WesalAndroid bridge, and
+   clicking cycles auto/landscape/portrait through storage +
+   bridge + row value. The TV boot must show NO row.
    Boots the REAL app (index.html + portraits.js + logos.js + app.js
    inlined) against a fake Xtream server (stubbed XMLHttpRequest)
    and drives it the way the owner does: home tiles, sidebar rows,
@@ -1761,6 +1769,93 @@ function back() {
   assert('v1.3.17: the blur net still re-asserts focus in TV (non-touch) mode',
     $('add-user').classList.contains('focused'));
   toHomeSync();
+
+  /* ---------- v1.3.23: ORIENTATION LOCK — the TV side ----------
+     the row must NOT exist where the bridge cannot: the TV boot
+     renders Settings > General with NO orient row */
+  document.querySelector('.hic-btn[data-nav="settings"]').click();
+  assert('v1.3.23: TV settings has NO orientation row (touch-only feature)',
+    !document.querySelector('.set-opt[data-act="orient"]'));
+  document.querySelector('#screen-settings .back-btn').click();
+  assert('v1.3.23: back from TV settings lands home', active() === 'screen-home', active());
+
+  /* ---------- v1.3.23: touch boot with the native bridge ----------
+     Android UA + a mocked window.WesalAndroid + a POISONED layout
+     shape (innerWidth 1920 x innerHeight 890 — the WebView's
+     non-aspect-preserved wide canvas that deadlocked the 1.3.19
+     inner-dims test) against a PORTRAIT physical screen
+     (400x890): the viewport decision must follow the SCREEN, and
+     a meta forced stuck at width=1920 must heal on the next
+     re-check. The persisted lock (portrait) must reach the
+     bridge at boot, and the Settings row must cycle it. */
+  const bridgeCalls = [];
+  const dom3 = new JSDOM(html, {
+    url: 'http://fixture.local/',
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    beforeParse(window) {
+      Object.defineProperty(window.navigator, 'userAgent', {
+        value: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36'
+      });
+      Object.defineProperty(window, 'screen', { value: { width: 400, height: 890 }, configurable: true });
+      Object.defineProperty(window, 'innerWidth', { value: 1920, configurable: true });
+      Object.defineProperty(window, 'innerHeight', { value: 890, configurable: true });
+      window.WesalAndroid = { setOrientation(m) { bridgeCalls.push(m); } };
+      window.XMLHttpRequest = class {
+        open(m, url) { this.url = url; }
+        setRequestHeader() {}
+        send() {
+          const self = this;
+          setTimeout(() => {
+            const r = route(self.url || '');
+            self.readyState = 4; self.status = r.status; self.responseText = r.body;
+            if (self.onreadystatechange) self.onreadystatechange();
+          }, 0);
+        }
+      };
+      window.localStorage.setItem('wesaltv_session_v1',
+        JSON.stringify({ server: 'http://fixture.local', username: 'u', password: 'p', name: 'Fixture' }));
+      window.localStorage.setItem('wesal_accounts',
+        JSON.stringify([{ name: 'Fixture', server: 'http://fixture.local', user: 'u', pass: 'p' }]));
+      window.localStorage.setItem('wesaltv_orient', 'portrait');
+    }
+  });
+  const w3 = dom3.window, d3 = w3.document;
+  const $3 = id => d3.getElementById(id);
+  await waitFor(() => $3('screen-home').classList.contains('active'), 6000, 'orient boot to home');
+  assert('v1.3.23: touch boot with bridge reaches home, touch class on',
+    d3.documentElement.classList.contains('touch'));
+  assert('v1.3.23: boot hands the persisted lock (portrait) to the bridge',
+    bridgeCalls.length >= 1 && bridgeCalls[0] === 'portrait', JSON.stringify(bridgeCalls));
+  const meta3 = () => d3.querySelector('meta[name="viewport"]').getAttribute('content');
+  assert('v1.3.23: viewport follows the physical screen (portrait), NOT the poisoned layout shape',
+    meta3() === 'width=device-width, initial-scale=1', meta3());
+  /* force the reported on-device state: the meta stuck at the TV
+     canvas — the next re-check (resize) must heal it */
+  d3.querySelector('meta[name="viewport"]').setAttribute('content', 'width=1920');
+  w3.dispatchEvent(new w3.Event('resize'));
+  assert('v1.3.23: a meta stuck at width=1920 HEALS on re-check (no session-long deadlock)',
+    meta3() === 'width=device-width, initial-scale=1', meta3());
+  d3.querySelector('.hic-btn[data-nav="settings"]').click();
+  await waitFor(() => $3('screen-settings').classList.contains('active'), 6000, 'orient settings open');
+  const orow = () => d3.querySelector('.set-opt[data-act="orient"]');
+  assert('v1.3.23: touch settings SHOWS the orientation row', !!orow());
+  assert('v1.3.23: the row shows the persisted value (رأسي)',
+    orow() && orow().querySelector('.opt-val').textContent === 'رأسي',
+    orow() && orow().querySelector('.opt-val').textContent);
+  orow().click();
+  assert('v1.3.23: click cycles portrait -> auto (storage + bridge + row value)',
+    w3.localStorage.getItem('wesaltv_orient') === 'auto' &&
+    bridgeCalls[bridgeCalls.length - 1] === 'auto' &&
+    orow().querySelector('.opt-val').textContent === 'تلقائي',
+    JSON.stringify(bridgeCalls));
+  orow().click();
+  assert('v1.3.23: click cycles auto -> landscape (storage + bridge + row value)',
+    w3.localStorage.getItem('wesaltv_orient') === 'landscape' &&
+    bridgeCalls[bridgeCalls.length - 1] === 'landscape' &&
+    orow().querySelector('.opt-val').textContent === 'أفقي',
+    JSON.stringify(bridgeCalls));
+  dom3.window.close();
 
   console.log('\nFUNCTESTS: ' + passed + ' passed, ' + failed + ' failed');
   window.close();

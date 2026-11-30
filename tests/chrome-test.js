@@ -1,4 +1,17 @@
 /* Wesal TV v1.3.19 — real-Chrome suite (Chrome-for-Testing).
+   v1.3.23 adds: PORTRAIT ACCOUNTS with the real meta machinery —
+   a no-session context boots straight to the accounts screen
+   (the owner's phone photo): meta device-width, no overflow,
+   caption under the QR, both rows full-width and stacked, the
+   add button landed on-screen (the screen USED, not crammed
+   into a top strip), the add form from that path, and the edit
+   form in portrait via settings > account > edit.
+   v1.3.23 (addendum) adds: the detail backdrop FILL STRENGTH —
+   904's fill box covers the full screen at computed opacity
+   >= 0.8 with a light 10–14px blur, the portrait shade is the
+   lightened text-plateau + veil (the wide 905 shade keeps the
+   heavy 0.88 veil), and the title/plot rects are locked to
+   their 1.3.22 values (the change is paint-only).
    v1.3.22 adds: SEASONS FIRST — a series tile lands on its
    episodes screen directly (single-season 950 straight to its
    episodes; two-season 953 on the seasons list, season -> its
@@ -1619,6 +1632,49 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   assert('backdrop: the fill layer shows the SAME image, cover-fit and blurred, under the shade',
     bdP.sameSrc && bdP.fillDisp !== 'none' && bdP.fillFit === 'cover' && /blur/.test(bdP.filter),
     JSON.stringify(bdP));
+  /* v1.3.23 (addendum): the fill must READ as the picture, edge
+     to edge — the owner rejected the 1.3.22 look (the fill at
+     opacity 0.5 under the 0.55–0.88 veil read as empty dark
+     space around the poster). The fill box covers the full
+     screen, its computed opacity is >= 0.8, its blur is light
+     (10–14px), and the portrait shade is the lightened two-layer
+     one (text-side plateau + light veil — NOT the old 0.88
+     veil). The change is paint-only: the title/plot rects are
+     locked to the values measured on the shipped 1.3.22 code. */
+  const bdP2 = await page.evaluate(() => {
+    const fill = document.getElementById('detail-backdrop-fill');
+    const fr = fill.getBoundingClientRect();
+    const cf = getComputedStyle(fill);
+    const m = /blur\(([0-9.]+)px\)/.exec(cf.filter || '');
+    const R = (id) => {
+      const r = document.getElementById(id).getBoundingClientRect();
+      return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) };
+    };
+    return {
+      iw: window.innerWidth, ih: window.innerHeight,
+      fx: Math.round(fr.x), fy: Math.round(fr.y),
+      fright: Math.round(fr.right), fbottom: Math.round(fr.bottom),
+      fop: parseFloat(cf.opacity), blur: m ? parseFloat(m[1]) : -1,
+      shadeBg: getComputedStyle(document.querySelector('.detail-shade')).backgroundImage,
+      title: R('detail-title'), plot: R('detail-plot')
+    };
+  });
+  assert('backdrop v1.3.23: the fill box covers the FULL screen (edge to edge, incl. its scale bleed)',
+    bdP2.fx <= 0 && bdP2.fy <= 0 && bdP2.fright >= bdP2.iw && bdP2.fbottom >= bdP2.ih,
+    JSON.stringify(bdP2));
+  assert('backdrop v1.3.23: the fill paints at near-full strength (computed opacity >= 0.8)',
+    bdP2.fop >= 0.8, JSON.stringify(bdP2));
+  assert('backdrop v1.3.23: the fill blur is light (10–14px — the picture itself, softly out of focus)',
+    bdP2.blur >= 10 && bdP2.blur <= 14, JSON.stringify(bdP2));
+  assert('backdrop v1.3.23: the portrait shade is the lightened plateau + veil (no 0.88 heavy veil)',
+    bdP2.shadeBg.indexOf('rgba(11, 18, 32, 0.42)') !== -1 && bdP2.shadeBg.indexOf('0.88') === -1,
+    bdP2.shadeBg);
+  const nearRect = (a, b) => Math.abs(a.x - b.x) <= 2 && Math.abs(a.y - b.y) <= 2 &&
+    Math.abs(a.w - b.w) <= 2 && Math.abs(a.h - b.h) <= 2;
+  assert('backdrop v1.3.23: title/plot geometry is UNCHANGED from 1.3.22 (paint-only change)',
+    nearRect(bdP2.title, { x: 72, y: 139, w: 772, h: 68 }) &&
+    nearRect(bdP2.plot, { x: 72, y: 466, w: 772, h: 95 }),
+    JSON.stringify(bdP2));
   await back();
   await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
   await page.click('.tile[data-id="905"]');
@@ -1631,10 +1687,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const bd = document.getElementById('detail-backdrop');
     const fill = document.getElementById('detail-backdrop-fill');
     return { fit: getComputedStyle(bd).objectFit, portrait: bd.classList.contains('is-portrait'),
-             fillDisp: fill.style.display };
+             fillDisp: fill.style.display,
+             shadeBg: getComputedStyle(document.querySelector('.detail-shade')).backgroundImage };
   });
   assert('backdrop: a genuine WIDE backdrop keeps the single COVER layer — no portrait treatment, fill hidden',
     bdW.fit === 'cover' && !bdW.portrait && bdW.fillDisp === 'none', JSON.stringify(bdW));
+  assert('backdrop v1.3.23: the WIDE shade is unchanged (the heavy 0.55/0.88 veil stays)',
+    bdW.shadeBg.indexOf('rgba(11, 18, 32, 0.88)') !== -1, bdW.shadeBg);
   await back();
   await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
   await page.click('.tile[data-id="901"]');
@@ -2045,7 +2104,107 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await rp.keyboard.type('portraituser');
   assert('portrait form: typed text LANDS in the username field',
     await rp.evaluate(() => document.getElementById('add-user').value) === 'portraituser');
+  /* v1.3.23 (item 1): the EDIT form in portrait gets the same
+     scrutiny — reached the real way (settings > account > edit) */
+  await rp.evaluate(() => location.reload());
+  await rp.waitForSelector('#screen-home.active', { timeout: 20000 });
+  await rp.tap('.hic-btn[data-nav="settings"]');
+  await rp.waitForSelector('#screen-settings.active', { timeout: 10000 });
+  await rp.tap('.side-row[data-sec="account"]');
+  await rp.tap('.set-opt[data-act="edit-creds"]');
+  await rp.waitForSelector('#screen-edit-account.active', { timeout: 10000 });
+  const pEdit = await rp.evaluate(() => {
+    const out = { iw: window.innerWidth, ih: window.innerHeight,
+      sw: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) };
+    ['edit-server', 'edit-user', 'edit-pass', 'edit-save-btn'].forEach(id => {
+      const r = document.getElementById(id).getBoundingClientRect();
+      out[id] = { w: Math.round(r.width), h: Math.round(r.height), x: Math.round(r.x), r: Math.round(r.x + r.width), bt: Math.round(r.y + r.height) };
+    });
+    return out;
+  });
+  assert('portrait edit form: no horizontal overflow; every field inside the viewport and the save button on-screen',
+    pEdit.sw <= pEdit.iw &&
+    ['edit-server', 'edit-user', 'edit-pass', 'edit-save-btn'].every(id =>
+      pEdit[id].w > 0 && pEdit[id].h > 0 && pEdit[id].x >= -1 && pEdit[id].r <= pEdit.iw + 1) &&
+    pEdit['edit-save-btn'].bt <= pEdit.ih + 2, pEdit);
   await rctx.close();
+
+  /* ===== v1.3.23 (item 1): PORTRAIT ACCOUNTS — the owner's photo =====
+     No session: the app boots STRAIGHT to the accounts screen,
+     exactly his phone. With the real meta machinery active
+     (head rewrite + applyTouchViewport), every element must be
+     in flow across the whole screen height — nothing crammed
+     into a top strip, the caption under the QR, both account
+     rows full-width, the add button on-screen. */
+  const actx = await browser.newContext({
+    viewport: { width: 400, height: 890 }, deviceScaleFactor: 2,
+    isMobile: true, hasTouch: true, userAgent: PHONE_UA
+  });
+  const ap = await actx.newPage();
+  ap.on('pageerror', e => console.log('  [accounts pageerror] ' + e.message));
+  await ap.addInitScript(() => {
+    try { localStorage.setItem('wesal_accounts', JSON.stringify([
+      { name: 'Wesal TV', server: 'https://tv.wesaltv.workers.dev', user: '246810', pass: 'x' },
+      { name: 'show plus', server: 'http://pic.ibb-pic.uk', user: 'u2', pass: 'y' }
+    ])); } catch (e) {}
+  });
+  await ap.goto(origin + '/app/index.html');
+  await ap.waitForSelector('#screen-accounts.active', { timeout: 20000 });
+  const pAcc = await ap.evaluate(async () => {
+    await new Promise(r => setTimeout(r, 220));
+    const R = (sel) => { const el = document.querySelector(sel); if (!el) return null;
+      const b = el.getBoundingClientRect();
+      return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height),
+               r: Math.round(b.x + b.width), bt: Math.round(b.y + b.height) }; };
+    return {
+      meta: document.querySelector('meta[name="viewport"]').getAttribute('content'),
+      iw: window.innerWidth, ih: window.innerHeight,
+      sw: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+      touch: document.documentElement.classList.contains('touch'),
+      back: R('#accounts-back'), logo: R('.accounts-head .logo-text'),
+      qr: R('#screen-accounts .qr-img'), cap: R('#screen-accounts .qr-caption'),
+      rows: Array.from(document.querySelectorAll('#accounts-list .acc-row')).map(el => {
+        const b = el.getBoundingClientRect();
+        return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), r: Math.round(b.x + b.width), bt: Math.round(b.y + b.height) };
+      }),
+      err: R('#accounts-error'), add: R('#add-account-btn')
+    };
+  });
+  assert('portrait accounts: meta is device-width and touch mode is on',
+    pAcc.meta === 'width=device-width, initial-scale=1' && pAcc.touch === true, pAcc.meta);
+  assert('portrait accounts: NO horizontal overflow', pAcc.sw <= pAcc.iw, pAcc);
+  assert('portrait accounts: back, logo, QR, error and add button all have boxes inside the viewport width',
+    [pAcc.back, pAcc.logo, pAcc.qr, pAcc.err, pAcc.add].every(t =>
+      t && t.w > 0 && t.h > 0 && t.x >= -1 && t.r <= pAcc.iw + 1), pAcc);
+  assert('portrait accounts: the QR caption sits UNDER the code (not beside it)',
+    pAcc.cap && pAcc.qr && pAcc.cap.y >= pAcc.qr.bt - 2 &&
+    pAcc.cap.x < pAcc.qr.r && pAcc.cap.r > pAcc.qr.x, { cap: pAcc.cap, qr: pAcc.qr });
+  assert('portrait accounts: both saved rows render full-width, stacked',
+    pAcc.rows.length === 2 &&
+    pAcc.rows.every(t => t.w >= pAcc.iw - 40 && t.x >= -1 && t.r <= pAcc.iw + 1) &&
+    pAcc.rows[1].y > pAcc.rows[0].y + 40, pAcc.rows);
+  assert('portrait accounts: the screen is USED, not crammed — rows and the add button reach down the screen and land on it',
+    pAcc.rows.every(t => t.bt <= pAcc.ih + 2) &&
+    pAcc.add.bt <= pAcc.ih + 2 && pAcc.add.bt > pAcc.ih * 0.55,
+    { rows: pAcc.rows, add: pAcc.add, ih: pAcc.ih });
+  /* and the add form from here, the owner's actual path */
+  await ap.tap('#add-account-btn');
+  await ap.waitForSelector('#screen-add-account.active', { timeout: 10000 });
+  const pAdd = await ap.evaluate(() => {
+    const out = { iw: window.innerWidth, ih: window.innerHeight,
+      sw: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) };
+    ['add-name', 'add-server', 'add-user', 'add-pass', 'add-save-btn'].forEach(id => {
+      const r = document.getElementById(id).getBoundingClientRect();
+      out[id] = { w: Math.round(r.width), h: Math.round(r.height), x: Math.round(r.x), r: Math.round(r.x + r.width), bt: Math.round(r.y + r.height) };
+    });
+    return out;
+  });
+  assert('portrait accounts->add form: no overflow; fields inside the viewport, save on-screen',
+    pAdd.sw <= pAdd.iw &&
+    ['add-name', 'add-server', 'add-user', 'add-pass', 'add-save-btn'].every(id =>
+      pAdd[id].w > 0 && pAdd[id].h > 0 && pAdd[id].x >= -1 && pAdd[id].r <= pAdd.iw + 1) &&
+    pAdd['add-save-btn'].bt <= pAdd.ih + 2, pAdd);
+  await actx.close();
   /* the desktop/TV context is untouched: meta unchanged, panel absolute */
   const tvMeta = await page.evaluate(() => ({
     meta: document.querySelector('meta[name="viewport"]').getAttribute('content'),

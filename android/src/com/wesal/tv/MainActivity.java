@@ -2,12 +2,15 @@ package com.wesal.tv;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -47,9 +50,48 @@ public class MainActivity extends Activity {
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
 
+    /* v1.3.23: the page's «اتجاه الشاشة» (screen orientation)
+       setting — auto / landscape / portrait — persisted natively
+       so the lock is applied in onCreate, before the page loads,
+       and survives restarts. Default auto = the manifest's
+       fullSensor behavior (the activity follows the phone). */
+    private static final String PREFS_NAME = "wesaltv";
+    private static final String PREF_ORIENT = "orient";
+
+    private int orientationConstant(String mode) {
+        if ("landscape".equals(mode)) return ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
+        if ("portrait".equals(mode)) return ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT;
+        return ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR;
+    }
+
+    private void applySavedOrientation() {
+        SharedPreferences p = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        setRequestedOrientation(orientationConstant(p.getString(PREF_ORIENT, "auto")));
+    }
+
+    /** The page-facing bridge (window.WesalAndroid). The page
+     *  calls setOrientation('auto'|'landscape'|'portrait') on boot
+     *  (with its persisted choice) and on every change in Settings;
+     *  unknown values degrade to auto. */
+    public class WesalAndroidBridge {
+        @JavascriptInterface
+        public void setOrientation(final String mode) {
+            final String m = ("landscape".equals(mode) || "portrait".equals(mode)) ? mode : "auto";
+            getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit().putString(PREF_ORIENT, m).apply();
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    setRequestedOrientation(orientationConstant(m));
+                }
+            });
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        /* v1.3.23: the saved orientation lock goes on BEFORE the
+           page loads, so a locked app never flashes the other way */
+        applySavedOrientation();
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         FrameLayout root = new FrameLayout(this);
@@ -155,6 +197,9 @@ public class MainActivity extends Activity {
                 hideCustomView();
             }
         });
+
+        /* v1.3.23: expose window.WesalAndroid (orientation lock) */
+        webView.addJavascriptInterface(new WesalAndroidBridge(), "WesalAndroid");
 
         webView.requestFocus();
         webView.loadUrl("file:///android_asset/index.html");

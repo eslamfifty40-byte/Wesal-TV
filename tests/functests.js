@@ -14,7 +14,15 @@
    the section picker behind the favorites/history pills, the
    continue-watching pill (presence/absence, label, progress,
    direct play), sidebar counts, «أضيف مؤخرًا» ordering, the
-   A-Z sort toggle, header search, and the rating badge).
+   A-Z sort toggle, header search, and the rating badge;
+   1.3.15: hero tiles carry the bundled tile art, the QR tile is
+   light with a never-blank fallback, the favorites/history home
+   pills are GONE (sections keep their own), the continue pill
+   picks the newest resume TIMESTAMP, the detail page gains a
+   backdrop + a contained text column + duration from
+   duration_secs (a decoy string must lose), and the resume pair
+   is proven end-to-end through the player's real write path
+   (stubbed media clock), for a movie and for a series episode).
    Boots the REAL app (index.html + portraits.js + logos.js + app.js
    inlined) against a fake Xtream server (stubbed XMLHttpRequest)
    and drives it the way the owner does: home tiles, sidebar rows,
@@ -72,6 +80,7 @@ function route(url) {
   const params = new URLSearchParams(q);
   const action = params.get('action');
   const cat = params.get('category_id');
+  const vodId = params.get('vod_id');
   let body;
   if (!action) body = { user_info: { auth: 1, status: 'Active', exp_date: '1893541200' }, server_info: {} };
   /* v1.3.14: exp_date = 2030-01-01 13:00 UTC — a REAL date (not
@@ -83,16 +92,22 @@ function route(url) {
   else if (action === 'get_vod_streams') body = VOD_ITEMS;
   else if (action === 'get_series_categories') body = SER_CATS;
   else if (action === 'get_series') body = SER_ITEMS;
-  /* v1.3.14: the detail page's metadata endpoints */
+  /* v1.3.14: the detail page's metadata endpoints.
+     v1.3.15: duration_secs (6300) is the REAL length; the duration
+     string is a decoy ('0:19:03') that must never reach a chip.
+     602's info carries a poster image so the detail backdrop's
+     poster fallback is exercised; the series info carries a real
+     backdrop_path so the server backdrop wins there. */
   else if (action === 'get_vod_info') body = {
     info: { name: 'Some Movie', plot: 'قصة الفيلم التجريبية عن بطل يبحث عن كنز قديم', cast: 'ممثل أول، ممثل ثان',
-            director: 'مخرج تجريبي', genre: 'دراما', duration: '1:45:00', rating: '9.1',
-            releasedate: '2021-05-04', movie_image: '', backdrop_path: '' },
+            director: 'مخرج تجريبي', genre: 'دراما', duration: '0:19:03', duration_secs: 6300, rating: '9.1',
+            releasedate: '2021-05-04',
+            movie_image: vodId === '602' ? 'http://img.example/movie602.jpg' : '', backdrop_path: '' },
     movie_data: { stream_id: 601, container_extension: 'mp4' }
   };
   else if (action === 'get_series_info') body = {
     info: { name: 'Some Series', cover: '', plot: 'قصة المسلسل التجريبية', cast: 'ممثل أول',
-            genre: 'دراما', rating: '8.0', releaseDate: '2019-03-01', backdrop_path: [] },
+            genre: 'دراما', rating: '8.0', releaseDate: '2019-03-01', backdrop_path: ['http://img.example/bd701.jpg'] },
     episodes: { '1': [{ id: 801, title: 'الحلقة الأولى', episode_num: 1, container_extension: 'mp4', info: {} }] },
     seasons: [{ season_number: 1, name: 'Season 1', episode_count: 1, cover: '' }]
   };
@@ -519,8 +534,34 @@ function back() {
   assert('home: QR tile with the scan-to-download caption',
     !!document.querySelector('.home-qr .qr-img') &&
     document.querySelector('.home-qr .qr-caption').textContent === 'امسح الرمز لتحميل التطبيق');
-  assert('home: every home control is a focus stop (4 icons + 4 tiles + 2 pills + continue)',
-    document.querySelectorAll('#screen-home .focusable').length >= 11,
+  /* v1.3.15 (item 1): the hero tiles carry the bundled art */
+  const artSrcs = Array.from(document.querySelectorAll('.home-tile .ht-art')).map(i => i.getAttribute('src'));
+  assert('home: hero tiles use the bundled tile art (live/movies/series/sport)',
+    JSON.stringify(artSrcs) === JSON.stringify(['tiles/tile-live.jpg', 'tiles/tile-movies.jpg', 'tiles/tile-series.jpg', 'tiles/tile-sport.jpg']),
+    artSrcs.join(','));
+  /* v1.3.15 (item 2): the QR tile is LIGHT and never blank — if
+     the image is dead (jsdom never loads it, so the boot check
+     or this forced call applies the fallback), the short link
+     shows in its place */
+  const qrImg = document.querySelector('.home-qr .qr-img');
+  const qrFb = document.querySelector('.home-qr .qr-fallback');
+  /* jsdom does not expand the background shorthand into a
+     computed color — assert the stylesheet rule here; the
+     Chrome suite asserts the real computed color */
+  const cssTxt = fs.readFileSync(path.join(__dirname, '..', 'app', 'style.css'), 'utf8');
+  assert('home: QR tile is LIGHT in the stylesheet (#eef2f9 plate, white QR well)',
+    /\.home-qr\s*\{[^}]*background:\s*#eef2f9/.test(cssTxt) &&
+    /\.home-qr \.qr-img\s*\{[^}]*background:\s*#fff/.test(cssTxt));
+  if (qrFb.style.display !== 'flex') window.qrImgErr(qrImg);
+  assert('home: QR image failure swaps in the short-link fallback (tile never blank)',
+    qrImg.style.display === 'none' && qrFb.style.display === 'flex' && qrFb.textContent.includes('is.gd/wesaltv'),
+    qrFb.textContent);
+  /* v1.3.15 (item 3): the favorites/history home pills are GONE */
+  assert('home: no «المفضلة» / «المشاهدة الأخيرة» pills and no section picker on home',
+    !document.getElementById('home-favs-pill') && !document.getElementById('home-hist-pill') &&
+    !document.getElementById('pick-dialog'));
+  assert('home: every home control is a focus stop (4 icons + 4 tiles + continue pill)',
+    document.querySelectorAll('#screen-home .focusable').length >= 9,
     document.querySelectorAll('#screen-home .focusable').length);
   /* greeting by hour — mock the clock; «تحديث» refreshes it */
   const RealDate = window.Date;
@@ -567,23 +608,82 @@ function back() {
   back();
   await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home after continue');
 
-  /* ---------- v1.3.14: section picker behind the pills ---------- */
-  $('home-favs-pill').click();
-  await waitFor(() => $('pick-dialog').classList.contains('open'), 3000, 'picker opens');
-  assert('picker: dialog offers the four sections', document.querySelectorAll('.pick-opt').length === 4);
-  document.querySelector('.pick-opt[data-sec="movies"]').click();
-  await waitFor(() => $('screen-browse').classList.contains('active'), 6000, 'picker opens movies browse');
-  await waitFor(() => document.querySelector('.side-row[data-view="favs"].selected'), 6000, 'movies favs view selected');
-  assert('picker: choosing أفلام opens the MOVIES favorites view', true);
+  /* ---------- v1.3.15 (item 4): the pill follows the SAVE
+     TIMESTAMP — newest save wins across movies AND episodes.
+     History order deliberately disagrees with save order. --- */
+  const awayBack = async label => {
+    document.querySelector('.home-tile[data-nav="live"]').click();
+    await waitFor(() => $('screen-browse').classList.contains('active'), 6000, 'away ' + label);
+    back();
+    await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home ' + label);
+  };
+  const res2 = {}; res2[ACCOUNT_KEY] = {
+    'movies|602': { pos: 300, dur: 1200, ts: 1000 },
+    'movies|601': { pos: 600, dur: 1200, ts: 2000 }
+  };
+  window.localStorage.setItem('wesaltv_resume_v1', JSON.stringify(res2));
+  const hist2 = {}; hist2[ACCOUNT_KEY] = [
+    { kind: 'movies', id: '602', name: 'Max Kids Movie', logo: '', cat: '20' },
+    { kind: 'movies', id: '601', name: 'Some Movie', logo: '', cat: '20' }
+  ];
+  window.localStorage.setItem('wesaltv_history_v1', JSON.stringify(hist2));
+  await awayBack('ts order 1');
+  assert('pill: newest SAVE wins over history order (601 saved after 602)',
+    $('home-continue-label').textContent === 'أكمل المشاهدة: Some Movie', $('home-continue-label').textContent);
+  res2[ACCOUNT_KEY]['movies|601'].ts = 500;
+  window.localStorage.setItem('wesaltv_resume_v1', JSON.stringify(res2));
+  await awayBack('ts order 2');
+  assert('pill: after 602 is saved again it replaces 601',
+    $('home-continue-label').textContent === 'أكمل المشاهدة: Max Kids Movie', $('home-continue-label').textContent);
+  /* owner addendum: an EPISODE saved last beats every movie, is
+     named «Series — Episode», and resumes that exact episode */
+  res2[ACCOUNT_KEY]['episode|801'] = { pos: 700, dur: 1500, ts: 3000 };
+  window.localStorage.setItem('wesaltv_resume_v1', JSON.stringify(res2));
+  const hist3 = {}; hist3[ACCOUNT_KEY] = [
+    { kind: 'episode', id: '801', name: 'Some Series — الحلقة الأولى', logo: '', cat: '30',
+      url: 'http://fixture.local/series/u/p/801.mp4', type: 'mp4' }
+  ].concat(hist2[ACCOUNT_KEY]);
+  window.localStorage.setItem('wesaltv_history_v1', JSON.stringify(hist3));
+  await awayBack('episode newest');
+  assert('pill: a newer EPISODE save wins and is named «Series — Episode»',
+    $('home-continue-label').textContent === 'أكمل المشاهدة: Some Series — الحلقة الأولى',
+    $('home-continue-label').textContent);
+  $('home-continue').click();
+  await waitFor(() => $('screen-player').classList.contains('active'), 6000, 'pill resumes the episode');
+  const epSrc = document.querySelector('video').getAttribute('src') || '';
+  assert('pill: clicking resumes that exact episode', epSrc.includes('/series/u/p/801'), epSrc);
   back();
-  await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home after picker');
-  $('home-hist-pill').click();
-  await waitFor(() => $('pick-dialog').classList.contains('open'), 3000, 'picker opens 2');
-  document.querySelector('.pick-opt[data-sec="live"]').click();
-  await waitFor(() => tileById('501'), 6000, 'live history via picker');
-  assert('picker: Live history shows the news entry, not the movie', !!tileById('501') && !tileById('601'));
+  await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home after episode pill');
+  /* restore the single-movie seed the detail section relies on */
+  window.localStorage.setItem('wesaltv_resume_v1', JSON.stringify(resStore));
+  window.localStorage.setItem('wesaltv_history_v1', JSON.stringify(histStore));
+  await awayBack('restore seed');
+  assert('pill: seed restored for the detail section',
+    $('home-continue-label').textContent === 'أكمل المشاهدة: Some Movie', $('home-continue-label').textContent);
+
+  /* ---------- v1.3.15 (item 3): NO home pills, NO picker —
+     favorites and history live inside their sections -------- */
+  assert('home: favorites/history pills stay removed',
+    !$('home-favs-pill') && !$('home-hist-pill') && !$('pick-dialog'));
+  document.querySelector('.home-tile[data-nav="live"]').click();
+  await waitFor(() => tileById('501'), 6000, 'live browse for in-section views');
+  /* self-contained: favorite 503 from the catalog view first */
+  document.querySelector('.side-row[data-view="cat"][data-cat="all"]').click();
+  await waitFor(() => tileById('503'), 6000, 'catalog view for the fav toggle');
+  tileById('503').querySelector('.fav-heart').click();
+  assert('sections: hearting 503 files it under the live section favorites',
+    store('wesaltv_favs_v1').some(e => e.kind === 'live' && String(e.id) === '503'));
+  sideRow('favs').click();
+  await waitFor(() => document.querySelector('.side-row[data-view="favs"].selected'), 6000, 'live favs view selected');
+  assert('sections: favorites view works INSIDE the live section (503 there, the movie is not)',
+    !!tileById('503') && !tileById('601'));
+  tileById('503').querySelector('.fav-heart').click();   /* cleanup: un-heart it again */
+  sideRow('history').click();
+  await waitFor(() => tileById('501'), 6000, 'live history view');
+  assert('sections: history view works INSIDE the live section (news entry, not the movie)',
+    !!tileById('501') && !tileById('601'));
   back();
-  await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home after picker 2');
+  await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home after in-section views');
 
   /* ---------- v1.3.14: sidebar counts + «أضيف مؤخرًا» ---------- */
   document.querySelector('.home-tile[data-nav="live"]').click();
@@ -671,6 +771,15 @@ function back() {
   const chipsTxt = $('detail-chips').textContent;
   assert('detail: meta chips carry duration + rating + year',
     chipsTxt.includes('1:45:00') && chipsTxt.includes('9.1') && chipsTxt.includes('2021'), chipsTxt);
+  /* v1.3.15 (item 5c): the duration chip is duration_secs
+     (6300 -> 1:45:00) — NEVER the decoy string the server also
+     sent, and NEVER the saved position (600s = 10:00) */
+  assert('detail: chips never show the decoy duration string or the saved position',
+    !chipsTxt.includes('0:19:03') && !chipsTxt.includes('10:00'), chipsTxt);
+  /* v1.3.15 (item 5a): 601 has no backdrop and no poster image,
+     so the backdrop layer stays hidden (designed tile instead) */
+  assert('detail: no backdrop/poster image -> the backdrop layer stays hidden',
+    $('detail-backdrop').style.display === 'none');
   assert('detail: poster card present (image or the designed name tile)',
     $('detail-poster').style.display !== 'none' || $('detail-poster-nt').style.display !== 'none');
   assert('detail: resume state shows «أكمل المشاهدة» + «ابدأ من البداية», «شاهد الآن» hidden',
@@ -700,12 +809,65 @@ function back() {
   assert('detail: fresh movie shows «شاهد الآن» and no resume pair',
     $('detail-watch').style.display !== 'none' && $('detail-continue').style.display === 'none' &&
     $('detail-restart').style.display === 'none');
+  /* v1.3.15 (item 5a): the server sent NO backdrop for 602, so
+     the backdrop falls back to the item's poster image */
+  await waitFor(() => $('detail-backdrop').getAttribute('src') === 'http://img.example/movie602.jpg',
+    6000, 'backdrop falls back to the poster');
+  assert('detail: backdrop falls back to the poster image when the server sends none',
+    $('detail-backdrop').style.display !== 'none');
   $('detail-watch').click();
   await waitFor(() => $('screen-player').classList.contains('active'), 6000, 'watch-now plays');
   back();
   await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'back to detail 2');
   back();
   await waitFor(() => $('screen-browse').classList.contains('active'), 6000, 'back to browse 2');
+
+  /* ---------- v1.3.15 (item 5d): the resume pair, proven through
+     the player's REAL write path — nothing is seeded for 602.
+     The media clock is stubbed on the element; exiting must
+     stamp a real entry (pos + ts), reopening must show the
+     pair, «أكمل المشاهدة» resumes, «ابدأ من البداية» wipes. - */
+  tileById('602').click();
+  await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'e2e: fresh 602 detail');
+  assert('e2e: 602 opens fresh («شاهد الآن» only)',
+    $('detail-watch').style.display !== 'none' && $('detail-continue').style.display === 'none');
+  $('detail-watch').click();
+  await waitFor(() => $('screen-player').classList.contains('active'), 6000, 'e2e: 602 plays');
+  const mvid = document.querySelector('video');
+  let fakeT = 500;
+  Object.defineProperty(vid, 'currentTime', { configurable: true, get: () => fakeT, set: v => { fakeT = v; } });
+  Object.defineProperty(vid, 'duration', { configurable: true, get: () => 1200 });
+  back();   /* exit at t=500 — the player itself writes the entry */
+  await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'e2e: exit lands on detail');
+  const e2eEntry = (store('wesaltv_resume_v1') || {})['movies|602'];
+  assert('e2e: the player stamped a resume entry on exit (pos 500 + numeric ts)',
+    !!e2eEntry && e2eEntry.pos === 500 && typeof e2eEntry.ts === 'number' && e2eEntry.ts > 0,
+    JSON.stringify(e2eEntry));
+  await waitFor(() => $('detail-continue').style.display !== 'none', 6000, 'e2e: pair appears');
+  assert('e2e: reopening shows the pair, continue naming the position (8:20)',
+    $('detail-restart').style.display !== 'none' && $('detail-watch').style.display === 'none' &&
+    $('detail-continue').textContent.includes('8:20'), $('detail-continue').textContent);
+  mvid.currentTime = 0;   /* zero the stub clock: the app itself must re-apply 500 */
+  $('detail-continue').click();
+  await waitFor(() => $('screen-player').classList.contains('active'), 6000, 'e2e: continue plays');
+  mvid.dispatchEvent(new window.Event('loadedmetadata'));
+  assert('e2e: continue applies the saved position to the player (500)',
+    fakeT === 500, String(fakeT));
+  back();
+  await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'e2e: back to detail');
+  mvid.currentTime = 0;   /* via the stub setter — start-over must not re-save 500 on exit */
+  $('detail-restart').click();
+  await waitFor(() => $('screen-player').classList.contains('active'), 6000, 'e2e: start-over plays');
+  assert('e2e: start-over wiped the saved entry first',
+    !(store('wesaltv_resume_v1') || {})['movies|602']);
+  back();
+  await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'e2e: back to detail after start-over');
+  await waitFor(() => $('detail-watch').style.display !== 'none' && $('detail-continue').style.display === 'none',
+    6000, 'e2e: watch-now state restored');
+  assert('e2e: the page is back to the «شاهد الآن» state', true);
+  delete mvid.currentTime; delete mvid.duration;
+  back();
+  await waitFor(() => $('screen-browse').classList.contains('active'), 6000, 'e2e: back to browse');
   back();
   await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home after detail');
   /* a series lands on the same style of page; «شاهد الآن» enters
@@ -717,12 +879,44 @@ function back() {
   assert('detail: series title shown', $('detail-title').textContent === 'Some Series',
     $('detail-title').textContent);
   assert('detail: series shows «شاهد الآن»', $('detail-watch').style.display !== 'none');
+  /* v1.3.15 (item 5a): the server backdrop_path wins on the
+     series detail page */
+  await waitFor(() => $('detail-backdrop').getAttribute('src') === 'http://img.example/bd701.jpg',
+    6000, 'series backdrop arrives');
+  assert('detail: series backdrop uses the server backdrop_path', true);
   $('detail-watch').click();
   await waitFor(() => $('screen-episodes').classList.contains('active'), 6000, 'series watch enters episodes');
   await waitFor(() => document.querySelector('.ep-row'), 6000, 'episode rows render');
   assert('detail: the seasons/episodes flow is intact after the detail page', !!document.querySelector('.ep-row'));
+  /* v1.3.15 (item 5d): series resume through the REAL write
+     path — play the episode, exit at t=700 (stubbed clock), the
+     series detail must then offer «أكمل المشاهدة» for it */
+  document.querySelector('.ep-row').click();
+  await waitFor(() => $('screen-player').classList.contains('active'), 6000, 'episode plays');
+  const evid = document.querySelector('video');
+  let eFakeT = 700;
+  Object.defineProperty(evid, 'currentTime', { configurable: true, get: () => eFakeT, set: v => { eFakeT = v; } });
+  Object.defineProperty(evid, 'duration', { configurable: true, get: () => 1500 });
+  back();   /* exit at t=700 — the player writes the entry */
+  await waitFor(() => $('screen-episodes').classList.contains('active'), 6000, 'exit lands on episodes');
+  const epEntry = (store('wesaltv_resume_v1') || {})['episode|801'];
+  assert('series e2e: exiting the episode stamped its resume entry (pos 700 + ts)',
+    !!epEntry && epEntry.pos === 700 && typeof epEntry.ts === 'number' && epEntry.ts > 0,
+    JSON.stringify(epEntry));
   back();
-  await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'back from episodes lands on detail');
+  await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'back to series detail');
+  await waitFor(() => $('detail-continue').style.display !== 'none', 6000, 'series pair appears');
+  assert('series e2e: the series detail offers «أكمل المشاهدة» for the resumable episode', true);
+  evid.currentTime = 0;   /* zero the stub: the app must re-apply 700 */
+  $('detail-continue').click();
+  await waitFor(() => $('screen-player').classList.contains('active'), 6000, 'series continue plays');
+  const ecSrc = document.querySelector('video').getAttribute('src') || '';
+  assert('series e2e: continue resumes episode 801', ecSrc.includes('/series/u/p/801'), ecSrc);
+  evid.dispatchEvent(new window.Event('loadedmetadata'));
+  assert('series e2e: continue applies the saved episode position (700)', eFakeT === 700, String(eFakeT));
+  back();
+  await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'back from episode player lands on detail');
+  delete evid.currentTime; delete evid.duration;
   back();
   await waitFor(() => $('screen-browse').classList.contains('active'), 6000, 'back from series detail to browse');
 

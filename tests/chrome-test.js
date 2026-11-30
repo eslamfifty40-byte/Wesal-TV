@@ -1,4 +1,16 @@
-/* Wesal TV v1.3.14 — real-Chrome suite (Chrome-for-Testing).
+/* Wesal TV v1.3.15 — real-Chrome suite (Chrome-for-Testing).
+   v1.3.15 adds: hero tiles carrying the bundled tile art (loaded,
+   covering, focus ring visible), the LIGHT QR tile + its
+   never-blank short-link fallback (forced 404), the home
+   favorites/history pills + picker GONE, detail geometry with a
+   long cast/plot (info column contained, no poster overlap),
+   chips from duration_secs against a decoy string, the resume
+   pair proven through the REAL player write path (exit stamps
+   the entry; reopen shows the pair; continue ~t; start-over 0),
+   the continue pill following the newest save across real plays
+   (movie -> movie -> series EPISODE, which is then named on the
+   pill and resumed by it), and the series detail re-scan on
+   return (the episode pair appears after watching an episode).
    v1.3.14 adds: the home chrome (time-aware greeting + account
    name, HH:MM clock, the expiry line), the home focus graph with
    real geometry (hero -> top-bar icons -> tiles -> side pills),
@@ -540,6 +552,22 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     homeChrome.expireShown && homeChrome.expire.includes('تاريخ الانتهاء') && homeChrome.expire.includes('مدى الحياة'),
     homeChrome.expire);
 
+  /* v1.3.15: the side column's ONLY pill is now «أكمل المشاهدة»
+     (the favorites/history pills were removed at the owner's
+     order) — seed a resumable movie so the focus walk below has
+     its deterministic target */
+  await page.evaluate((org) => {
+    const key = org + '|u';
+    const res = {}; res[key] = { 'movies|900': { pos: 20, dur: 30, ts: Date.now() } };
+    localStorage.setItem('wesaltv_resume_v1', JSON.stringify(res));
+    const hist = {}; hist[key] = [{ kind: 'movies', id: '900', name: 'Fixture Movie', logo: '', cat: '20' }];
+    localStorage.setItem('wesaltv_history_v1', JSON.stringify(hist));
+    location.reload();
+  }, origin);
+  await page.waitForSelector('#screen-home.active', { timeout: 20000 });
+  await page.waitForSelector('#home-continue', { state: 'visible', timeout: 10000 });
+  assert('home: continue pill is the side column pill (seeded resume)', true);
+
   /* ===== v1.3.14: home focus graph (real geometry) ===== */
   const focusNav = () => page.evaluate(() => {
     const f = document.querySelector('.focused');
@@ -569,7 +597,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.keyboard.press(nav.startsWith('sport|') ? 'ArrowLeft' : 'ArrowDown');
     await sleep(150);
   }
-  assert('home focus: the side-column pills are reachable by remote', pillReached);
+  assert('home focus: the side-column continue pill is reachable by remote', pillReached);
 
   /* ===== v1.3.14: browse header, counts, «أضيف مؤخرًا», sort, rating ===== */
   await page.click('.home-tile[data-nav="movies"]');
@@ -739,7 +767,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   assert('detail: title + genre/cast arrive from get_vod_info',
     det.title === 'Fixture Movie' && det.genre === 'Drama' && det.cast.includes('Actor One'), det);
   assert('detail: meta chips carry duration + rating + year',
-    det.chips.includes('0:30:00') && det.chips.includes('8.5') && det.chips.includes('2020'), det.chips);
+    det.chips.includes('30:00') && det.chips.includes('8.5') && det.chips.includes('2020'), det.chips);
+  /* v1.3.15: the duration chip comes from duration_secs (1800);
+     the fixture's free-form string is a decoy ('0:19:03', the
+     phantom value from the owner's photo) and must never show */
+  assert('detail: chips never show the decoy duration string (0:19:03)',
+    !det.chips.includes('0:19:03'), det.chips);
   assert('detail: resume state — continue + start-over shown, watch-now hidden',
     det.cont !== 'none' && det.restart !== 'none' && det.watch === 'none', det);
   assert('detail: continue names the saved position (0:20)', det.contTxt.includes('0:20'), det.contTxt);
@@ -767,6 +800,223 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.waitForSelector('#screen-home.active', { timeout: 10000 });
   assert('continue pill: gone once the resume point is wiped',
     await page.evaluate(() => document.getElementById('home-continue').style.display === 'none'));
+
+  /* ===== v1.3.15: hero art, light QR + fallback, no home pills ===== */
+  const hero = await page.evaluate(() => Array.from(document.querySelectorAll('.home-tile')).map(t => {
+    const img = t.querySelector('.ht-art');
+    const tr = t.getBoundingClientRect(), ir = img ? img.getBoundingClientRect() : null;
+    /* cover = the art fills the tile's padding box: inset by
+       exactly the 2px border on every edge (<=5px slack) */
+    return { nav: t.getAttribute('data-nav'), src: img ? img.getAttribute('src') : null,
+             loaded: img ? (img.complete && img.naturalWidth > 0) : false,
+             cover: ir ? (Math.abs(ir.left - tr.left) <= 5 && Math.abs(ir.top - tr.top) <= 5 &&
+                          Math.abs(tr.right - ir.right) <= 5 && Math.abs(tr.bottom - ir.bottom) <= 5) : false };
+  }));
+  assert('hero art: all four tiles carry their bundled picture, loaded, covering the tile',
+    hero.length === 4 && hero.every(h => h.loaded && h.cover && /tiles\/tile-(live|movies|series|sport)\.jpg/.test(h.src || '')),
+    JSON.stringify(hero));
+  const ring = await page.evaluate(() => {
+    const t = document.querySelector('.home-tile.focused');
+    if (!t) return null;
+    const cs = getComputedStyle(t);
+    return { shadow: cs.boxShadow, outline: cs.outlineStyle + ' ' + cs.outlineWidth };
+  });
+  assert('hero art: the focus ring stays visible over the art',
+    !!ring && (ring.shadow !== 'none' || ring.outline.indexOf('none') !== 0), JSON.stringify(ring));
+  assert('home: the favorites/history pills and the picker are GONE',
+    await page.evaluate(() => !document.getElementById('home-favs-pill') &&
+      !document.getElementById('home-hist-pill') && !document.getElementById('pick-dialog')));
+  const qr = await page.evaluate(() => {
+    const tile = document.querySelector('.home-qr');
+    const img = tile.querySelector('.qr-img');
+    return { bg: getComputedStyle(tile).backgroundColor, loaded: img.complete && img.naturalWidth > 0 };
+  });
+  const qrRgb = (qr.bg.match(/\d+/g) || []).map(Number);
+  assert('QR: tile background is LIGHT on a real browser (all channels > 200)',
+    qrRgb[0] > 200 && qrRgb[1] > 200 && qrRgb[2] > 200, qr.bg);
+  assert('QR: image loads', qr.loaded);
+  await page.evaluate(() => { document.querySelector('.home-qr .qr-img').src = '/app/definitely-missing-qr.png'; });
+  await page.waitForFunction(() => {
+    const f = document.querySelector('.home-qr .qr-fallback');
+    return f && f.style.display === 'flex';
+  }, { timeout: 6000 }).catch(() => {});
+  const qrFb = await page.evaluate(() => {
+    const f = document.querySelector('.home-qr .qr-fallback');
+    const img = document.querySelector('.home-qr .qr-img');
+    return { disp: f.style.display, txt: f.textContent, imgDisp: img.style.display };
+  });
+  assert('QR: a dead image swaps in the short-link fallback (tile never blank)',
+    qrFb.disp === 'flex' && qrFb.txt.includes('is.gd/wesaltv') && qrFb.imgDisp === 'none', JSON.stringify(qrFb));
+
+  /* ===== v1.3.15: detail geometry — the text column is contained ===== */
+  await page.click('.home-tile[data-nav="movies"]');
+  await page.waitForSelector('.tile[data-id="900"]', { timeout: 10000 });
+  await page.click('.tile[data-id="900"]');
+  await page.waitForSelector('#screen-detail.active', { timeout: 10000 });
+  await page.waitForFunction(() => document.getElementById('detail-plot').textContent.length > 0, { timeout: 10000 });
+  const geo2 = await page.evaluate(() => {
+    const poster = document.querySelector('.detail-posterbox').getBoundingClientRect();
+    const info = document.querySelector('.detail-info').getBoundingClientRect();
+    const cast = document.getElementById('detail-cast');
+    const plot = document.getElementById('detail-plot');
+    return { posterLeft: poster.left, infoLeft: info.left, infoRight: info.right, vw: window.innerWidth,
+             castSW: cast.scrollWidth, castCW: cast.clientWidth,
+             plotSW: plot.scrollWidth, plotCW: plot.clientWidth,
+             chips: document.getElementById('detail-chips').textContent,
+             bdDisp: document.getElementById('detail-backdrop').style.display };
+  });
+  assert('detail geometry: info column clears the poster (no overlap, RTL)',
+    geo2.infoRight <= geo2.posterLeft - 20, JSON.stringify(geo2));
+  assert('detail geometry: info column stays on screen',
+    geo2.infoLeft >= -1 && geo2.infoRight <= geo2.vw + 1, JSON.stringify(geo2));
+  assert('detail geometry: the long cast wraps inside the column (no horizontal overflow)',
+    geo2.castSW <= geo2.castCW + 2, JSON.stringify(geo2));
+  assert('detail geometry: the long plot wraps inside the column',
+    geo2.plotSW <= geo2.plotCW + 2, JSON.stringify(geo2));
+  assert('detail: no server backdrop and no poster -> backdrop layer hidden',
+    geo2.bdDisp === 'none', JSON.stringify(geo2));
+
+  /* ===== v1.3.15: resume pair via the REAL player write path =====
+     Nothing is seeded for 900 here (start-over wiped it above):
+     the entry must be created by the player's own exit save. */
+  await page.click('#detail-watch');
+  await waitPlaying('/movie/u/p/900.mp4');
+  await page.evaluate(() => { document.querySelector('video').currentTime = 20; });
+  await page.waitForFunction(() => document.querySelector('video').currentTime >= 18, { timeout: 8000 });
+  await back();
+  await page.waitForSelector('#screen-detail.active', { timeout: 8000 });
+  const storeEntry = await page.evaluate((org) => {
+    const all = JSON.parse(localStorage.getItem('wesaltv_resume_v1') || '{}');
+    return (all[org + '|u'] || {})['movies|900'] || null;
+  }, origin);
+  assert('e2e: the player exit stamped the entry itself (pos ~20 + numeric ts)',
+    !!storeEntry && storeEntry.pos >= 18 && typeof storeEntry.ts === 'number' && storeEntry.ts > 0,
+    JSON.stringify(storeEntry));
+  const pair1 = await page.evaluate(() => ({
+    cont: document.getElementById('detail-continue').style.display,
+    restart: document.getElementById('detail-restart').style.display,
+    watch: document.getElementById('detail-watch').style.display,
+    txt: document.getElementById('detail-continue').textContent,
+    chips: document.getElementById('detail-chips').textContent
+  }));
+  assert('e2e: exiting mid-film brings the pair back (continue names 0:20)',
+    pair1.cont !== 'none' && pair1.restart !== 'none' && pair1.watch === 'none' && pair1.txt.includes('0:20'),
+    JSON.stringify(pair1));
+  assert('e2e: chips still show the REAL duration (30:00), never the saved position',
+    pair1.chips.includes('30:00') && !pair1.chips.includes('0:20'), pair1.chips);
+  await back();
+  await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
+  await page.click('.tile[data-id="900"]');
+  await page.waitForSelector('#screen-detail.active', { timeout: 10000 });
+  await page.waitForFunction(() => document.getElementById('detail-continue').style.display !== 'none',
+    { timeout: 8000 }).catch(() => {});
+  assert('e2e: reopening from browse still shows the pair',
+    await page.evaluate(() => document.getElementById('detail-continue').style.display !== 'none'));
+  await page.click('#detail-continue');
+  await waitPlaying('/movie/u/p/900.mp4');
+  await page.waitForFunction(() => document.querySelector('video').currentTime >= 14, { timeout: 12000 });
+  vs = await videoState();
+  assert('e2e: continue resumes at ~20s', vs.ct >= 14 && vs.ct < 29.5, vs.ct);
+  await back();
+  await page.waitForSelector('#screen-detail.active', { timeout: 8000 });
+  await page.click('#detail-restart');
+  await waitPlaying('/movie/u/p/900.mp4');
+  vs = await videoState();
+  assert('e2e: start-over plays from 0', vs.ct < 8, vs.ct);
+  await back();
+  await page.waitForSelector('#screen-detail.active', { timeout: 8000 });
+  const detE = await page.evaluate(() => ({
+    watch: document.getElementById('detail-watch').style.display,
+    cont: document.getElementById('detail-continue').style.display
+  }));
+  assert('e2e: after start-over the page is back to «شاهد الآن»',
+    detE.watch !== 'none' && detE.cont === 'none', JSON.stringify(detE));
+
+  /* ===== v1.3.15: pill = newest save, proven with real plays ===== */
+  async function playMovieTo(id, seekTo) {
+    await page.click('.home-tile[data-nav="movies"]');
+    await page.waitForSelector('.tile[data-id="' + id + '"]', { timeout: 10000 });
+    await page.click('.tile[data-id="' + id + '"]');
+    await page.waitForSelector('#screen-detail.active', { timeout: 10000 });
+    await page.click('#detail-watch');
+    await waitPlaying('/movie/u/p/' + id + '.mp4');
+    await page.evaluate((s) => { document.querySelector('video').currentTime = s; }, seekTo);
+    await page.waitForFunction((s) => document.querySelector('video').currentTime >= s - 2, seekTo, { timeout: 8000 });
+    await back();
+    await page.waitForSelector('#screen-detail.active', { timeout: 8000 });
+    await back();
+    await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
+    await back();
+    await page.waitForSelector('#screen-home.active', { timeout: 10000 });
+  }
+  await back();
+  await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
+  await back();
+  await page.waitForSelector('#screen-home.active', { timeout: 10000 });
+  await playMovieTo('902', 18);
+  assert('pill: after playing 902 last, the pill names it',
+    (await page.textContent('#home-continue-label') || '').includes('Twin Audio Movie'),
+    await page.textContent('#home-continue-label'));
+  await playMovieTo('900', 22);
+  assert('pill: playing 900 afterwards replaces 902 on the pill',
+    (await page.textContent('#home-continue-label') || '').includes('Fixture Movie'),
+    await page.textContent('#home-continue-label'));
+  await page.click('#home-continue');
+  await waitPlaying('/movie/u/p/900.mp4');
+  await page.waitForFunction(() => document.querySelector('video').currentTime >= 16, { timeout: 12000 });
+  vs = await videoState();
+  assert('pill: clicking resumes 900 at ~22s', vs.ct >= 16 && vs.ct < 29.5, vs.ct);
+  await back();
+  await page.waitForSelector('#screen-home.active', { timeout: 10000 });
+
+  /* ===== v1.3.15: series resume + the EPISODE wins the pill ===== */
+  await page.click('.home-tile[data-nav="series"]');
+  await page.waitForSelector('.tile[data-id="950"]', { timeout: 10000 });
+  await page.click('.tile[data-id="950"]');
+  await page.waitForSelector('#screen-detail.active', { timeout: 10000 });
+  await page.waitForFunction(() => document.getElementById('detail-plot').textContent.length > 0, { timeout: 10000 });
+  const sdet0 = await page.evaluate(() => ({
+    watch: document.getElementById('detail-watch').style.display,
+    cont: document.getElementById('detail-continue').style.display
+  }));
+  assert('series e2e: a fresh series shows «شاهد الآن» only',
+    sdet0.watch !== 'none' && sdet0.cont === 'none', JSON.stringify(sdet0));
+  await page.click('#detail-watch');
+  await page.waitForSelector('#screen-episodes.active', { timeout: 10000 });
+  await page.waitForSelector('.ep-row[data-epid="951"]', { timeout: 10000 });
+  await page.click('.ep-row[data-epid="951"]');
+  await waitPlaying('/series/u/p/951.mp4');
+  await page.evaluate(() => { document.querySelector('video').currentTime = 20; });
+  await page.waitForFunction(() => document.querySelector('video').currentTime >= 18, { timeout: 8000 });
+  await back();
+  await page.waitForSelector('#screen-episodes.active', { timeout: 8000 });
+  await back();
+  await page.waitForSelector('#screen-detail.active', { timeout: 8000 });
+  await page.waitForFunction(() => document.getElementById('detail-continue').style.display !== 'none',
+    { timeout: 8000 }).catch(() => {});
+  assert('series e2e: returning to the series detail shows «أكمل المشاهدة» (re-scan on return)',
+    await page.evaluate(() => document.getElementById('detail-continue').style.display !== 'none'));
+  await page.click('#detail-continue');
+  await waitPlaying('/series/u/p/951.mp4');
+  await page.waitForFunction(() => document.querySelector('video').currentTime >= 14, { timeout: 12000 });
+  vs = await videoState();
+  assert('series e2e: continue resumes the episode at ~20s', vs.ct >= 14 && vs.ct < 29.5, vs.ct);
+  await back();
+  await page.waitForSelector('#screen-detail.active', { timeout: 8000 });
+  await back();
+  await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
+  await back();
+  await page.waitForSelector('#screen-home.active', { timeout: 10000 });
+  const epPill = await page.textContent('#home-continue-label');
+  assert('pill: the EPISODE is the newest save — the pill names «Series — Episode»',
+    (epPill || '').includes('Broken Cover Series') && (epPill || '').includes('Episode 1'), epPill);
+  await page.click('#home-continue');
+  await waitPlaying('/series/u/p/951.mp4');
+  await page.waitForFunction(() => document.querySelector('video').currentTime >= 14, { timeout: 12000 });
+  vs = await videoState();
+  assert('pill: clicking resumes that exact episode at ~20s', vs.ct >= 14 && vs.ct < 29.5, vs.ct);
+  await back();
+  await page.waitForSelector('#screen-home.active', { timeout: 10000 });
 
   /* ===== word pass: the English UI is untouched ===== */
   await page.evaluate(() => { localStorage.setItem('wesaltv_lang', 'en'); location.reload(); });

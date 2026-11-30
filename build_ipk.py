@@ -16,12 +16,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 APP_DIR = os.path.join(HERE, "app")
 OUT = os.path.join(HERE, "dist", "WESAL-TV.ipk")
 APP_ID = "com.wesal.tv"
-VERSION = "1.3.14"
+VERSION = "1.3.15"
 MTIME = 1700000000
 
 CONTROL = (
     "Package: com.wesal.tv\n"
-    "Version: 1.3.14\n"
+    "Version: 1.3.15\n"
     "Architecture: all\n"
     "Maintainer: WESAL <wesal@example.com>\n"
     "Description: Wesal TV player for LG webOS\n"
@@ -119,6 +119,16 @@ def main():
                 continue
             with open(fpath, "rb") as fh:
                 members.append((base + "/logos/" + fname, 0o644, fh.read()))
+    # v1.3.15 (item 1): the home hero-tile artwork, same pattern
+    tiles_dir = os.path.join(APP_DIR, "tiles")
+    if os.path.isdir(tiles_dir):
+        members.append((base + "/tiles", 0o755, None))
+        for fname in sorted(os.listdir(tiles_dir)):
+            fpath = os.path.join(tiles_dir, fname)
+            if not os.path.isfile(fpath):
+                continue
+            with open(fpath, "rb") as fh:
+                members.append((base + "/tiles/" + fname, 0o644, fh.read()))
     data_tar = make_tar(members)
     data_gz = gzip_bytes(data_tar)
 

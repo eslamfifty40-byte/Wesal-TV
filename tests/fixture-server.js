@@ -118,12 +118,33 @@ function createFixtureServer() {
       else if (action === 'get_vod_streams') body = VOD_ITEMS[cat] || [];
       else if (action === 'get_series_categories') body = SER_CATS;
       else if (action === 'get_series') body = SER_ITEMS[cat] || [];
-      /* v1.3.14: the detail page's metadata endpoint */
+      /* v1.3.14: the detail page's metadata endpoint.
+         v1.3.15: duration_secs (1800) is the REAL length; the
+         free-form duration string is a DECOY ('0:19:03' — the
+         phantom value from the owner's photo): the chip must
+         render 30:00 from duration_secs, never the string, and
+         never a saved resume position. The cast/plot are long
+         on purpose — the detail geometry assertions prove the
+         text column contains them without overlap. */
       else if (action === 'get_vod_info') body = {
-        info: { name: 'Fixture Movie', plot: 'A fixture plot about a small crew chasing a lost signal across the desert.',
-                cast: 'Actor One, Actor Two', director: 'Fixture Director', genre: 'Drama',
-                duration: '0:30:00', rating: '8.5', releasedate: '2020-01-15', movie_image: '', backdrop_path: '' },
+        info: { name: 'Fixture Movie',
+                plot: 'A fixture plot about a small crew chasing a lost signal across the desert, through the flooded delta towns and the mountain relay stations, arguing about maps and batteries while the storm season closes every road behind them and the only way home is the old coastal track.',
+                cast: 'Actor One, Actor Two, Actor Three, Actor Four, Actor Five, Actor Six, Actor Seven, Actor Eight, Actor Nine, Actor Ten, Actor Eleven, Actor Twelve',
+                director: 'Fixture Director', genre: 'Drama',
+                duration: '0:19:03', duration_secs: 1800, rating: '8.5', releasedate: '2020-01-15', movie_image: '', backdrop_path: '' },
         movie_data: { stream_id: 900, container_extension: 'mp4' }
+      };
+      /* v1.3.15: series info for the detail-page series proof —
+         two episodes on the same 30s base media */
+      else if (action === 'get_series_info') body = {
+        info: { name: 'Broken Cover Series', cover: 'ORIGIN/broken-icon.png',
+                plot: 'A fixture series plot.', cast: 'Actor One', genre: 'Drama',
+                rating: '7.0', releaseDate: '2018-01-01', backdrop_path: [] },
+        episodes: { '1': [
+          { id: 951, title: 'Episode 1', episode_num: 1, container_extension: 'mp4', info: {} },
+          { id: 952, title: 'Episode 2', episode_num: 2, container_extension: 'mp4', info: {} }
+        ] },
+        seasons: [{ season_number: 1, name: 'Season 1', episode_count: 2, cover: '' }]
       };
       else body = [];
       const s = JSON.stringify(body).split('ORIGIN').join('http://' + req.headers.host);
@@ -171,6 +192,10 @@ function createFixtureServer() {
     }
     if (p === '/movie/u/p/900.mp4' || p === '/movie/u/p/901.mp4' ||
         p === '/movie/u/p/902.mp4' || p === '/movie/u/p/903.mp4') {
+      return sendFile(req, res, path.join(MEDIA, 'base.mp4'), 'video/mp4');
+    }
+    /* v1.3.15: episode media for the series detail proof */
+    if (p === '/series/u/p/951.mp4' || p === '/series/u/p/952.mp4') {
       return sendFile(req, res, path.join(MEDIA, 'base.mp4'), 'video/mp4');
     }
     /* v1.3.14: the 902 twin — a real VOD playlist (ENDLIST) over

@@ -2038,10 +2038,39 @@ function applyHomeSections() {
    wesaltv_resume_v1: { accountKey: { itemKey: {pos, dur} } } — itemKey
    is 'movies|<stream_id>' or 'episode|<episode_id>'; live never resumes. */
 var RESUME_KEY = 'wesaltv_resume_v1';
+/* v1.3.15 (items 4 + 5d): ONE builder for every resume key, used
+   by the player, the detail page, the episode rows and the home
+   pill alike — the key can no longer drift between the write
+   sites and the read sites. Entries also carry a save timestamp
+   (ts): the home continue pill is «the LAST thing you played»,
+   which is a property of the saves, not of the history order. */
+function resumeKeyFor(kind, id) { return kind + '|' + String(id); }
 function resumeEntry(key) {
   if (!key || !settings.resume) return null;
   var per = loadStore(RESUME_KEY)[accountKey()] || {};
   return per[key] || null;
+}
+/* tolerant read: the direct key first; on a miss, scan the
+   account's bucket for the same kind with a numerically equal id
+   (server payloads are not consistent about id forms — number vs
+   string vs zero-padded — between their list and info endpoints,
+   and a form drift must not orphan a saved position). Returns
+   {e, key} or null. */
+function resumeLookup(key) {
+  var e = resumeEntry(key);
+  if (e) return { e: e, key: key };
+  if (!key || !settings.resume) return null;
+  var bar = key.indexOf('|');
+  if (bar < 0) return null;
+  var prefix = key.slice(0, bar + 1), want = Number(key.slice(bar + 1));
+  if (!isFinite(want)) return null;
+  var per = loadStore(RESUME_KEY)[accountKey()] || {};
+  for (var k in per) {
+    if (k.indexOf(prefix) === 0 && Number(k.slice(prefix.length)) === want && per[k]) {
+      return { e: per[k], key: k };
+    }
+  }
+  return null;
 }
 function resumeSave(key, pos, dur) {
   if (!key || !settings.resume || !isFinite(pos) || pos <= 0) return;
@@ -2049,10 +2078,13 @@ function resumeSave(key, pos, dur) {
      not a resume point — clear any older entry instead of saving,
      so re-entering starts from 0 */
   if (dur > 0 && isFinite(dur) && pos >= dur * 0.95) { resumeClear(key); return; }
+  /* v1.3.15: never persist a sub-second floor (the periodic tick
+     used to stamp {pos:0} entries at playback start) */
+  if (Math.floor(pos) < 1) return;
   var all = loadStore(RESUME_KEY);
   var k = accountKey();
   var per = all[k] || {};
-  per[key] = { pos: Math.floor(pos), dur: Math.floor(dur || 0) };
+  per[key] = { pos: Math.floor(pos), dur: Math.floor(dur || 0), ts: Date.now() };
   all[k] = per;
   saveStore(RESUME_KEY, all);
 }
@@ -2066,7 +2098,7 @@ function resumeClear(key) {
 /* v1.3.7 (item 4): the running build, stamped visibly in Settings
    (and kept in step with appinfo.json / build_ipk.py) so the
    owner's photos prove which version is on the TV */
-var APP_VERSION = '1.3.14';
+var APP_VERSION = '1.3.15';
 function renderVersionStamp() {
   var el = $('set-version');
   if (el) el.textContent = t('version') + ' ' + APP_VERSION;
@@ -2628,6 +2660,7 @@ function fmtExpiryDash(exp) {
 }
 function updateHomeFooter() {
   if (!session) return;
+  checkHomeQr();
   $('home-account').textContent = t('account_colon') + (session.name || session.username);
   var exTxt = fmtExpiryDash(session.exp);
   var exEl = $('home-expire');
@@ -2677,23 +2710,44 @@ function updateClock() {
    «أكمل المشاهدة» pill: shown ONLY when a resumable VOD item
    exists — a resume-store entry (movies|<id> / episode|<id>) that
    also appears in the watch history (which supplies its title).
-   The most recent such history entry wins. Clicking plays the
-   item directly; playMedia's resume bookkeeping applies the
-   saved position. */
+   v1.3.15: the entry with the newest SAVE TIMESTAMP wins, across
+   movies AND series episodes alike; an episode is named
+   «Series — Episode» (its snapshot title) and clicking resumes
+   that exact episode. Clicking plays the item directly;
+   playMedia's resume bookkeeping applies the saved position. */
 var continueItem = null;         // {snap, key, pos, dur}
 function findContinueItem() {
   if (!session || !settings.resume) return null;
+  /* v1.3.15 (item 4): the pill is the LAST PLAYED item — the
+     valid resume entry with the newest save timestamp wins
+     (playing film B after film A replaces A, always). Entries
+     saved before timestamps existed carry ts 0 and stay
+     eligible; the title/URL data comes from the history
+     snapshot (the catalog item is the fallback for a movie
+     whose snapshot aged out of the history cap). */
+  var per = loadStore(RESUME_KEY)[accountKey()] || {};
   var hist = storeList(HIST_KEY);
-  for (var i = 0; i < hist.length; i++) {
-    var sn = hist[i];
-    if (sn.kind !== 'movies' && sn.kind !== 'episode') continue;
-    var key = (sn.kind === 'episode' ? 'episode|' : 'movies|') + sn.id;
-    var e = resumeEntry(key);
-    if (e && e.pos >= 15 && (!e.dur || e.pos < e.dur * 0.95)) {
-      return { snap: sn, key: key, pos: e.pos, dur: e.dur || 0 };
+  var best = null;
+  for (var key in per) {
+    var kind = key.indexOf('episode|') === 0 ? 'episode' : (key.indexOf('movies|') === 0 ? 'movies' : null);
+    if (!kind) continue;
+    var e = per[key];
+    if (!e || !(e.pos >= 15) || (e.dur && e.pos >= e.dur * 0.95)) continue;
+    var id = key.slice(kind.length + 1);
+    var sn = null;
+    for (var i = 0; i < hist.length; i++) {
+      if (hist[i].kind === kind && Number(hist[i].id) === Number(id)) { sn = hist[i]; break; }
     }
+    if (!sn && kind === 'movies') {
+      var it = findItem('movies', id);
+      if (it) sn = { kind: 'movies', id: String(it.stream_id), name: it.name,
+                     logo: it.stream_icon || '', cat: it.category_id != null ? it.category_id : null };
+    }
+    if (!sn) continue;             /* an episode with no snapshot has no URL to play */
+    var ts = Number(e.ts) || 0;
+    if (!best || ts > best.ts) best = { snap: sn, key: key, pos: e.pos, dur: e.dur || 0, ts: ts };
   }
-  return null;
+  return best;
 }
 function refreshContinuePill() {
   var pill = $('home-continue');
@@ -2725,40 +2779,10 @@ function onContinueClick() {
     playMedia({ title: sn.name, url: movieUrl(sn.id, 'mp4'), type: 'mp4', hist: sn, resumeKey: c.key });
   }
 }
-/* «المفضلة» / «المشاهدة الأخيرة» pills: favorites and history are
-   PER-SECTION data (standing rule), so a pill first asks WHICH
-   section, then opens that section's existing view of the kind */
-var pickMode = null;             /* 'favs' | 'history' */
-var pickOpen = false;
-var pickReturnFocus = null;
-function openSectionPicker(mode) {
-  if (pickOpen) return;
-  pickOpen = true;
-  pickMode = mode;
-  pickReturnFocus = focusedEl;
-  $('pick-dialog').className = 'dialog-overlay open';
-  var first = $('pick-dialog').querySelector('.pick-opt');
-  if (first) setFocus(first);
-}
-function closeSectionPicker() {
-  if (!pickOpen) return;
-  pickOpen = false;
-  pickMode = null;
-  $('pick-dialog').className = 'dialog-overlay';
-  var tf = (pickReturnFocus && document.contains(pickReturnFocus) &&
-    pickReturnFocus.offsetParent !== null) ? pickReturnFocus : firstContentFocusable(activeScreen);
-  pickReturnFocus = null;
-  if (tf) setFocus(tf);
-}
-function onPickOptClick() {
-  var sec = this.getAttribute('data-sec');
-  var mode = pickMode;
-  pickOpen = false;
-  pickMode = null;
-  $('pick-dialog').className = 'dialog-overlay';
-  if (sec === 'sport') openBrowse('live', true); else openBrowse(sec);
-  if (mode) { browse.view = mode; renderBrowse(); }
-}
+/* v1.3.15 (item 3): the home «المفضلة» / «المشاهدة الأخيرة»
+   pills and their section picker are REMOVED at the owner's
+   explicit order — favorites and history live inside their
+   sections only (the standing per-section rule, unchanged). */
 
 /* ---------------- saved accounts ----------------
    localStorage "wesal_accounts": [{name, server, user, pass}] (ibocast-style).
@@ -4161,6 +4185,25 @@ var GENERIC_ICON_RE = /(placeholder|no[-_]?image|noimage|no[-_]?poster|default[-
    next URL in data-next (v1.3.9: portrait -> server icon for a
    dictionary person; v1.3.8's data-portrait is still honored) ->
    name tile */
+/* v1.3.15 (item 2): the home QR tile must never sit blank — if
+   the qr.png image fails for any reason (on the owner's TV it
+   rendered as an empty dark box), swap in the short-link text
+   plate. Wired via the img's onerror attribute, plus a state
+   check on every home entry for failures that never fire it. */
+window.qrImgErr = function (img) {
+  if (!img || img.getAttribute('data-qr-dead')) return;
+  img.setAttribute('data-qr-dead', '1');
+  img.style.display = 'none';
+  var box = img.parentNode;
+  var fb = box ? box.querySelector('.qr-fallback') : null;
+  if (fb) fb.style.display = 'flex';
+};
+function checkHomeQr() {
+  var box = document.querySelector('.home-qr');
+  if (!box) return;
+  var img = box.querySelector('.qr-img');
+  if (img && img.complete && img.naturalWidth === 0) window.qrImgErr(img);
+}
 window.tileImgErr = function (el) {
   var p = el.getAttribute('data-next') || el.getAttribute('data-portrait');
   if (p) {
@@ -5162,16 +5205,24 @@ function onTileClick() { activateTile(this); }
    item alone (title / poster / rating). */
 var detailCtx = null;            // {kind:'movies'|'series', item}
 var detailInfo = null;           // info payload of the open item
-var detailEpResume = null;       // series only: {ep, entry} resumable episode
+var detailEpResume = null;       // series only: {ep, entry, key} resumable episode
+var detailResumeKey = null;      // movies: the exact store key renderDetail resolved
+function validResumeHit(key) {
+  var hit = resumeLookup(key);
+  if (!hit) return null;
+  var e = hit.e;
+  return (e && e.pos >= 15 && (!e.dur || e.pos < e.dur * 0.95)) ? hit : null;
+}
 function validResume(key) {
-  var e = resumeEntry(key);
-  return (e && e.pos >= 15 && (!e.dur || e.pos < e.dur * 0.95)) ? e : null;
+  var hit = validResumeHit(key);
+  return hit ? hit.e : null;
 }
 function openDetail(kind, it) {
   pushNav(activeScreen === 'screen-search' ? renderSearch : renderBrowse);
   detailCtx = { kind: kind, item: it };
   detailInfo = null;
   detailEpResume = null;
+  detailResumeKey = null;
   /* neutral button state BEFORE the focus pass, so the screen
      never opens focused on a stale hidden button */
   $('detail-watch').style.display = '';
@@ -5211,8 +5262,8 @@ function detailScanEpisodes(res) {
   for (var i = 0; i < seasons.length; i++) {
     var eps = seasons[i].episodes;
     for (var j = 0; j < eps.length; j++) {
-      var e = validResume('episode|' + eps[j].id);
-      if (e) { detailEpResume = { ep: eps[j], entry: e }; return; }
+      var hit = validResumeHit(resumeKeyFor('episode', eps[j].id));
+      if (hit) { detailEpResume = { ep: eps[j], entry: hit.e, key: hit.key }; return; }
     }
   }
 }
@@ -5231,7 +5282,7 @@ function renderDetailFav() {
 }
 function detailFocusPrimary() {
   if (activeScreen !== 'screen-detail' || !detailCtx) return;
-  var primary = (detailCtx.kind === 'movies' && validResume('movies|' + detailCtx.item.stream_id))
+  var primary = (detailCtx.kind === 'movies' && validResume(resumeKeyFor('movies', detailCtx.item.stream_id)))
     ? $('detail-continue') : $('detail-watch');
   if (!focusedEl || !$('screen-detail').contains(focusedEl) || focusedEl.offsetParent === null) {
     setFocus(primary);
@@ -5240,17 +5291,35 @@ function detailFocusPrimary() {
 function renderDetail() {
   if (!detailCtx) return;
   var kind = detailCtx.kind, it = detailCtx.item;
+  /* v1.3.15 (item 5d, series half of the bug): the episode
+     resume scan ran ONCE, at openDetail time — returning from
+     the player/episodes after watching an episode re-rendered
+     the page (showScreen hook) but never re-scanned, so the
+     series «أكمل المشاهدة» could never appear. The movie half
+     reads the store fresh on every render; the series now
+     re-scans from the cached info payload the same way. */
+  if (kind === 'series') {
+    var cachedRes = seriesInfoCache[String(it.series_id)];
+    if (cachedRes) detailScanEpisodes(cachedRes);
+  }
   var info = detailInfo || {};
   var dispName = localizeItemName(it.name, kind, it.category_id);
   $('detail-title').textContent = dispName;
-  /* backdrop: the info payload's own backdrop when it carries one */
+  /* poster card image source — also the backdrop's fallback */
+  var rawImg = kind === 'series' ? (info.cover || it.cover) : (info.movie_image || it.stream_icon);
+  /* backdrop: the info payload's own backdrop when it carries
+     one; v1.3.15 (item 5a) — else the item's poster/cover fills
+     the screen under the shade (most VOD info payloads carry no
+     backdrop at all, and the page sat on flat navy without one) */
   var bd = $('detail-backdrop');
   var backdrop = info.backdrop_path || '';
   if (Object.prototype.toString.call(backdrop) === '[object Array]') backdrop = backdrop[0] || '';
-  if (backdrop) { bd.src = backdrop; bd.style.display = ''; }
-  else { bd.removeAttribute('src'); bd.style.display = 'none'; }
-  /* poster card: the item's image, else the designed name tile */
-  var rawImg = kind === 'series' ? (info.cover || it.cover) : (info.movie_image || it.stream_icon);
+  if (!backdrop) backdrop = rawImg || '';
+  if (backdrop) {
+    bd.onerror = function () { bd.style.display = 'none'; };
+    bd.src = backdrop;
+    bd.style.display = '';
+  } else { bd.removeAttribute('src'); bd.style.display = 'none'; }
   var poster = $('detail-poster'), nt = $('detail-poster-nt');
   nt.innerHTML = '<span class="nt-txt">' + esc(dispName) + '</span>';
   nt.style.background = nameTileGradient(dispName);
@@ -5264,9 +5333,16 @@ function renderDetail() {
     poster.style.display = 'none';
     nt.style.display = '';
   }
-  /* meta chips: duration / rating / year — only what exists */
+  /* meta chips: duration / rating / year — only what exists.
+     v1.3.15 (item 5c): the duration is the ITEM's own length —
+     duration_secs (a number, unambiguous) wins over the free-form
+     duration string, and the saved resume position is NEVER a
+     source here (the owner's photo showed a 00:19:03 chip that
+     was not the film's length) */
   var chips = '';
-  if (info.duration) chips += '<span class="detail-chip">' + esc(info.duration) + '</span>';
+  var durSecs = Number(info.duration_secs) || 0;
+  if (durSecs > 0) chips += '<span class="detail-chip">' + fmtTime(durSecs) + '</span>';
+  else if (info.duration) chips += '<span class="detail-chip">' + esc(info.duration) + '</span>';
   var rating = info.rating || it.rating || '';
   if (rating && Number(rating) > 0) chips += '<span class="detail-chip">' + STAR_SVG + esc(String(rating)) + '</span>';
   var year = String(info.releasedate || info.releaseDate || '').slice(0, 4);
@@ -5280,7 +5356,12 @@ function renderDetail() {
      ADDS «أكمل المشاهدة» (straight into that episode) beside
      «شاهد الآن» (the seasons list) */
   var watch = $('detail-watch'), cont = $('detail-continue'), restart = $('detail-restart');
-  var mResume = kind === 'movies' ? validResume('movies|' + it.stream_id) : null;
+  /* v1.3.15 (item 5d): resolve the resume through the tolerant
+     lookup and REMEMBER the exact store key that hit — continue
+     and start-over act on that key, not on a re-derived one */
+  var mHit = kind === 'movies' ? validResumeHit(resumeKeyFor('movies', it.stream_id)) : null;
+  var mResume = mHit ? mHit.e : null;
+  detailResumeKey = mHit ? mHit.key : null;
   if (kind === 'movies' && mResume) {
     watch.style.display = 'none';
     cont.style.display = ''; restart.style.display = '';
@@ -5301,7 +5382,7 @@ function onDetailWatch() {
   var kind = detailCtx.kind, it = detailCtx.item;
   if (kind === 'series') { openEpisodes(it); return; }
   playMedia({ title: it.name, url: movieUrl(it.stream_id, it.container_extension), type: 'mp4',
-              hist: detailSnap(), resumeKey: 'movies|' + it.stream_id });
+              hist: detailSnap(), resumeKey: resumeKeyFor('movies', it.stream_id) });
 }
 function onDetailContinue() {
   if (!detailCtx) return;
@@ -5314,18 +5395,20 @@ function onDetailContinue() {
                 hist: { kind: 'episode', id: String(ep.id), name: epName,
                         logo: it.cover || '', cat: it.category_id != null ? it.category_id : null,
                         url: seriesUrl(ep.id, ep.container_extension), type: 'mp4' },
-                resumeKey: 'episode|' + ep.id });
+                resumeKey: detailEpResume.key || resumeKeyFor('episode', ep.id) });
     return;
   }
   playMedia({ title: it.name, url: movieUrl(it.stream_id, it.container_extension), type: 'mp4',
-              hist: detailSnap(), resumeKey: 'movies|' + it.stream_id });
+              hist: detailSnap(), resumeKey: detailResumeKey || resumeKeyFor('movies', it.stream_id) });
 }
 function onDetailRestart() {
   if (!detailCtx || detailCtx.kind !== 'movies') return;
   var it = detailCtx.item;
-  resumeClear('movies|' + it.stream_id);   /* start over: the saved point is wiped first */
+  /* start over: wipe the point the page resolved (the exact
+     store key), then play under the canonical key from 0 */
+  resumeClear(detailResumeKey || resumeKeyFor('movies', it.stream_id));
   playMedia({ title: it.name, url: movieUrl(it.stream_id, it.container_extension), type: 'mp4',
-              hist: detailSnap(), resumeKey: 'movies|' + it.stream_id });
+              hist: detailSnap(), resumeKey: resumeKeyFor('movies', it.stream_id) });
 }
 function onDetailFav() {
   if (!detailCtx) return;
@@ -5341,7 +5424,7 @@ function activateTile(el) {
   if (kind === 'episode') {           /* snapshot tile: plays from its stored URL */
     playMedia({ title: el.getAttribute('data-title') || '', url: el.getAttribute('data-url'),
                 type: el.getAttribute('data-type') || 'mp4', hist: snapshotFromTile(el),
-                resumeKey: 'episode|' + id });
+                resumeKey: resumeKeyFor('episode', id) });
     return;
   }
   var it = findItem(kind, id);
@@ -5355,7 +5438,7 @@ function activateTile(el) {
       playMedia({ title: snapTitle, url: liveUrl(id), type: 'hls', live: true, hist: snapshotFromTile(el) });
     } else if (kind === 'movies') {
       playMedia({ title: snapTitle, url: movieUrl(id, 'mp4'), type: 'mp4',
-                  hist: snapshotFromTile(el), resumeKey: 'movies|' + id });
+                  hist: snapshotFromTile(el), resumeKey: resumeKeyFor('movies', id) });
     }
     return;
   }
@@ -5536,7 +5619,7 @@ function onEpisodeClick() {
     title: title,
     url: url,
     type: 'mp4',
-    resumeKey: 'episode|' + epid,
+    resumeKey: resumeKeyFor('episode', epid),
     hist: { kind: 'episode', id: String(epid),
             name: (currentSeries ? currentSeries.name + ' — ' : '') + title,
             logo: currentSeries ? (currentSeries.cover || '') : '',
@@ -6510,7 +6593,8 @@ function playMedia(ctx) {
   if (liveResumeTimer) { clearTimeout(liveResumeTimer); liveResumeTimer = null; }
   if (speedRecheckTimer) { clearTimeout(speedRecheckTimer); speedRecheckTimer = null; }
   if (ctx.resumeKey && settings.resume) {
-    var e = resumeEntry(ctx.resumeKey);
+    var hit = resumeLookup(ctx.resumeKey);
+    var e = hit ? hit.e : null;
     if (e && e.pos >= 15 && (!e.dur || e.pos < e.dur * 0.95)) { resumeTarget = e.pos; resumeDone = false; }
   }
   liveRetried = false; liveStartAt = Date.now();
@@ -7022,7 +7106,6 @@ function goBack() {
   if (exitDialogOpen) { closeExitDialog(); return; }
   if (confirmOpen) { closeConfirm(false); return; }
   if (langMenuOpen) { closeLangMenu(); return; }
-  if (pickOpen) { closeSectionPicker(); return; }
   /* an open combobox panel swallows Back: close it, stay on the screen */
   if (openPanel) {
     closePanel(openPanel === 'server' ? $('add-server') : $('add-name'));
@@ -7144,23 +7227,6 @@ window.addEventListener('keydown', function (ev) {
       if (li < 0) li = 0;
       var nx = code === 40 ? Math.min(lrows.length - 1, li + 1) : Math.max(0, li - 1);
       if (lrows[nx]) setFocus(lrows[nx]);
-    }
-    else if (code === 13) activate(focusedEl);
-    return;
-  }
-  /* v1.3.14: section picker open: trap input to its four rows
-     (Up/Down move, OK chooses, Back cancels with no change) */
-  if (pickOpen) {
-    ev.preventDefault();
-    if (ev.stopPropagation) ev.stopPropagation();
-    if (code === 461 || code === 10009 || code === 27) closeSectionPicker();
-    else if (code === 38 || code === 40) {
-      var prows = $('pick-dialog').querySelectorAll('.pick-opt');
-      var pi = -1;
-      for (var pri = 0; pri < prows.length; pri++) if (prows[pri] === focusedEl) pi = pri;
-      if (pi < 0) pi = 0;
-      var pnx = code === 40 ? Math.min(prows.length - 1, pi + 1) : Math.max(0, pi - 1);
-      if (prows[pnx]) setFocus(prows[pnx]);
     }
     else if (code === 13) activate(focusedEl);
     return;
@@ -7605,12 +7671,9 @@ function init() {
 
   var homeTiles = document.querySelectorAll('.home-tile, .home-btn');
   for (var i = 0; i < homeTiles.length; i++) homeTiles[i].addEventListener('click', onHomeTileClick);
-  /* v1.3.14: home side-column pills + the section picker rows */
-  $('home-favs-pill').addEventListener('click', function () { openSectionPicker('favs'); });
-  $('home-hist-pill').addEventListener('click', function () { openSectionPicker('history'); });
+  /* v1.3.15 (item 3): only the continue pill remains in the
+     home side column (the favorites/history pills were removed) */
   $('home-continue').addEventListener('click', onContinueClick);
-  var pickOpts = document.querySelectorAll('.pick-opt');
-  for (var pi2 = 0; pi2 < pickOpts.length; pi2++) pickOpts[pi2].addEventListener('click', onPickOptClick);
   /* v1.3.14: browse header — the sort toggle re-renders the grid
      in the chosen order; the search box hands over to the
      section's search screen with whatever was typed */

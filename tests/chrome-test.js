@@ -1,4 +1,12 @@
 /* Wesal TV v1.3.19 — real-Chrome suite (Chrome-for-Testing).
+   v1.3.21 adds: the PRE-HOME section — the accounts screen's
+   QR caption UNDER the code (centered, fully on screen,
+   unclipped; the beside layout clipped it at the edge in the
+   owner's photo) and the faded Movies backdrop (the real tile
+   art, contain-fit, centered, covering the screen) behind the
+   accounts list and the add form, with the content wrappers
+   stacked above it and the account rows' solid background
+   untouched; home carries NO such backdrop.
    v1.3.19 adds: the HOME GEOMETRY section at a real 1920x1080
    (the side column pinned at 302px in both continue states —
    the 1.3.16 growth was the nowrap continue label's min-content
@@ -1297,10 +1305,81 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
      document.activeElement after real key presses. */
   await back();
   await page.waitForSelector('#screen-home.active', { timeout: 10000 });
+  /* ===== v1.3.21: pre-home backdrop + QR caption (owner's photo) =====
+     The accounts screen's QR caption rendered clipped at the
+     screen's left edge beside the code, and its flat blue
+     background was «مش مظبوطة»: the caption now stacks UNDER
+     the code, centered on it, and the Movies hero art rides
+     faded + centered + complete (contain) behind the pre-home
+     flow only. Home must carry NO such backdrop. */
+  assert('v1.3.21: home carries NO pre-home backdrop',
+    await page.evaluate(() => !document.querySelector('#screen-home .prehome-backdrop')));
   await page.click('.home-btn[data-nav="accounts"]');
   await page.waitForSelector('#screen-accounts.active', { timeout: 10000 });
+  const acc21 = await page.evaluate(() => {
+    const scr = document.getElementById('screen-accounts');
+    const bd = scr.querySelector('.prehome-backdrop');
+    const cs = getComputedStyle(bd);
+    const br = bd.getBoundingClientRect(), sr = scr.getBoundingClientRect();
+    /* the contain-fit drawn size, from the real natural size:
+       the whole picture scaled inside the box, touching one axis */
+    const sc = Math.min(br.width / bd.naturalWidth, br.height / bd.naturalHeight);
+    const dw = bd.naturalWidth * sc, dh = bd.naturalHeight * sc;
+    const img = scr.querySelector('.accounts-head .qr-img');
+    const cap = scr.querySelector('.accounts-head .qr-caption');
+    const ir = img.getBoundingClientRect(), cr = cap.getBoundingClientRect();
+    const list = scr.querySelector('.accounts-list');
+    const row = scr.querySelector('.acc-row');
+    return {
+      loaded: bd.complete && bd.naturalWidth === 880 && bd.naturalHeight === 377,
+      fit: cs.objectFit, op: parseFloat(cs.opacity), pe: cs.pointerEvents, pos: cs.objectPosition,
+      covers: Math.abs(br.x - sr.x) <= 1 && Math.abs(br.y - sr.y) <= 1 &&
+              Math.abs(br.width - sr.width) <= 1 && Math.abs(br.height - sr.height) <= 1,
+      drawnFit: dw <= br.width + 1 && dh <= br.height + 1 &&
+              (Math.abs(dw - br.width) <= 1 || Math.abs(dh - br.height) <= 1),
+      listPos: getComputedStyle(list).position, listZ: getComputedStyle(list).zIndex,
+      capBelow: cr.y >= ir.bottom - 1,
+      capCentered: Math.abs((cr.x + cr.width / 2) - (ir.x + ir.width / 2)) <= 4,
+      capInView: cr.x >= 0 && cr.right <= window.innerWidth && cr.y >= 0 && cr.bottom <= window.innerHeight,
+      capNotClipped: cap.scrollWidth <= cap.clientWidth + 1,
+      rowBg: row ? getComputedStyle(row).backgroundColor : 'NO ROW'
+    };
+  });
+  assert('v1.3.21 accounts: backdrop is the Movies tile art, loaded', acc21.loaded, acc21);
+  assert('v1.3.21 accounts: backdrop is contain-fit, faded, click-through',
+    acc21.fit === 'contain' && acc21.op > 0.05 && acc21.op < 0.3 && acc21.pe === 'none', acc21);
+  assert('v1.3.21 accounts: backdrop covers the screen; contain size fits the box and touches an axis; drawn centered (object-position 50% 50%)',
+    acc21.covers && acc21.drawnFit && (acc21.pos === '50% 50%' || acc21.pos === 'center'), acc21);
+  assert('v1.3.21 accounts: content wrappers stack above the backdrop',
+    acc21.listPos === 'relative' && acc21.listZ === '1', acc21);
+  assert('v1.3.21 accounts: QR caption UNDER the code, centered on it, fully on screen, unclipped',
+    acc21.capBelow && acc21.capCentered && acc21.capInView && acc21.capNotClipped, acc21);
+  assert('v1.3.21 accounts: account rows keep their solid background (unaffected)',
+    acc21.rowBg === 'rgb(20, 29, 49)', acc21);
   await page.click('#add-account-btn');
   await page.waitForSelector('#screen-add-account.active', { timeout: 10000 });
+  const add21 = await page.evaluate(() => {
+    const scr = document.getElementById('screen-add-account');
+    const bd = scr.querySelector('.prehome-backdrop');
+    const cs = getComputedStyle(bd);
+    const img = scr.querySelector('.qr-img'), cap = scr.querySelector('.qr-caption');
+    const ir = img.getBoundingClientRect(), cr = cap.getBoundingClientRect();
+    const box = scr.querySelector('.login-box');
+    return {
+      loaded: bd.complete && bd.naturalWidth === 880,
+      fit: cs.objectFit, op: parseFloat(cs.opacity),
+      boxPos: getComputedStyle(box).position, boxZ: getComputedStyle(box).zIndex,
+      capBelow: cr.y >= ir.bottom - 1,
+      capCentered: Math.abs((cr.x + cr.width / 2) - (ir.x + ir.width / 2)) <= 4,
+      capInView: cr.x >= 0 && cr.right <= window.innerWidth && cr.y >= 0 && cr.bottom <= window.innerHeight,
+      capNotClipped: cap.scrollWidth <= cap.clientWidth + 1
+    };
+  });
+  assert('v1.3.21 add form: faded contain-fit Movies backdrop present, form box stacked above it',
+    add21.loaded && add21.fit === 'contain' && add21.op > 0.05 && add21.op < 0.3 &&
+    add21.boxPos === 'relative' && add21.boxZ === '1', add21);
+  assert('v1.3.21 add form: QR caption UNDER the code, centered on it, fully on screen, unclipped',
+    add21.capBelow && add21.capCentered && add21.capInView && add21.capNotClipped, add21);
   const activeId = async () => page.evaluate(() => (document.activeElement || {}).id || '');
   /* unlock the name: a foreign server URL frees the name field */
   await page.fill('#add-server', 'http://foreign.example:8080');

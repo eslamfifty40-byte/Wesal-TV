@@ -44,6 +44,11 @@
    Enter still advances the chain, the v1.3.13 blur net stays
    OFF in touch mode (and alive in the TV boot), and an outside
    tap dismisses an open combo panel.
+   1.3.21: the pre-home backdrop + QR caption section — the
+   Movies hero art rides faded behind the accounts list and the
+   add/edit forms only (never home), every pre-home QR block
+   stacks its caption under the code, and the CSS pins hold the
+   contain fit, the fade and the column layout.
    Boots the REAL app (index.html + portraits.js + logos.js + app.js
    inlined) against a fake Xtream server (stubbed XMLHttpRequest)
    and drives it the way the owner does: home tiles, sidebar rows,
@@ -493,6 +498,31 @@ function back() {
   /* --- add-account form --- */
   document.querySelector('.home-btn[data-nav="accounts"]').click();
   await waitFor(() => $('screen-accounts').classList.contains('active'), 6000, 'accounts open');
+  /* v1.3.21: the pre-home flow (accounts list + add/edit forms)
+     carries the Movies hero art as a FADED contain-fit backdrop
+     — never on home — and every pre-home QR block stacks its
+     caption UNDER the code (the beside layout clipped it at the
+     accounts screen's edge in the owner's photo) */
+  ['screen-accounts', 'screen-add-account', 'screen-edit-account'].forEach(id => {
+    const bd = document.querySelector('#' + id + ' .prehome-backdrop');
+    assert('v1.3.21: ' + id + ' carries the faded Movies backdrop',
+      !!bd && bd.getAttribute('src') === 'tiles/tile-movies.jpg');
+    const qb = document.querySelector('#' + id + ' .qr-block');
+    const qImg = qb && qb.querySelector('.qr-img');
+    const qCap = qb && qb.querySelector('.qr-caption');
+    assert('v1.3.21: ' + id + ' QR caption follows the code inside its block (under it)',
+      !!qImg && !!qCap &&
+      !!((qImg.compareDocumentPosition(qCap) & window.Node.DOCUMENT_POSITION_FOLLOWING)));
+  });
+  assert('v1.3.21: home carries NO pre-home backdrop',
+    !document.querySelector('#screen-home .prehome-backdrop'));
+  const cssPre = fs.readFileSync(path.join(__dirname, '..', 'app', 'style.css'), 'utf8');
+  assert('v1.3.21: CSS pins — backdrop absolute + contain + faded, content stacked above, QR block is a column',
+    /\.prehome-backdrop\s*\{[^}]*position:\s*absolute/.test(cssPre) &&
+    /\.prehome-backdrop\s*\{[^}]*object-fit:\s*contain/.test(cssPre) &&
+    /\.prehome-backdrop\s*\{[^}]*opacity:\s*0\./.test(cssPre) &&
+    /#screen-accounts \.accounts-list[^{]*\{[^}]*z-index:\s*1/.test(cssPre) &&
+    /\.qr-block\s*\{[^}]*flex-direction:\s*column/.test(cssPre));
   $('add-account-btn').click();
   await waitFor(() => $('screen-add-account').classList.contains('active'), 6000, 'add-account form opens');
   assert('form opens on our gateway with the name locked', $('add-name').readOnly === true);
@@ -631,6 +661,25 @@ function back() {
   mockHour(20);
   document.querySelector('.hic-btn[data-nav="reload"]').click();
   assert('home: evening greeting at hour 20', $('home-greet').textContent.includes('مساء الخير'), $('home-greet').textContent);
+  /* v1.3.21: the owner's exact boundary — at 12 midnight the
+     greeting is «صباح الخير», from 12 noon onward it is
+     «مساء الخير»: hour < 12 morning, hour >= 12 evening */
+  mockHour(0);
+  document.querySelector('.hic-btn[data-nav="reload"]').click();
+  assert('home: hour 0 (midnight) greets «صباح الخير» (owner boundary)',
+    $('home-greet').textContent.includes('صباح الخير'), $('home-greet').textContent);
+  mockHour(11);
+  document.querySelector('.hic-btn[data-nav="reload"]').click();
+  assert('home: hour 11 still greets «صباح الخير» (owner boundary)',
+    $('home-greet').textContent.includes('صباح الخير'), $('home-greet').textContent);
+  mockHour(12);
+  document.querySelector('.hic-btn[data-nav="reload"]').click();
+  assert('home: hour 12 (noon) greets «مساء الخير» (owner boundary)',
+    $('home-greet').textContent.includes('مساء الخير'), $('home-greet').textContent);
+  mockHour(23);
+  document.querySelector('.hic-btn[data-nav="reload"]').click();
+  assert('home: hour 23 greets «مساء الخير» (owner boundary)',
+    $('home-greet').textContent.includes('مساء الخير'), $('home-greet').textContent);
   window.Date = RealDate;
   document.querySelector('.hic-btn[data-nav="reload"]').click();
   await sleep(300);

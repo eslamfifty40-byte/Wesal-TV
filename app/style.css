@@ -108,7 +108,8 @@ html[dir="ltr"] .expiry { margin-left: auto; }
    in space. The player keeps its corner chip; browse/episodes use the
    chevron in their top bar. */
 #screen-add-account .back-btn, #screen-edit-account .back-btn,
-#screen-settings .back-btn, #screen-search .back-btn {
+#screen-settings .back-btn, #screen-search .back-btn,
+#screen-accounts .back-btn {
   padding: 14px 34px;
   font-size: 25px; font-weight: 700; color: #fff;
   background: linear-gradient(90deg, #2563eb, #7c3aed);
@@ -191,13 +192,16 @@ img.qr-img { width: 144px !important; height: 144px !important; max-width: 144px
 .home-top-end { display: flex; align-items: flex-start; gap: 30px; }
 html[dir="rtl"] .home-top-end { margin-right: auto; }
 html[dir="ltr"] .home-top-end { margin-left: auto; }
-.home-clockbox { padding-top: 4px; }
-.home-clock { font-size: 36px; font-weight: 800; color: #fff; white-space: nowrap; direction: ltr; }
-html[dir="rtl"] .home-clock { text-align: left; }
-html[dir="ltr"] .home-clock { text-align: right; }
-.home-date { margin-top: 4px; font-size: 20px; color: #9fb2d0; white-space: nowrap; }
-html[dir="rtl"] .home-date { text-align: left; }
-html[dir="ltr"] .home-date { text-align: right; }
+/* v1.3.16 (addenda 7+8): clock + date centered together in the
+   top bar's empty middle — the block flex-grows between the brand
+   block and the round buttons and centers its two lines */
+.home-top-center { flex: 1 1 auto; min-width: 0; text-align: center; padding-top: 2px; }
+.home-clock { font-size: 36px; font-weight: 800; color: #fff; white-space: nowrap; text-align: center; }
+html[dir="rtl"] .home-clock { text-align: center; }
+html[dir="ltr"] .home-clock { text-align: center; }
+.home-date { margin-top: 4px; font-size: 20px; color: #9fb2d0; white-space: nowrap; text-align: center; }
+html[dir="rtl"] .home-date { text-align: center; }
+html[dir="ltr"] .home-date { text-align: center; }
 .home-icons { display: flex; gap: 14px; }
 .hic-btn {
   display: flex; flex-direction: column; align-items: center; gap: 5px;
@@ -272,6 +276,15 @@ html[dir="ltr"] .ht-text { left: 26px; text-align: left; }
   background: #1a2745; border: 2px solid #2b3a5c; border-radius: 999px;
 }
 .home-continue { border-radius: 16px; background: #16233f; }
+/* v1.3.16: WhatsApp contact pill — always visible under the
+   continue pill; deep-green plate so it reads as WhatsApp at a
+   glance while staying in the column's dark palette */
+.home-whatsapp { border-radius: 16px; background: #0f2e1d; border-color: #1f7a44; }
+.home-whatsapp .wa-label { font-size: 22px; }
+.home-whatsapp .wa-number { margin-top: 4px; font-size: 27px; font-weight: 800; color: #4ade80; letter-spacing: 1px; }
+/* v1.3.16 (addendum 5): the accounts list's own top row carrying
+   its visible «رجوع» pill, above the brand/QR header */
+.accounts-toprow { display: flex; margin-bottom: 12px; }
 html[dir="rtl"] .home-continue { text-align: right; }
 html[dir="ltr"] .home-continue { text-align: left; }
 #home-continue-label { font-size: 22px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -306,6 +319,7 @@ html[dir="ltr"] #home-continue-fill { left: 0; }
 .bar-live { background: linear-gradient(90deg, #e33, #f80); }
 .bar-movies { background: linear-gradient(90deg, #d6336c, #7b2ff7); }
 .bar-series { background: linear-gradient(90deg, #0aa, #06c); }
+.bar-sport { background: linear-gradient(90deg, #1a9e4b, #0a6ebd); }
 .chev-btn {
   flex: 0 0 auto; width: 64px; height: 64px;
   display: flex; align-items: center; justify-content: center;
@@ -333,11 +347,11 @@ html[dir="ltr"] #home-continue-fill { left: 0; }
   flex: 1; min-width: 0; text-align: center;
   font-size: 38px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.section-bar .bar-back {
+#screen-episodes .section-bar .bar-back {
   position: absolute; top: 50%; transform: translateY(-50%); z-index: 1;
 }
-html[dir="rtl"] .section-bar .bar-back { right: 26px; }
-html[dir="ltr"] .section-bar .bar-back { left: 26px; }
+html[dir="rtl"] #screen-episodes .section-bar .bar-back { right: 26px; }
+html[dir="ltr"] #screen-episodes .section-bar .bar-back { left: 26px; }
 .bar-status {
   position: absolute; top: 50%; transform: translateY(-50%); z-index: 1;
   font-size: 24px; color: rgba(255, 255, 255, 0.88); white-space: nowrap;
@@ -354,7 +368,7 @@ html[dir="rtl"] .topbar .back-btn { right: 0; }
 html[dir="ltr"] .topbar .back-btn { left: 0; }
 /* the global .focused scale must not cancel the corner pills'
    centering transform (they would jump by half their height) */
-.section-bar .bar-back.focused, .topbar .back-btn.focused {
+#screen-episodes .section-bar .bar-back.focused, .topbar .back-btn.focused {
   transform: translateY(-50%) scale(1.045);
 }
 /* (v1.3.0: the sort control was removed entirely at the owner's
@@ -365,19 +379,32 @@ html[dir="ltr"] .topbar .back-btn { left: 0; }
    two full poster rows (plus a peek of the third) at 720p. */
 #screen-browse { padding-top: 36px; padding-bottom: 30px; }
 #screen-browse.active { display: flex; flex-direction: column; }
-/* v1.3.14: persistent header row above the colored section bar —
-   the «Wesal TV» brand, a search box (focusing/typing hands over
-   to the section's search screen with the typed text) and the
-   sort toggle (server order <-> A-Z by displayed title) */
-#browse-head { display: flex; align-items: center; gap: 20px; flex: 0 0 auto; margin-bottom: 14px; }
-.browse-brand { font-size: 34px; }
-#browse-search { flex: 1; height: 56px; font-size: 24px; min-width: 0; }
+/* v1.3.16 (addenda 11a + 12b): the section bar IS the header —
+   back pill, title, account chip, then the search box + sort
+   toggle grouped at the far side, all in-flow flex children of
+   the padded bar, so nothing can clip at the screen edge */
+#browse-bar .bar-title { flex: 0 1 auto; }
+.bar-account {
+  display: flex; align-items: center; gap: 10px; flex: 0 1 auto; min-width: 0;
+  padding: 6px 14px; border-radius: 999px;
+  background: rgba(10, 16, 30, 0.30); border: 2px solid rgba(255, 255, 255, 0.35);
+}
+.bar-account-ico { width: 34px; height: 34px; border-radius: 9px; flex: 0 0 auto; }
+#browse-account-name {
+  font-size: 22px; font-weight: 700; color: #fff; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; max-width: 320px;
+}
+.bar-spacer { flex: 1 1 auto; }
+#browse-search {
+  flex: 0 1 430px; height: 54px; font-size: 23px; min-width: 140px;
+  background: rgba(10, 16, 30, 0.35); border-color: rgba(255, 255, 255, 0.45); color: #fff;
+}
 html[dir="rtl"] #browse-search { text-align: right; }
 html[dir="ltr"] #browse-search { text-align: left; }
 .browse-sort {
   flex: 0 0 auto; padding: 13px 28px; white-space: nowrap;
-  font-size: 23px; font-weight: 700; color: #e7edf8; text-align: center;
-  background: #1a2745; border: 2px solid #2b3a5c; border-radius: 999px; cursor: pointer;
+  font-size: 23px; font-weight: 700; color: #fff; text-align: center;
+  background: rgba(10, 16, 30, 0.35); border: 2px solid rgba(255, 255, 255, 0.45); border-radius: 999px; cursor: pointer;
 }
 .browse-body { flex: 1; display: flex; gap: 22px; margin-top: 16px; min-height: 0; }
 /* The sidebar scrolls internally (a flex child with min-height:0).
@@ -840,34 +867,49 @@ html[dir="ltr"] .detail-info { margin-left: 364px; }
   background: linear-gradient(90deg, #2563eb, #7c3aed);
   border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 999px;
 }
+/* v1.3.16 (addendum 13): NO line-clamp anywhere on this page —
+   the owner's TV photo: a two-line title's second line painted
+   UNDER the chips row, the cast's second line under the plot.
+   Chromium 53's -webkit-line-clamp box mis-measures its own
+   height, so the following block overlaps the clamped line.
+   Every text block now takes its full wrapped height in normal
+   flow («ما يبقاش في كلام مختفي» — no hidden text). */
 .detail-title {
-  font-size: 54px; font-weight: 800; color: #fff; line-height: 1.2;
+  font-size: 54px; font-weight: 800; color: #fff; line-height: 1.25;
   text-shadow: 0 3px 16px rgba(0, 0, 0, 0.6);
-  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
   overflow-wrap: break-word;
 }
 .detail-chips { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+/* v1.3.16 (addendum 14, owner's follow-up): the meta chips are
+   SMALL ROUNDED-RECTANGLE badges like his Show Plus reference —
+   not circles — compact in a row, text dead-center inside (fixed
+   height + flex centering + line-height 1, Chromium-53-safe) */
 .detail-chip {
-  padding: 7px 18px; font-size: 22px; font-weight: 700; color: #e7edf8;
-  background: rgba(20, 29, 49, 0.85); border: 2px solid #2b3a5c; border-radius: 999px;
-  direction: ltr;
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 42px; padding: 0 15px; line-height: 1;
+  font-size: 21px; font-weight: 700; color: #e7edf8;
+  background: rgba(20, 29, 49, 0.85); border: 2px solid #2b3a5c; border-radius: 10px;
 }
-/* v1.3.15 (item 5b): genre/cast WRAP inside the column (clamped
-   to two lines) — the old nowrap+ellipsis lines ran under the
-   poster and off the edges on the TV instead of ellipsizing */
+.detail-chip svg { flex: 0 0 auto; }
+/* genre/cast: plain wrapping blocks in the column's flow */
 .detail-line {
-  margin-top: 16px; font-size: 25px; color: #cdd9ee; line-height: 1.4;
-  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  margin-top: 16px; font-size: 25px; color: #cdd9ee; line-height: 1.45;
   overflow-wrap: break-word;
 }
 .detail-line:empty { display: none; }
+/* v1.3.16 (addendum 13, sharpened by the Demon Slayer photo):
+   the text column and the buttons row live in STRICT vertical
+   zones — title/chips/genre/cast keep their natural height, the
+   plot flexes inside the space that remains and clips its own
+   tail inside its own box if it ever runs long, and the buttons
+   row is pinned below it. Text can never slide under the buttons
+   (or under anything) again. */
 .detail-plot {
   margin-top: 20px; font-size: 25px; line-height: 1.55; color: #dbe6f7;
-  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical;
-  overflow-wrap: break-word;
+  overflow-wrap: break-word; min-height: 0; flex: 1 1 auto; overflow: hidden;
 }
 .detail-plot:empty { display: none; }
-.detail-btns { display: flex; gap: 18px; flex-wrap: wrap; margin-top: auto; padding-top: 28px; }
+.detail-btns { display: flex; gap: 18px; flex-wrap: wrap; flex: 0 0 auto; margin-top: 28px; }
 .detail-btns .small-btn { height: 68px; line-height: 68px; }
 #detail-fav { background: #1a2745; border-color: #2b3a5c; }
 #detail-fav.on { background: linear-gradient(90deg, #be3455, #7c3aed); border-color: transparent; }
@@ -1007,6 +1049,42 @@ html[dir="ltr"] .player-screen.mini { right: 26px; left: auto; }
   z-index: 5; cursor: pointer;
 }
 .player-screen.mini .mini-frame { display: block; }
+/* v1.3.16: round X badge at the mini frame's top start corner —
+   always visible in mini (the owner closes it with the phone-
+   remote pointer). The X is two rotated CSS bars: the span is one
+   bar, its ::after the other; no font glyph anywhere. */
+.mini-x {
+  display: none; position: absolute; top: 8px; width: 44px; height: 44px;
+  border-radius: 50%; background: rgba(10, 16, 30, 0.88);
+  border: 2px solid #ffffff; z-index: 7; cursor: pointer;
+}
+html[dir="rtl"] .mini-x { right: 8px; }
+html[dir="ltr"] .mini-x { left: 8px; }
+.player-screen.mini .mini-x { display: block; }
+.mini-x-bar {
+  position: absolute; left: 50%; top: 50%; width: 22px; height: 3px;
+  margin-left: -11px; margin-top: -2px; background: #ffffff; border-radius: 2px;
+  transform: rotate(45deg);
+}
+.mini-x-bar::after {
+  content: ''; position: absolute; left: 0; top: 0; width: 22px; height: 3px;
+  background: #ffffff; border-radius: 2px; transform: rotate(90deg);
+}
+/* v1.3.16 (addendum 3 clarification): the tap state mark — a big
+   centered glyph flashing over the mini picture on every tap:
+   pause = two bars, play = a triangle, both pure CSS shapes on
+   a soft dark disc; it fades out on its own and never takes the
+   pointer (clicks pass straight through to the frame) */
+.player-screen .mini-state { display: none; }
+.player-screen.mini .mini-state { display: block; position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin-left: -42px; margin-top: -42px; border-radius: 50%; background: rgba(5,10,18,.55); opacity: 0; transition: opacity .25s ease; pointer-events: none; z-index: 8; }
+.player-screen.mini .mini-state.on { opacity: 1; }
+.mini-state .ms-bar { display: none; position: absolute; top: 25px; width: 11px; height: 34px; background: #ffffff; border-radius: 3px; }
+.mini-state .ms-bar:first-child { left: 26px; }
+.mini-state .ms-bar:nth-child(2) { left: 47px; }
+.mini-state.st-pause .ms-bar { display: block; }
+.mini-state .ms-tri { display: none; position: absolute; top: 24px; left: 31px; width: 0; height: 0; border-top: 18px solid transparent; border-bottom: 18px solid transparent; border-left: 30px solid #ffffff; }
+.mini-state.st-play .ms-tri { display: block; }
+
 .mini-btns {
   display: none; position: absolute; left: 0; right: 0; bottom: 10px; z-index: 6;
   justify-content: center; gap: 10px;

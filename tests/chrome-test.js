@@ -1,4 +1,14 @@
-/* Wesal TV v1.3.15 — real-Chrome suite (Chrome-for-Testing).
+/* Wesal TV v1.3.16 — real-Chrome suite (Chrome-for-Testing).
+   v1.3.16 adds: NO speed control anywhere (the button is gone,
+   no .m3u8 twin is ever requested, playbackRate stays 1 — the
+   former speed sections prove the inverse now), the mini
+   pointer controls (video-area tap toggles pause both ways,
+   the round X badge stops for real, grow keeps its zero-media-
+   call proof), the 12-hour clock + date in the header CENTER,
+   the WhatsApp pill + the restored history pill, the section
+   bar carrying the active account's name, and the detail
+   no-hidden-text geometry (title/chips/genre/cast/plot/buttons
+   in separate zones; square chips with centered text).
    v1.3.15 adds: hero tiles carrying the bundled tile art (loaded,
    covering, focus ring visible), the LIGHT QR tile + its
    never-blank short-link fallback (forced 404), the home
@@ -16,9 +26,7 @@
    real geometry (hero -> top-bar icons -> tiles -> side pills),
    browse header brand + sidebar counts + «أضيف مؤخرًا» ordering
    + the A-Z sort toggle + header search + the rating badge, the
-   VOD speed twin trial (a .mp4 whose .m3u8 twin carries audio
-   holds 1.25x WITH sound and position; a 404 twin reverts
-   silently at 1x and is cached), the DETAIL page (title, meta
+   VOD playback of direct files, the DETAIL page (title, meta
    chips, genre/cast, plot from get_vod_info; resume-state
    buttons) and the continue-watching pill resuming at a real
    saved position. Movie tiles now land on the detail page, so
@@ -29,7 +37,7 @@
    button on the add-account form, no mid-form submission, and
    the rapid double-Enter (IME-echo) guard.
    Proves, against the Xtream-shaped fixture (tests/fixture-server.js):
-   v1.3.11 ITEM 1 — a speed trial can NEVER surface the play-error
+   v1.3.11 ITEM 1 (twin machinery REMOVED in 1.3.16) — a speed trial could NEVER surface the play-error
      screen: twin shapes (a) playlist 200 but segments 404 and
      (b) playlist 200-but-garbage both end in a SILENT revert to the
      original stream at 1x; the failed twin is cached, so a second
@@ -57,17 +65,9 @@
      them, starting another item takes over fullscreen, close is a
      real stop that releases the stream; live shrinks and keeps
      playing too.
-   (Standing 1.3.10 coverage below: ITEM 3 speed twins, ITEM 1
-   heart geometry, ITEM 2 logo pack.)
-   ITEM 3 — speed on a LIVE .ts stream:
-     a) channel 1 (its .m3u8 twin EXISTS and plays with audio):
-        after pressing speed, playback is on the hls.js/MSE
-        pipeline (blob: currentSrc) at 1.25x, audio bytes keep
-        decoding, video not paused;
-     b) channel 2 (its .m3u8 twin 404s): after pressing speed,
-        playback is BACK on the original .ts URL at exactly 1x,
-        still playing (currentTime advancing) — never fast-and-
-        silent, never stranded on the dead twin.
+   (Standing 1.3.10 coverage below: ITEM 1 heart geometry,
+   ITEM 2 logo pack. The 1.3.10 ITEM 3 speed-twin sections were
+   retired in 1.3.16 with the speed control itself.)
    ITEM 1 — the favorite heart's physical corner comes from the
      dir-keyed rules: in RTL it hugs the tile's LEFT edge (+8px),
      in LTR its RIGHT edge.
@@ -169,50 +169,39 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   assert('LTR: heart hugs the RIGHT edge (+8)', Math.abs(g.rightGap - 8) <= 3, g);
   await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
 
-  /* ITEM 3a: twin exists -> swap kept, rate + audio */
+  /* v1.3.16 (addendum 4): NO speed control — the button is gone
+     from the DOM, no twin is EVER requested, rate stays 1 */
+  assert('no speed control anywhere in the player DOM',
+    await page.evaluate(() => !document.getElementById('pb-speed')));
   await page.click('.tile[data-id="1"]');
   let s = await waitPlaying('/live/u/p/1.ts');
   assert('ch1 starts native on the .ts URL', s.src.includes('/live/u/p/1.ts'), s.src);
-  const baseBytes = s.audioBytes;
-  /* the bar auto-hides after a few seconds; the speed button's
-     handler is a direct listener, so click it through the DOM */
-  await page.evaluate(() => document.getElementById('pb-speed').click());
-  s = await waitPlaying('blob:', 20000);
-  /* wait until the trial has judged and the rate is applied, then
-     confirm it is HELD (hls.js's latency controller used to stomp
-     it back to 1x within a second) */
-  const t0 = Date.now();
-  for (;;) {
-    s = await videoState();
-    if (s.rate === 1.25) break;
-    if (Date.now() - t0 > 12000) break;
-    await sleep(300);
-  }
-  await sleep(2500);
+  await sleep(3000);
   s = await videoState();
-  assert('ch1 speed: pipeline swapped to hls.js (blob:)', s.src.startsWith('blob:'), s.src);
-  assert('ch1 speed: rate is 1.25x', s.rate === 1.25, s.rate);
-  assert('ch1 speed: audio bytes grew past the native baseline', s.audioBytes > baseBytes, { baseBytes, now: s.audioBytes });
-  assert('ch1 speed: still playing', !s.paused && s.readyState >= 2, s);
+  assert('ch1 no-speed: still on the original .ts (no twin swap)', s.src.includes('/live/u/p/1.ts'), s.src);
+  assert('ch1 no-speed: playbackRate stays exactly 1', s.rate === 1, s.rate);
+  assert('ch1 no-speed: the .m3u8 twin was NEVER requested',
+    (srv.hits['/live/u/p/1.m3u8'] || 0) === 0, srv.hits['/live/u/p/1.m3u8']);
+  assert('ch1 no-speed: still playing', !s.paused && s.readyState >= 2, s);
   await back();
   await page.waitForSelector('.tile[data-id="2"]', { timeout: 10000 }).catch(() => {});
   /* browse reopens on News; switch to the Sports category for ch2 */
   await page.click('.side-row[data-cat="11"]');
   await page.waitForSelector('.tile[data-id="2"]', { timeout: 15000 });
 
-  /* ITEM 3b: twin 404s -> revert to the original .ts at 1x, alive */
+  /* ch2 (its twin used to 404): same — native at 1x, no twin */
   await page.click('.tile[data-id="2"]');
   s = await waitPlaying('/live/u/p/2.ts');
   assert('ch2 starts native on the .ts URL', s.src.includes('/live/u/p/2.ts'), s.src);
-  await page.evaluate(() => document.getElementById('pb-speed').click());
-  await sleep(10000);   /* trial + error path + revert */
+  await sleep(2500);
   s = await videoState();
-  assert('ch2 speed: back on the ORIGINAL .ts URL', s.src.includes('/live/u/p/2.ts'), s.src);
-  assert('ch2 speed: rate reverted to exactly 1x', s.rate === 1, s.rate);
+  assert('ch2 no-speed: still on the original .ts at exactly 1x',
+    s.src.includes('/live/u/p/2.ts') && s.rate === 1, s);
+  assert('ch2 no-speed: twin never requested', (srv.hits['/live/u/p/2.m3u8'] || 0) === 0, srv.hits['/live/u/p/2.m3u8']);
   const ct1 = s.ct;
   await sleep(1300);
   const s2 = await videoState();
-  assert('ch2 speed: playback alive and advancing after revert', !s2.paused && s2.ct > ct1, { ct1, ct2: s2.ct, paused: s2.paused });
+  assert('ch2 no-speed: playback alive and advancing', !s2.paused && s2.ct > ct1, { ct1, ct2: s2.ct, paused: s2.paused });
 
   /* ================= v1.3.11 ================= */
   async function waitHits(pathname, n, timeout) {
@@ -295,36 +284,28 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.click('.side-row[data-cat="10"]');
   await page.waitForSelector('.tile[data-id="6"]', { timeout: 10000 });
 
-  /* ===== ITEM 1a: twin playlist 200, segments 404 ===== */
+  /* ===== v1.3.16: the bad-segments channel just plays natively ===== */
   await page.click('.tile[data-id="6"]');
   await waitPlaying('/live/u/p/6.ts');
-  assert('no twin request before an explicit speed press', (srv.hits['/live/u/p/6.m3u8'] || 0) === 0, srv.hits['/live/u/p/6.m3u8']);
   const watch6 = await watchErrors();
-  await page.evaluate(() => document.getElementById('pb-speed').click());
-  assert('bad-segments twin: trial engaged the twin', await waitHits('/live/u/p/6.m3u8', 1, 8000));
-  const rev6 = await waitReverted('/live/u/p/6.ts');
-  assert('bad-segments twin: silent revert to the original stream at 1x', !!rev6, rev6);
-  assert('bad-segments twin: play-error UI NEVER appeared', !(await watch6.seen()));
-  const twinHits6 = srv.hits['/live/u/p/6.m3u8'] || 0;
-  await page.evaluate(() => document.getElementById('pb-speed').click());
-  const toast6 = await page.waitForFunction(
-    () => (document.getElementById('player-status').textContent || '').includes('السرعة غير متاحة'),
-    null, { timeout: 6000 }).then(() => true).catch(() => false);
-  assert('second press: «السرعة غير متاحة لهذه القناة» status toast', toast6);
-  assert('second press: NO new twin request (failure cached for the session)',
-    (srv.hits['/live/u/p/6.m3u8'] || 0) === twinHits6, { before: twinHits6, after: srv.hits['/live/u/p/6.m3u8'] });
-  assert('error UI still never appeared after the second press', !(await watch6.seen()));
+  await sleep(2500);
+  s = await videoState();
+  assert('bad-segments channel: no twin request EVER (speed is gone)',
+    (srv.hits['/live/u/p/6.m3u8'] || 0) === 0, srv.hits['/live/u/p/6.m3u8']);
+  assert('bad-segments channel: native playback at 1x, still playing',
+    s.src.includes('/live/u/p/6.ts') && s.rate === 1 && !s.paused, s);
+  assert('bad-segments channel: play-error UI NEVER appeared', !(await watch6.seen()));
   await toBrowse();
 
-  /* ===== ITEM 1b: twin playlist 200-but-garbage ===== */
+  /* ===== v1.3.16: the garbage-twin channel just plays natively ===== */
   await page.click('.tile[data-id="7"]');
   await waitPlaying('/live/u/p/7.ts');
   const watch7 = await watchErrors();
-  await page.evaluate(() => document.getElementById('pb-speed').click());
-  assert('garbage twin: trial engaged', await waitHits('/live/u/p/7.m3u8', 1, 8000));
-  const rev7 = await waitReverted('/live/u/p/7.ts');
-  assert('garbage twin: silent revert to the original stream at 1x', !!rev7, rev7);
-  assert('garbage twin: play-error UI NEVER appeared', !(await watch7.seen()));
+  await sleep(2000);
+  s = await videoState();
+  assert('garbage-twin channel: no twin request, native at 1x, still playing',
+    (srv.hits['/live/u/p/7.m3u8'] || 0) === 0 && s.rate === 1 && !s.paused, s);
+  assert('garbage-twin channel: play-error UI NEVER appeared', !(await watch7.seen()));
   await toBrowse();
 
   /* ===== ITEM 2: count PIPELINE STARTS at the app level (video.src
@@ -434,7 +415,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const miniS2 = await videoState();
   assert('mini: position keeps advancing while browsing', miniS2.ct > miniS1.ct, { a: miniS1.ct, b: miniS2.ct });
   assert('mini: origin-screen focus is live (a detail button holds focus)', /small-btn/.test(mini1.focusedCls), mini1.focusedCls);
-  await page.evaluate(() => document.getElementById('mini-frame').click());
+  await page.evaluate(() => document.getElementById('mini-grow').click());
   await page.waitForSelector('#screen-player.active', { timeout: 8000 });
   const miniS3 = await videoState();
   const calls3 = await mediaCalls();
@@ -448,6 +429,42 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   assert('mini: ZERO media calls on grow',
     JSON.stringify(calls3) === JSON.stringify(calls0), { before: calls0, after: calls3 });
   assert('mini: error UI NEVER appeared during shrink/grow', !(await watchMini.seen()));
+
+  /* ===== v1.3.16 (addendum 3): mini POINTER controls =====
+     The owner drives the TV with the phone-remote pointer: a
+     REAL mouse click on the mini VIDEO area toggles pause/play
+     (never grows, never closes); the round X badge at the
+     frame's top corner stops playback for real. */
+  await page.evaluate(() => document.getElementById('pb-shrink').click());
+  await page.waitForSelector('#screen-detail.active', { timeout: 8000 });
+  await sleep(600);
+  await page.click('#mini-frame');
+  await sleep(150);
+  const glyph1 = await page.evaluate(() => document.getElementById('mini-state').className);
+  await sleep(250);
+  let tapS = await videoState();
+  const tapMini = await page.evaluate(() => document.getElementById('screen-player').classList.contains('mini'));
+  assert('mini tap: clicking the video area PAUSES, still mini (no grow, no close)',
+    tapS.paused === true && tapMini, tapS);
+  assert('mini tap: the PAUSE glyph (two bars) flashes over the picture',
+    glyph1.includes('on') && glyph1.includes('st-pause'), glyph1);
+  await page.click('#mini-frame');
+  await sleep(150);
+  const glyph2 = await page.evaluate(() => document.getElementById('mini-state').className);
+  await sleep(250);
+  tapS = await videoState();
+  assert('mini tap: clicking the video area again RESUMES playback', tapS.paused === false, tapS);
+  assert('mini tap: the PLAY glyph (triangle) flashes over the picture',
+    glyph2.includes('on') && glyph2.includes('st-play'), glyph2);
+  await page.click('#mini-x');
+  await sleep(400);
+  const xState = await page.evaluate(() => {
+    const v = document.querySelector('video');
+    return { mini: document.getElementById('screen-player').classList.contains('mini'),
+             attr: v.getAttribute('src'), paused: v.paused };
+  });
+  assert('mini X: the round badge stops playback and leaves mini mode',
+    !xState.mini && xState.attr === null && xState.paused, xState);
 
   /* ===== ITEM 4b: mini -> start another item -> fullscreen takeover ===== */
   await page.evaluate(() => document.getElementById('pb-shrink').click());
@@ -483,7 +500,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
        nothing below them), walk left toward the frame instead */
     const stuck = fid === lastFid;
     lastFid = fid;
-    await page.keyboard.press((fid === 'mini-frame' || fid === 'mini-grow' || stuck) ? 'ArrowLeft' : 'ArrowDown');
+    await page.keyboard.press((fid === 'mini-frame' || fid === 'mini-grow' || fid === 'mini-x' || stuck) ? 'ArrowLeft' : 'ArrowDown');
     await sleep(120);
   }
   assert('mini: إغلاق reachable by remote focus navigation', closeFocused);
@@ -524,7 +541,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   });
   assert('mini: LIVE shrinks (mini class on the player screen) and keeps playing',
     miniLive.mini === true && miniLive.parent === 'screen-player' && !miniLive.paused, miniLive);
-  await page.evaluate(() => document.getElementById('mini-frame').click());
+  await page.evaluate(() => document.getElementById('mini-grow').click());
   await page.waitForSelector('#screen-player.active', { timeout: 8000 });
   assert('mini: live grow restores the fullscreen player', true);
   await toBrowse();
@@ -545,17 +562,22 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   });
   assert('home: greeting line shows the time-aware greeting + the account name',
     homeChrome.greet.includes(homeChrome.wantGreet) && homeChrome.greet.includes('Fixture'), homeChrome);
-  assert('home: clock renders HH:MM', /^\d{2}:\d{2}$/.test(homeChrome.clock), homeChrome.clock);
+  assert('home: clock renders 12-HOUR with ص/م (addendum 7)', /^\d{1,2}:\d{2}\s+(ص|م)$/.test(homeChrome.clock), homeChrome.clock);
+  assert('home: clock + date live in the header CENTER block, none left by the buttons (addendum 8)',
+    await page.evaluate(() => !!document.querySelector('.home-top-center #home-clock') &&
+      !!document.querySelector('.home-top-center #home-date') &&
+      !document.querySelector('.home-top-end #home-clock') &&
+      !document.querySelector('.home-top-end #home-date')));
   assert('home: date line is filled', homeChrome.date.length > 3, homeChrome.date);
   /* the fixture exp_date is the >=2100 lifetime sentinel */
   assert('home: expiry line shows «تاريخ الانتهاء» with the lifetime label',
     homeChrome.expireShown && homeChrome.expire.includes('تاريخ الانتهاء') && homeChrome.expire.includes('مدى الحياة'),
     homeChrome.expire);
 
-  /* v1.3.15: the side column's ONLY pill is now «أكمل المشاهدة»
-     (the favorites/history pills were removed at the owner's
-     order) — seed a resumable movie so the focus walk below has
-     its deterministic target */
+  /* v1.3.16: the side column carries THREE pills — «أكمل
+     المشاهدة», the always-visible WhatsApp pill under it, and
+     the restored «المشاهدة الأخيرة» pill — seed a resumable
+     movie so the focus walk below has its deterministic target */
   await page.evaluate((org) => {
     const key = org + '|u';
     const res = {}; res[key] = { 'movies|900': { pos: 20, dur: 30, ts: Date.now() } };
@@ -567,6 +589,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.waitForSelector('#screen-home.active', { timeout: 20000 });
   await page.waitForSelector('#home-continue', { state: 'visible', timeout: 10000 });
   assert('home: continue pill is the side column pill (seeded resume)', true);
+  assert('home: WhatsApp pill shows the label + the owner number 01027503464 (addendum 1)',
+    await page.evaluate(() => {
+      const w = document.getElementById('home-whatsapp');
+      return !!w && w.textContent.includes('01027503464') && w.textContent.includes('للتواصل واتساب');
+    }));
+  assert('home: the history pill + section picker are back (addendum 6)',
+    await page.evaluate(() => !!document.getElementById('home-hist-pill') && !!document.getElementById('pick-dialog')));
 
   /* ===== v1.3.14: home focus graph (real geometry) ===== */
   const focusNav = () => page.evaluate(() => {
@@ -610,14 +639,23 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const cnt = el => (el && el.querySelector('.side-count')) ? el.querySelector('.side-count').textContent : null;
     const recent = document.querySelector('.side-row[data-view="latest"]');
     return {
-      brand: document.querySelector('.browse-brand').textContent,
+      account: (document.getElementById('browse-account-name') || {}).textContent || '',
+      searchInBar: !!document.querySelector('#browse-bar #browse-search'),
+      sortInBar: !!document.querySelector('#browse-bar #browse-sort'),
       all: cnt(document.querySelector('.side-row[data-view="cat"]')),
       recent: cnt(recent),
       recentLabel: recent.querySelector('.side-label').textContent,
       cat: cnt(document.querySelector('.side-row[data-cat="20"]'))
     };
   });
-  assert('browse: header carries the «Wesal TV» brand', sideCounts.brand.includes('Wesal'), sideCounts.brand);
+  assert('browse: the bar shows the ACTIVE ACCOUNT name (addendum 12b)', sideCounts.account === 'Fixture', sideCounts);
+  assert('browse: search box + sort toggle live inside the section bar (addenda 11a/12b)',
+    sideCounts.searchInBar && sideCounts.sortInBar, sideCounts);
+  assert('browse: the sort toggle is FULLY on-screen (the clipped-chip photo)',
+    await page.evaluate(() => {
+      const r = document.getElementById('browse-sort').getBoundingClientRect();
+      return r.left >= 0 && r.right <= window.innerWidth && r.width > 10;
+    }));
   assert('browse: «الكل» count = the section total (4)', sideCounts.all === '4', sideCounts);
   assert('browse: category row count = its items (4)', sideCounts.cat === '4', sideCounts);
   assert('browse: recent row is «أضيف مؤخرًا» with its shown count',
@@ -679,54 +717,38 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.waitForSelector('#screen-browse.active', { timeout: 6000 });
   });
 
-  /* ===== v1.3.14: VOD speed — the .m3u8 twin trial for direct files ===== */
+  /* ===== v1.3.16 (addendum 4): VOD has NO speed either ===== */
   await page.click('.tile[data-id="902"]');
   await page.waitForSelector('#screen-detail.active', { timeout: 10000 });
   await page.click('#detail-watch');
   let vs = await waitPlaying('/movie/u/p/902.mp4');
-  assert('vod speed: the movie starts natively on the .mp4 file', vs.src.includes('/movie/u/p/902.mp4'), vs.src);
-  /* park at ~12s so the twin swap must preserve a real position */
+  assert('vod: the movie starts natively on the .mp4 file', vs.src.includes('/movie/u/p/902.mp4'), vs.src);
   await page.evaluate(() => { document.querySelector('video').currentTime = 12; });
   await page.waitForFunction(() => document.querySelector('video').currentTime >= 11, { timeout: 8000 });
-  const vBase = await videoState();
   const watchVod = await watchErrors();
-  await page.evaluate(() => document.getElementById('pb-speed').click());
-  assert('vod speed: the .m3u8 twin was requested', await waitHits('/movie/u/p/902.m3u8', 1, 10000));
-  vs = await waitPlaying('blob:', 20000);
-  const vt0 = Date.now();
-  for (;;) { vs = await videoState(); if (vs.rate === 1.25) break; if (Date.now() - vt0 > 12000) break; await sleep(300); }
-  await sleep(2000);
+  await sleep(2500);
   vs = await videoState();
-  assert('vod speed: pipeline swapped to hls.js (blob:)', vs.src.startsWith('blob:'), vs.src);
-  assert('vod speed: rate held at 1.25x on the twin', vs.rate === 1.25, vs.rate);
-  assert('vod speed: audio bytes grew past the native baseline', vs.audioBytes > vBase.audioBytes,
-    { base: vBase.audioBytes, now: vs.audioBytes });
-  assert('vod speed: position preserved across the swap (no restart to 0)', vs.ct >= 9 && vs.ct < 29.5, vs.ct);
-  assert('vod speed: still playing, error UI never appeared', !vs.paused && !(await watchVod.seen()), vs);
+  assert('vod no-speed: still native on the file at exactly 1x',
+    vs.src.includes('/movie/u/p/902.mp4') && vs.rate === 1, vs);
+  assert('vod no-speed: the .m3u8 twin was NEVER requested',
+    (srv.hits['/movie/u/p/902.m3u8'] || 0) === 0, srv.hits['/movie/u/p/902.m3u8']);
+  assert('vod no-speed: position kept advancing, error UI never appeared',
+    vs.ct > 12 && !vs.paused && !(await watchVod.seen()), vs);
   await back();
   await page.waitForSelector('#screen-detail.active', { timeout: 8000 });
   await back();
   await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
-  /* twin 404s -> silent revert at 1x, failure cached */
   await page.click('.tile[data-id="903"]');
   await page.waitForSelector('#screen-detail.active', { timeout: 10000 });
   await page.click('#detail-watch');
   vs = await waitPlaying('/movie/u/p/903.mp4');
-  assert('vod speed 404: the movie starts natively on the .mp4 file', vs.src.includes('/movie/u/p/903.mp4'), vs.src);
-  const watch903 = await watchErrors();
-  await page.evaluate(() => document.getElementById('pb-speed').click());
-  assert('vod speed 404: the twin was attempted', await waitHits('/movie/u/p/903.m3u8', 1, 10000));
-  const rev903 = await waitReverted('/movie/u/p/903.mp4');
-  assert('vod speed 404: silent revert to the file at 1x, still playing', !!rev903, rev903);
-  assert('vod speed 404: error UI never appeared', !(await watch903.seen()));
-  const twinHits903 = srv.hits['/movie/u/p/903.m3u8'] || 0;
-  await page.evaluate(() => document.getElementById('pb-speed').click());
-  const toast903 = await page.waitForFunction(
-    () => (document.getElementById('player-status').textContent || '').includes('السرعة غير متاحة'),
-    null, { timeout: 6000 }).then(() => true).catch(() => false);
-  assert('vod speed 404: second press shows «السرعة غير متاحة» and does NOT retry the twin',
-    toast903 && (srv.hits['/movie/u/p/903.m3u8'] || 0) === twinHits903,
-    { toast903, hits: srv.hits['/movie/u/p/903.m3u8'] });
+  assert('vod 903: starts natively on the .mp4 file', vs.src.includes('/movie/u/p/903.mp4'), vs.src);
+  await sleep(2000);
+  vs = await videoState();
+  assert('vod 903 no-speed: native at 1x, no twin request, no «السرعة غير متاحة» toast',
+    vs.src.includes('/movie/u/p/903.mp4') && vs.rate === 1 &&
+    (srv.hits['/movie/u/p/903.m3u8'] || 0) === 0 &&
+    !(await page.evaluate(() => (document.getElementById('player-status').textContent || '').includes('السرعة غير متاحة'))), vs);
   await back();
   await page.waitForSelector('#screen-detail.active', { timeout: 8000 });
   await back();
@@ -767,7 +789,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   assert('detail: title + genre/cast arrive from get_vod_info',
     det.title === 'Fixture Movie' && det.genre === 'Drama' && det.cast.includes('Actor One'), det);
   assert('detail: meta chips carry duration + rating + year',
-    det.chips.includes('30:00') && det.chips.includes('8.5') && det.chips.includes('2020'), det.chips);
+    det.chips.includes('30د') && det.chips.includes('8.5') && det.chips.includes('2020'), det.chips);
   /* v1.3.15: the duration chip comes from duration_secs (1800);
      the fixture's free-form string is a decoy ('0:19:03', the
      phantom value from the owner's photo) and must never show */
@@ -823,9 +845,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   });
   assert('hero art: the focus ring stays visible over the art',
     !!ring && (ring.shadow !== 'none' || ring.outline.indexOf('none') !== 0), JSON.stringify(ring));
-  assert('home: the favorites/history pills and the picker are GONE',
+  assert('home: favorites pill GONE; history pill + picker + WhatsApp pill present (1.3.16)',
     await page.evaluate(() => !document.getElementById('home-favs-pill') &&
-      !document.getElementById('home-hist-pill') && !document.getElementById('pick-dialog')));
+      !!document.getElementById('home-hist-pill') && !!document.getElementById('pick-dialog') &&
+      !!document.getElementById('home-whatsapp')));
   const qr = await page.evaluate(() => {
     const tile = document.querySelector('.home-qr');
     const img = tile.querySelector('.qr-img');
@@ -876,6 +899,64 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   assert('detail: no server backdrop and no poster -> backdrop layer hidden',
     geo2.bdDisp === 'none', JSON.stringify(geo2));
 
+  /* ===== v1.3.16 (addenda 13+14): NO hidden text; square chips =====
+     Inject the owner's exact long title + extra-long genre/cast/
+     plot into the live detail page and measure the REAL layout:
+     title/chips/genre/cast/plot/buttons in strictly separate
+     vertical zones, nothing clipped horizontally, the title/
+     genre/cast never clipped vertically, and every chip's text
+     centered inside its small rectangular badge. */
+  const geo3 = await page.evaluate(() => {
+    const set = (id, txt) => { document.getElementById(id).textContent = txt; };
+    set('detail-title', 'Justice League x RWBY: Super Heroes and Huntsmen Part One');
+    set('detail-genre', 'النوع: ' + 'أكشن، مغامرات، خيال علمي، '.repeat(3));
+    set('detail-cast', 'طاقم العمل: ' + 'ممثل أول، ممثلة ثانية، ممثل ثالث، ممثلة رابعة، ممثل خامس، ممثلة سادسة، ممثل سابع، ممثلة ثامنة، ممثل تاسع، ممثلة عاشرة، ممثل حادي عشر، ممثلة ثانية عشرة');
+    set('detail-plot', 'قصة طويلة جدا عن الأبطال الخارقين وصراعهم مع الأشرار عبر العوالم المتوازية وحربهم من أجل السلام. '.repeat(14));
+    const box = (el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, sw: el.scrollWidth, cw: el.clientWidth, sh: el.scrollHeight, ch: el.clientHeight }; };
+    const chipGeo = Array.from(document.querySelectorAll('.detail-chip')).map(ch => {
+      const cr = ch.getBoundingClientRect();
+      /* the chip's CONTENT box = the union of everything inside
+         it (the rating chip pairs a star icon with its value —
+         the pair is what must sit centered, not the text alone) */
+      let L = 1e9, R = -1e9, T = 1e9, B = -1e9, any = false;
+      for (const n of ch.childNodes) {
+        const rg = document.createRange(); rg.selectNode(n);
+        const r = rg.getBoundingClientRect();
+        if (!r.width && !r.height) continue;
+        any = true;
+        L = Math.min(L, r.left); R = Math.max(R, r.right); T = Math.min(T, r.top); B = Math.max(B, r.bottom);
+      }
+      if (!any) return null;
+      return { dx: Math.abs((L + R) / 2 - (cr.left + cr.right) / 2),
+               dy: Math.abs((T + B) / 2 - (cr.top + cr.bottom) / 2),
+               radius: parseFloat(getComputedStyle(ch).borderTopLeftRadius) || 0,
+               h: cr.height };
+    });
+    return {
+      title: box(document.getElementById('detail-title')),
+      chips: box(document.getElementById('detail-chips')),
+      genre: box(document.getElementById('detail-genre')),
+      cast: box(document.getElementById('detail-cast')),
+      plot: box(document.getElementById('detail-plot')),
+      btns: box(document.querySelector('.detail-btns')),
+      chipGeo
+    };
+  });
+  const zones = [geo3.title, geo3.chips, geo3.genre, geo3.cast, geo3.plot, geo3.btns];
+  let zonesOk = true;
+  for (let zi = 0; zi < zones.length - 1; zi++) if (zones[zi].bottom > zones[zi + 1].top + 1) zonesOk = false;
+  assert('detail zones: title/chips/genre/cast/plot/buttons NEVER overlap (the owner long-text case)',
+    zonesOk, JSON.stringify(zones.map(z => [Math.round(z.top), Math.round(z.bottom)])));
+  assert('detail zones: no text clipped horizontally (scrollWidth <= clientWidth)',
+    zones.slice(0, 5).every(z => z.sw <= z.cw + 1), JSON.stringify(zones.map(z => [z.sw, z.cw])));
+  assert('detail zones: title/genre/cast never clipped vertically either',
+    [geo3.title, geo3.genre, geo3.cast].every(z => z.sh <= z.ch + 1),
+    JSON.stringify([geo3.title.sh, geo3.title.ch, geo3.genre.sh, geo3.genre.ch, geo3.cast.sh, geo3.cast.ch]));
+  assert('detail chips: small SQUARE badges (radius <= 14px, compact height <= 48px)',
+    geo3.chipGeo.length >= 2 && geo3.chipGeo.every(c => c && c.radius <= 14 && c.h <= 48), JSON.stringify(geo3.chipGeo));
+  assert('detail chips: text centered in the badge (both axes within 4px)',
+    geo3.chipGeo.every(c => c && c.dx <= 4 && c.dy <= 4), JSON.stringify(geo3.chipGeo));
+
   /* ===== v1.3.15: resume pair via the REAL player write path =====
      Nothing is seeded for 900 here (start-over wiped it above):
      the entry must be created by the player's own exit save. */
@@ -902,8 +983,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   assert('e2e: exiting mid-film brings the pair back (continue names 0:20)',
     pair1.cont !== 'none' && pair1.restart !== 'none' && pair1.watch === 'none' && pair1.txt.includes('0:20'),
     JSON.stringify(pair1));
-  assert('e2e: chips still show the REAL duration (30:00), never the saved position',
-    pair1.chips.includes('30:00') && !pair1.chips.includes('0:20'), pair1.chips);
+  assert('e2e: chips still show the REAL duration (30د hours+minutes), never the saved position',
+    pair1.chips.includes('30د') && !pair1.chips.includes('0:20'), pair1.chips);
   await back();
   await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
   await page.click('.tile[data-id="900"]');
@@ -1025,6 +1106,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.waitForSelector('.tile[data-id="9"]', { timeout: 15000 });
   const enName = await page.textContent('.tile[data-id="9"] .tname');
   assert('EN UI untouched by the word pass («Max Kids HD» stays)', (enName || '').trim() === 'Max Kids HD', enName);
+  const enBbb = await page.textContent('.tile[data-id="13"] .tname');
+  assert('EN UI: our Arabic-named item shows its Latin form («Big Buck Bunny», addendum 12a)',
+    (enBbb || '').trim() === 'Big Buck Bunny', enBbb);
 
   /* ===== v1.3.13: form Enter advancement — REAL keyboard =====
      The owner fills the add-account form field by field with the

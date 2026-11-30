@@ -46,6 +46,9 @@ const ITEMS = {
     { stream_id: 8, name: 'A Very Long Named Channel With No Icon At All', stream_icon: '', category_id: '10', container_extension: 'ts' },
     /* v1.3.11 (owner emphasis): word-level Arabicization fixture */
     { stream_id: 9, name: 'Max Kids HD', stream_icon: '', category_id: '10', container_extension: 'ts' },
+    /* v1.3.16 (addendum 12a): an Arabic name carrying its Latin
+       form in parentheses — English mode must surface the Latin */
+    { stream_id: 13, name: 'الأرنب المشاغب (Big Buck Bunny)', stream_icon: '', category_id: '10', container_extension: 'ts' },
     /* v1.3.11 (pictures audit): server icon URL exists but 404s —
        the tile must still land on the designed name tile */
     { stream_id: 10, name: 'Broken Icon Channel', stream_icon: 'ORIGIN/broken-icon.png', category_id: '10', container_extension: 'ts' }

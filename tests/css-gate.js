@@ -54,6 +54,9 @@ const expect = [
   ['.tile-x', 'rtl', 'right'], ['.tile-x', 'ltr', 'left'],
   ['.type-badge', 'rtl', 'right'], ['.type-badge', 'ltr', 'left'],
   ['.player-back', 'rtl', 'right'], ['.player-back', 'ltr', 'left'],
+  /* v1.3.12: the mini player IS the player screen shrunk into the
+     physical corner — same rule as 1.3.11's frame: rtl->left */
+  ['.player-screen.mini', 'rtl', 'left'], ['.player-screen.mini', 'ltr', 'right'],
   ['.vsbar', 'rtl', 'left'], ['.vsbar', 'ltr', 'right'],
   ['.set-version', 'rtl', 'left'], ['.set-version', 'ltr', 'right']
 ];

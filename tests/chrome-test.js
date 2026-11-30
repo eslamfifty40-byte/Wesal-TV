@@ -1,4 +1,4 @@
-/* Wesal TV v1.3.11 — real-Chrome suite (Chrome-for-Testing).
+/* Wesal TV v1.3.12 — real-Chrome suite (Chrome-for-Testing).
    Proves, against the Xtream-shaped fixture (tests/fixture-server.js):
    v1.3.11 ITEM 1 — a speed trial can NEVER surface the play-error
      screen: twin shapes (a) playlist 200 but segments 404 and
@@ -17,10 +17,17 @@
      HD» renders «ماكس أطفال» in the Arabic UI, «Beout Q» stays
      as-is, and the English UI is untouched; broken server icons on
      the live/movies/series surfaces land on designed name tiles.
-   v1.3.11 ITEM 4 — the mini player with real playback: shrink
-     keeps the same stream/element playing while browsing, grow
-     restores fullscreen with position continuous, close releases
-     the stream; live shrinks and keeps playing too.
+   v1.3.12 ITEM 4 — the mini player REBUILT (1.3.11 reparented the
+     <video> into a floating frame; webOS's media stack reset the
+     pipeline on the move and the owner's TV died on the error
+     screen): mini is now a CSS class on the player screen itself.
+     With real playback + media-call spies: the video element NEVER
+     moves, shrink and grow issue ZERO play/pause/load calls,
+     currentSrc is unchanged and currentTime advances continuously
+     across both transitions, the error UI never appears during
+     them, starting another item takes over fullscreen, close is a
+     real stop that releases the stream; live shrinks and keeps
+     playing too.
    (Standing 1.3.10 coverage below: ITEM 3 speed twins, ITEM 1
    heart geometry, ITEM 2 logo pack.)
    ITEM 3 — speed on a LIVE .ts stream:
@@ -349,22 +356,45 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }, null, { timeout: 10000 }).then(() => true).catch(() => false);
   assert('series: broken cover lands on the designed name tile', seriesLanded);
 
-  /* ===== ITEM 4: mini player (VOD, then live) ===== */
+  /* ===== ITEM 4 (v1.3.12): mini player — the video NEVER moves =====
+     Media-call spies wrap play/pause/load once; every transition
+     asserts a ZERO delta while currentSrc stays identical and
+     currentTime advances continuously. The error watcher runs
+     across all transitions. */
   await back();
   await page.waitForSelector('#screen-home.active', { timeout: 10000 });
   await page.click('.home-tile[data-nav="movies"]');
   await page.waitForSelector('.tile[data-id="900"]', { timeout: 10000 });
   await page.click('.tile[data-id="900"]');
   await waitPlaying('/movie/u/p/900.mp4');
+  await page.evaluate(() => {
+    window.__mediaCalls = { play: 0, pause: 0, load: 0 };
+    const proto = HTMLMediaElement.prototype;
+    ['play', 'pause', 'load'].forEach(m => {
+      const orig = proto[m];
+      if (!orig || orig.__wesalSpied) return;
+      const wrapped = function () { window.__mediaCalls[m]++; return orig.apply(this, arguments); };
+      wrapped.__wesalSpied = true;
+      proto[m] = wrapped;
+    });
+  });
+  const mediaCalls = () => page.evaluate(() => Object.assign({}, window.__mediaCalls));
+  const watchMini = await watchErrors();
   const mini0 = await videoState();
+  const calls0 = await mediaCalls();
   await page.evaluate(() => document.getElementById('pb-shrink').click());
   await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
   const mini1 = await page.evaluate(() => {
     const v = document.querySelector('video');
-    return { parent: v.parentNode.id, focusedCls: (document.querySelector('.focused') || {}).className || '' };
+    return { parent: v.parentNode.id, mini: document.getElementById('screen-player').classList.contains('mini'),
+             focusedCls: (document.querySelector('.focused') || {}).className || '' };
   });
   const miniS1 = await videoState();
-  assert('mini: video reparented into the mini frame', mini1.parent === 'mini-frame', mini1);
+  const calls1 = await mediaCalls();
+  assert('mini: player screen carries the mini class (floats over browse)', mini1.mini === true, mini1);
+  assert('mini: video element NEVER moved (parent is still the player screen)', mini1.parent === 'screen-player', mini1);
+  assert('mini: ZERO media calls on shrink (play/pause/load)',
+    JSON.stringify(calls1) === JSON.stringify(calls0), { before: calls0, after: calls1 });
   assert('mini: SAME stream (currentSrc unchanged), still playing', miniS1.src === mini0.src && !miniS1.paused, { a: mini0.src, b: miniS1.src });
   await sleep(1500);
   const miniS2 = await videoState();
@@ -373,11 +403,32 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.evaluate(() => document.getElementById('mini-frame').click());
   await page.waitForSelector('#screen-player.active', { timeout: 8000 });
   const miniS3 = await videoState();
-  const mini3parent = await page.evaluate(() => document.querySelector('video').parentNode.id);
-  assert('mini: grow restores fullscreen, video back home, position continuous',
-    mini3parent === 'screen-player' && !miniS3.paused && miniS3.src === mini0.src && miniS3.ct >= miniS2.ct - 1,
-    { parent: mini3parent, ct: miniS3.ct });
-  /* shrink again, then close via remote-style focus navigation */
+  const calls3 = await mediaCalls();
+  const mini3 = await page.evaluate(() => ({
+    parent: document.querySelector('video').parentNode.id,
+    mini: document.getElementById('screen-player').classList.contains('mini')
+  }));
+  assert('mini: grow restores fullscreen — mini class gone, video home, position continuous',
+    mini3.mini === false && mini3.parent === 'screen-player' && !miniS3.paused && miniS3.src === mini0.src && miniS3.ct >= miniS2.ct - 1,
+    { mini3, ct: miniS3.ct });
+  assert('mini: ZERO media calls on grow',
+    JSON.stringify(calls3) === JSON.stringify(calls0), { before: calls0, after: calls3 });
+  assert('mini: error UI NEVER appeared during shrink/grow', !(await watchMini.seen()));
+
+  /* ===== ITEM 4b: mini -> start another item -> fullscreen takeover ===== */
+  await page.evaluate(() => document.getElementById('pb-shrink').click());
+  await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
+  await page.click('.tile[data-id="901"]');
+  await waitPlaying('/movie/u/p/901.mp4');
+  const take = await page.evaluate(() => ({
+    playerActive: document.getElementById('screen-player').classList.contains('active'),
+    mini: document.getElementById('screen-player').classList.contains('mini')
+  }));
+  assert('mini takeover: starting another item exits mini and plays fullscreen',
+    take.playerActive && !take.mini, take);
+  assert('mini takeover: error UI never appeared', !(await watchMini.seen()));
+
+  /* shrink the new item, then close via remote-style focus navigation */
   await page.evaluate(() => document.getElementById('pb-shrink').click());
   await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
   let closeFocused = false;
@@ -400,12 +451,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const mini4 = await page.evaluate(() => {
     const v = document.querySelector('video');
     return {
-      on: document.getElementById('mini-player').classList.contains('on'), paused: v.paused,
+      mini: document.getElementById('screen-player').classList.contains('mini'), paused: v.paused,
       attr: v.getAttribute('src'), ns: v.networkState, rs: v.readyState, parent: v.parentNode.id
     };
   });
   assert('mini: close stops playback and releases the stream',
-    !mini4.on && mini4.paused && mini4.attr === null && mini4.ns === 0 && mini4.rs === 0 && mini4.parent === 'screen-player', mini4);
+    !mini4.mini && mini4.paused && mini4.attr === null && mini4.ns === 0 && mini4.rs === 0 && mini4.parent === 'screen-player', mini4);
+  const callsClose = await mediaCalls();
+  assert('mini: close DID touch the pipeline (a real stop: pause+load called)',
+    callsClose.pause > calls0.pause && callsClose.load > calls0.load, callsClose);
   /* live mini: shrink a live channel, it keeps playing */
   await back();
   await page.waitForSelector('#screen-home.active', { timeout: 10000 });
@@ -417,9 +471,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.waitForSelector('#screen-browse.active', { timeout: 8000 });
   const miniLive = await page.evaluate(() => {
     const v = document.querySelector('video');
-    return { parent: v.parentNode.id, paused: v.paused };
+    return { parent: v.parentNode.id, paused: v.paused,
+             mini: document.getElementById('screen-player').classList.contains('mini') };
   });
-  assert('mini: LIVE shrinks and keeps playing', miniLive.parent === 'mini-frame' && !miniLive.paused, miniLive);
+  assert('mini: LIVE shrinks (mini class on the player screen) and keeps playing',
+    miniLive.mini === true && miniLive.parent === 'screen-player' && !miniLive.paused, miniLive);
   await page.evaluate(() => document.getElementById('mini-frame').click());
   await page.waitForSelector('#screen-player.active', { timeout: 8000 });
   assert('mini: live grow restores the fullscreen player', true);

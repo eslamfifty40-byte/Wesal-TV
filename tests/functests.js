@@ -1,8 +1,11 @@
-/* Wesal TV v1.3.11 — jsdom functional suite (items 2 + 4 of
+/* Wesal TV v1.3.12 — jsdom functional suite (items 2 + 4 of
    1.3.10; 1.3.11 adds: i18n parity incl. the new keys, the
    word-level Arabicization pass, the designed name tile, a
    per-surface pictures audit with forcibly-broken icons, and the
-   mini-player DOM flow).
+   mini-player DOM flow; 1.3.12 rebuilds the mini player as a CSS
+   class on the player screen — the media-call spy section below
+   proves the <video> element never moves and shrink/grow issue
+   ZERO play/pause/load/src calls).
    Boots the REAL app (index.html + portraits.js + logos.js + app.js
    inlined) against a fake Xtream server (stubbed XMLHttpRequest)
    and drives it the way the owner does: home tiles, sidebar rows,
@@ -311,7 +314,13 @@ function back() {
   await waitFor(() => tileById('501'), 6000, 'live history 2');
   auditSurface('live history (snap tiles)', $('browse-grid'));
 
-  /* ---------- v1.3.11 (item 4): mini-player DOM flow ---------- */
+  /* ---------- v1.3.12: mini player — the video NEVER moves ----------
+     v1.3.11 reparented the <video> into a floating frame; webOS's
+     media stack reset the pipeline on the move and the owner's TV
+     showed the error screen over a black frame. v1.3.12: mini is a
+     class on the player screen itself. Spies on the media element
+     prove shrink/grow issue ZERO play/pause/load calls and zero
+     src mutations; close is a real stop and MAY touch the pipeline. */
   back();
   await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home 9');
   document.querySelector('.home-tile[data-nav="movies"]').click();
@@ -321,21 +330,42 @@ function back() {
   const vid = document.querySelector('video');
   assert('mini: stream loaded before shrink', (vid.getAttribute('src') || '').includes('/movie/u/p/601'),
     vid.getAttribute('src'));
+  const proto = window.HTMLMediaElement.prototype;
+  const calls = { play: 0, pause: 0, load: 0 };
+  const origMethods = {};
+  ['play', 'pause', 'load'].forEach(m => {
+    origMethods[m] = proto[m];
+    proto[m] = function () { calls[m]++; return origMethods[m].apply(this, arguments); };
+  });
+  let srcSets = 0;
+  const srcObs = new window.MutationObserver(recs => {
+    recs.forEach(r => { if (r.attributeName === 'src') srcSets++; });
+  });
+  srcObs.observe(vid, { attributes: true, attributeFilter: ['src'] });
+  const callsNow = () => 'play=' + calls.play + ' pause=' + calls.pause + ' load=' + calls.load + ' srcSets=' + srcSets;
+  const zeroCalls = () => calls.play === 0 && calls.pause === 0 && calls.load === 0 && srcSets === 0;
   $('pb-shrink').click();
-  assert('mini: frame shown after shrink', $('mini-player').classList.contains('on'));
-  assert('mini: SAME video element reparented into the frame', vid.parentNode === $('mini-frame'));
-  assert('mini: back on the browse screen', $('screen-browse').classList.contains('active'));
+  assert('mini: player screen carries the mini class after shrink', $('screen-player').classList.contains('mini'));
+  assert('mini: video element NEVER moved (still inside the player screen)', vid.parentNode === $('screen-player'));
+  assert('mini: back on the browse screen while the player floats', $('screen-browse').classList.contains('active'));
   assert('mini: stream NOT released by shrink', (vid.getAttribute('src') || '').includes('/movie/u/p/601'));
+  assert('mini: ZERO media calls on shrink (play/pause/load/src)', zeroCalls(), callsNow());
   $('mini-grow').click();
   assert('mini: grow returns to the player screen', $('screen-player').classList.contains('active'));
-  assert('mini: video element back home', vid.parentNode === $('screen-player'));
-  assert('mini: frame hidden after grow', !$('mini-player').classList.contains('on'));
+  assert('mini: mini class removed after grow', !$('screen-player').classList.contains('mini'));
+  assert('mini: video element still home after grow', vid.parentNode === $('screen-player'));
+  assert('mini: ZERO media calls on grow', zeroCalls(), callsNow());
   $('pb-shrink').click();
-  assert('mini: shrink again', $('mini-player').classList.contains('on') && vid.parentNode === $('mini-frame'));
+  assert('mini: shrink again — mini class back, video unmoved',
+    $('screen-player').classList.contains('mini') && vid.parentNode === $('screen-player'));
+  assert('mini: still ZERO media calls after the second shrink', zeroCalls(), callsNow());
   $('mini-close').click();
   assert('mini: close releases the stream', !vid.getAttribute('src'), vid.getAttribute('src'));
-  assert('mini: close hides the frame and homes the video',
-    !$('mini-player').classList.contains('on') && vid.parentNode === $('screen-player'));
+  assert('mini: close clears the mini class', !$('screen-player').classList.contains('mini'));
+  assert('mini: close is a REAL stop (pause+load went through the pipeline)',
+    calls.pause > 0 && calls.load > 0, callsNow());
+  srcObs.disconnect();
+  ['play', 'pause', 'load'].forEach(m => { proto[m] = origMethods[m]; });
 
   console.log('\nFUNCTESTS: ' + passed + ' passed, ' + failed + ' failed');
   window.close();

@@ -1,4 +1,16 @@
 /* Wesal TV v1.3.19 — real-Chrome suite (Chrome-for-Testing).
+   v1.3.30 adds: the PORTRAIT OVERFLOW GUARD (360x800, long
+   Arabic category names + counts 242/100/90 by route
+   interception) — the owner's «مترحل» browse screens: the
+   browse header's end zone could not shrink below the search
+   input's intrinsic min-content (~399px), mobile Chrome
+   inflated the layout viewport to fit (innerWidth 360 -> 415)
+   and every earlier portrait assertion compared against the
+   drifted width. The guard pins the invariant (innerWidth AND
+   clientWidth == device width, zero out-of-viewport elements
+   on every screen) and the new portrait player-bar geometry
+   (track ~full width; the six buttons on ONE even row; the
+   time and the resume note each on their own line).
    v1.3.25 adds: the DETAIL BACKDROP re-specified by the owner
    for the fourth time — a LAYOUT, not a background treatment:
    904's portrait poster now stands WHOLE in the screen's
@@ -2344,6 +2356,243 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       pAdd[id].w > 0 && pAdd[id].h > 0 && pAdd[id].x >= -1 && pAdd[id].r <= pAdd.iw + 1) &&
     pAdd['add-save-btn'].bt <= pAdd.ih + 2, pAdd);
   await actx.close();
+
+  /* ===== v1.3.30: PORTRAIT OVERFLOW GUARD (360x800, long-name data) =====
+     The owner's «البرنامج بييجي مترحل»: on his phone every browse
+     screen rendered SHIFTED, start-side zones clipped off the
+     right edge — while the 1.3.19 portrait section above passed.
+     Root cause, proven by offender scan: .browse-head-end could
+     not shrink below the search input's intrinsic min-content
+     (~399px with the sort chip, wider than the phone), and mobile
+     Chrome INFLATED the layout viewport to fit it (innerWidth
+     360 -> 415) — so the old assertions, which compared rects
+     against the drifted innerWidth, were vacuous. This guard
+     therefore asserts the invariant itself: innerWidth AND
+     clientWidth stay AT the device width on every screen, with
+     a long-Arabic-name catalog (counts 242/100/90) served by
+     route interception (the shared fixture keeps its counts for
+     the sections above), plus the v1.3.30 portrait player-bar
+     geometry: track ~full width, the six buttons on ONE row. */
+  const G_LIVE_CATS = [
+    { category_id: '10', category_name: 'أحدث القنوات العربية المباشرة' },
+    { category_id: '11', category_name: 'قنوات رياضية عالمية' }
+  ];
+  const G_VOD_CATS = [
+    { category_id: '20', category_name: 'أحدث الأفلام العربية' },
+    { category_id: '21', category_name: 'أفلام عربي قديمة' },
+    { category_id: '22', category_name: 'أفلام أجنبية مترجمة' }
+  ];
+  const G_SER_CATS = [
+    { category_id: '30', category_name: 'مسلسلات رمضان 2026' },
+    { category_id: '31', category_name: 'مسلسلات عربية قديمة كلاسيكية' }
+  ];
+  const gItems = (n, base, kind) => {
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      if (kind === 'series') out.push({ series_id: base + i, name: 'مسلسل عربي جديد رقم ' + (i + 1), cover: '', category_id: 'x' });
+      else out.push({ stream_id: base + i, name: (kind === 'vod' ? 'فيلم عربي جديد رقم ' : 'قناة عربية مباشرة رقم ') + (i + 1),
+        stream_icon: '', category_id: 'x', container_extension: kind === 'vod' ? 'mp4' : 'ts', rating: '7.5' });
+    }
+    return out;
+  };
+  const G_STREAMS = {
+    live: { '10': gItems(90, 1, 'live'), '11': gItems(12, 500, 'live') },
+    vod: { '20': gItems(242, 2000, 'vod'), '21': gItems(100, 3000, 'vod'), '22': gItems(40, 4000, 'vod') },
+    ser: { '30': gItems(90, 5000, 'series'), '31': gItems(25, 6000, 'series') }
+  };
+  const gctx = await browser.newContext({
+    viewport: { width: 360, height: 800 }, deviceScaleFactor: 2,
+    isMobile: true, hasTouch: true, userAgent: PHONE_UA
+  });
+  const gp = await gctx.newPage();
+  gp.on('pageerror', e => console.log('  [guard pageerror] ' + e.message));
+  await gp.route('**/player_api.php*', async route => {
+    const u = new URL(route.request().url());
+    const action = u.searchParams.get('action');
+    const cat = u.searchParams.get('category_id');
+    let body = null;
+    if (!action) body = { user_info: { auth: 1, status: 'Active', exp_date: '4102444800' }, server_info: {} };
+    else if (action === 'get_live_categories') body = G_LIVE_CATS;
+    else if (action === 'get_live_streams') body = G_STREAMS.live[cat] || [];
+    else if (action === 'get_vod_categories') body = G_VOD_CATS;
+    else if (action === 'get_vod_streams') body = G_STREAMS.vod[cat] || [];
+    else if (action === 'get_series_categories') body = G_SER_CATS;
+    else if (action === 'get_series') body = G_STREAMS.ser[cat] || [];
+    if (body !== null) return route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
+    return route.continue();
+  });
+  await gp.addInitScript((o) => {
+    try { localStorage.setItem('wesaltv_session_v1',
+      JSON.stringify({ server: o, username: 'u', password: 'p', name: 'Fixture' })); } catch (e) {}
+  }, origin);
+  const guardScan = async (label) => {
+    const s = await gp.evaluate(() => {
+      document.querySelectorAll('.focused').forEach(el => el.classList.remove('focused'));
+      const scr = document.querySelector('.screen.active');
+      const iw = window.innerWidth;
+      const bad = [];
+      if (scr) {
+        scr.querySelectorAll('*').forEach(el => {
+          const cs = getComputedStyle(el);
+          if (cs.display === 'none' || cs.visibility === 'hidden') return;
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) return;
+          if (r.left < -1 || r.right > iw + 1) {
+            bad.push((el.id || el.className || el.tagName) + '@' + Math.round(r.left) + '..' + Math.round(r.right));
+          }
+        });
+      }
+      return { iw, cw: document.documentElement.clientWidth,
+        sw: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth), bad: bad.slice(0, 6) };
+    });
+    assert('guard [' + label + ']: layout stays at the device width (no inflation), no overflow, no element beyond the viewport',
+      s.iw === 360 && s.cw === 360 && s.sw <= 360 && s.bad.length === 0, s);
+    return s;
+  };
+  const gBack = async () => {
+    await gp.evaluate(() => {
+      const ev = new KeyboardEvent('keydown', { bubbles: true, cancelable: true });
+      Object.defineProperty(ev, 'keyCode', { value: 461 });
+      document.dispatchEvent(ev);
+    });
+    await sleep(400);
+  };
+  await gp.goto(origin + '/app/index.html');
+  await gp.waitForSelector('#screen-home.active', { timeout: 20000 });
+  await guardScan('home');
+  await gp.tap('.home-tile[data-nav="live"]');
+  await gp.waitForSelector('#screen-browse.active', { timeout: 10000 });
+  await sleep(600);
+  await guardScan('browse live');
+  await gp.tap('.side-row[data-cat="11"]');
+  await sleep(600);
+  await guardScan('browse live cat');
+  await gp.tap('#browse-back');
+  await gp.waitForSelector('#screen-home.active', { timeout: 10000 });
+  await gp.tap('.home-tile[data-nav="movies"]');
+  await gp.waitForSelector('#screen-browse.active', { timeout: 10000 });
+  await sleep(800);
+  await guardScan('browse movies 242');
+  const gHead = await gp.evaluate(() => {
+    const R = (sel) => { const el = document.querySelector(sel); const r = el.getBoundingClientRect();
+      return { x: Math.round(r.x), w: Math.round(r.width), r: Math.round(r.right) }; };
+    return { search: R('#browse-search'), sort: R('#browse-sort'), back: R('#browse-back'),
+      brand: R('.bh-brand'), title: R('#browse-title') };
+  });
+  assert('guard [browse movies]: header zones all on-screen and the search box keeps a usable width',
+    [gHead.search, gHead.sort, gHead.back, gHead.brand, gHead.title].every(z => z.x >= -1 && z.r <= 361) &&
+    gHead.search.w >= 150, gHead);
+  await gp.tap('.side-row[data-cat="21"]');
+  await sleep(800);
+  await guardScan('browse movies cat 100');
+  await gp.tap('#browse-grid .tile');
+  await gp.waitForSelector('#screen-detail.active', { timeout: 10000 });
+  await sleep(400);
+  await guardScan('detail');
+  /* the v1.3.30 portrait player bar, from this same detail page */
+  await gp.tap('#detail-watch');
+  await gp.waitForSelector('#screen-player.active', { timeout: 10000 });
+  await sleep(600);
+  const gBar = await gp.evaluate(() => {
+    const n = document.getElementById('pb-note');
+    if (n && !n.textContent) n.textContent = 'تم الاستكمال من 1:03:11';
+    const bar = document.getElementById('player-bar');
+    const B = (id) => { const el = document.getElementById(id); const r = el.getBoundingClientRect();
+      return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height),
+        r: Math.round(r.right), bt: Math.round(r.bottom), disp: getComputedStyle(el).display }; };
+    const br = bar.getBoundingClientRect();
+    return { open: bar.classList.contains('open'), iw: window.innerWidth,
+      barW: Math.round(br.width), contentW: Math.round(br.width) - 16,
+      track: B('pb-track'), time: B('pb-time'), note: B('pb-note'),
+      btns: ['pb-toggle', 'pb-seek-back', 'pb-seek-fwd', 'pb-vol', 'pb-bright', 'pb-shrink'].map(B) };
+  });
+  assert('guard [portrait bar]: open, at the device width', gBar.open && gBar.iw === 360 && gBar.barW === 360, gBar.barW);
+  assert('guard [portrait bar]: the track spans ~the full bar width on its own line',
+    gBar.track.w >= gBar.contentW * 0.9 && gBar.track.bt <= gBar.time.y + 2, gBar.track);
+  assert('guard [portrait bar]: the time takes its own line between the track and the buttons',
+    gBar.time.y >= gBar.track.bt - 2 && gBar.time.bt <= Math.min.apply(null, gBar.btns.map(b => b.y)) + 2, gBar.time);
+  assert('guard [portrait bar]: all six buttons share ONE row band',
+    gBar.btns.every(b => b.disp !== 'none' && b.w > 0) &&
+    Math.max.apply(null, gBar.btns.map(b => b.y)) - Math.min.apply(null, gBar.btns.map(b => b.y)) <= 3 &&
+    Math.max.apply(null, gBar.btns.map(b => b.bt)) - Math.min.apply(null, gBar.btns.map(b => b.bt)) <= 3, gBar.btns);
+  const gMean = gBar.btns.reduce((a, b) => a + b.w, 0) / gBar.btns.length;
+  assert('guard [portrait bar]: the buttons are evenly sized (each within 0.6x-1.7x the mean)',
+    gBar.btns.every(b => b.w >= gMean * 0.6 && b.w <= gMean * 1.7), { mean: Math.round(gMean), ws: gBar.btns.map(b => b.w) });
+  assert('guard [portrait bar]: the resume note takes its own line below the button row',
+    gBar.note.disp !== 'none' && gBar.note.y >= Math.max.apply(null, gBar.btns.map(b => b.bt)) - 2, gBar.note);
+  await guardScan('player');
+  await gBack();
+  await gp.waitForSelector('#screen-detail.active', { timeout: 10000 }).catch(() => {});
+  await gp.evaluate(() => document.querySelector('.detail-toprow .back-btn').click());
+  await gp.waitForSelector('#screen-browse.active', { timeout: 10000 });
+  await gp.tap('#browse-back');
+  await gp.waitForSelector('#screen-home.active', { timeout: 10000 });
+  await gp.tap('.home-tile[data-nav="series"]');
+  await gp.waitForSelector('#screen-browse.active', { timeout: 10000 });
+  await sleep(800);
+  await guardScan('browse series 90');
+  await gp.tap('#browse-grid .tile');
+  await gp.waitForSelector('#screen-episodes.active', { timeout: 10000 });
+  await sleep(400);
+  await guardScan('episodes');
+  await gBack();
+  await gp.waitForSelector('#screen-browse.active', { timeout: 10000 }).catch(() => {});
+  await gp.tap('#browse-back');
+  await gp.waitForSelector('#screen-home.active', { timeout: 10000 });
+  await gp.tap('.hic-btn[data-nav="search"]');
+  await gp.waitForSelector('#screen-search.active', { timeout: 10000 });
+  await sleep(300);
+  await guardScan('search');
+  await gBack();
+  await gp.waitForSelector('#screen-home.active', { timeout: 10000 }).catch(() => {});
+  await gp.tap('.hic-btn[data-nav="settings"]');
+  await gp.waitForSelector('#screen-settings.active', { timeout: 10000 });
+  await sleep(300);
+  await guardScan('settings');
+  await gctx.close();
+  /* accounts + add form under the same invariant (no-session boot) */
+  const gactx = await browser.newContext({
+    viewport: { width: 360, height: 800 }, deviceScaleFactor: 2,
+    isMobile: true, hasTouch: true, userAgent: PHONE_UA
+  });
+  const gap = await gactx.newPage();
+  gap.on('pageerror', e => console.log('  [guard-acc pageerror] ' + e.message));
+  await gap.addInitScript(() => {
+    try { localStorage.setItem('wesal_accounts', JSON.stringify([
+      { name: 'Wesal TV', server: 'https://tv.wesaltv.workers.dev', user: '246810', pass: 'x' },
+      { name: 'show plus', server: 'http://pic.ibb-pic.uk', user: 'u2', pass: 'y' }
+    ])); } catch (e) {}
+  });
+  await gap.goto(origin + '/app/index.html');
+  await gap.waitForSelector('#screen-accounts.active', { timeout: 20000 });
+  const gAccScan = async (label) => {
+    const s = await gap.evaluate(() => {
+      const scr = document.querySelector('.screen.active');
+      const iw = window.innerWidth;
+      const bad = [];
+      if (scr) {
+        scr.querySelectorAll('*').forEach(el => {
+          const cs = getComputedStyle(el);
+          if (cs.display === 'none' || cs.visibility === 'hidden') return;
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) return;
+          if (r.left < -1 || r.right > iw + 1) bad.push((el.id || el.className || el.tagName) + '@' + Math.round(r.left) + '..' + Math.round(r.right));
+        });
+      }
+      return { iw, cw: document.documentElement.clientWidth,
+        sw: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth), bad: bad.slice(0, 6) };
+    });
+    assert('guard [' + label + ']: layout stays at the device width (no inflation), no overflow, no element beyond the viewport',
+      s.iw === 360 && s.cw === 360 && s.sw <= 360 && s.bad.length === 0, s);
+  };
+  await sleep(300);
+  await gAccScan('accounts');
+  await gap.tap('#add-account-btn');
+  await gap.waitForSelector('#screen-add-account.active', { timeout: 10000 });
+  await sleep(300);
+  await gAccScan('add form');
+  await gactx.close();
+
   /* the desktop/TV context is untouched: meta unchanged, panel absolute */
   const tvMeta = await page.evaluate(() => ({
     meta: document.querySelector('meta[name="viewport"]').getAttribute('content'),

@@ -1884,8 +1884,21 @@ function back() {
       /\.home-sidecol\s*\{[^}]*min-width:\s*302px[^}]*max-width:\s*302px/.test(cssTxt));
     assert('css: portrait block present and touch-scoped',
       /@media \(orientation: portrait\)/.test(cssTxt) && /html\.touch \.home-hero\s*\{[^}]*flex-direction:\s*column/.test(cssTxt));
-    assert('css: header title carries NO ellipsis truncation',
-      !/\.browse-head-title\s*\{[^}]*text-overflow/.test(cssTxt));
+    /* v1.3.30: the no-truncation rule guards the BASE (TV) title
+       rule; the ellipsis is a portrait-only exception, pinned
+       to the touch scope by the companion assertions below */
+    assert('css: header title carries NO ellipsis truncation (the base/TV rule)',
+      /\.browse-head-title\s*\{[^}]*display:\s*inline-block[^}]*\}/.test(cssTxt) &&
+      !/\.browse-head-title\s*\{[^}]*display:\s*inline-block[^}]*text-overflow/.test(cssTxt));
+    assert('css: v1.3.30 — the title ellipsis exists ONLY in the touch portrait scope',
+      /html\.touch \.browse-head-title\s*\{[^}]*text-overflow:\s*ellipsis/.test(cssTxt));
+    assert('css: v1.3.30 — the portrait header end zone takes its own row and can shrink',
+      /html\.touch \.browse-head-end\s*\{[^}]*flex:\s*1 1 100%[^}]*min-width:\s*0/.test(cssTxt));
+    assert('css: v1.3.30 — the portrait browse search can shrink below its intrinsic width',
+      /html\.touch #browse-search\s*\{[^}]*min-width:\s*0/.test(cssTxt));
+    assert('css: v1.3.30 — the portrait player bar is order-arranged (track full-width first, buttons one row)',
+      /html\.touch #pb-track\s*\{[^}]*order:\s*1[^}]*flex:\s*1 1 100%/.test(cssTxt) &&
+      /html\.touch \.player-bar \.pb-btn\s*\{[^}]*order:\s*3/.test(cssTxt));
     assert('css: the header start stack is a column (brand under back)',
       /\.bh-start\s*\{[^}]*flex-direction:\s*column/.test(cssTxt));
     assert('css: the brand logo is a simple small mark (34px)',

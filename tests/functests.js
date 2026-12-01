@@ -1158,6 +1158,9 @@ function back() {
 
     /* --- (b) detail backdrop: v1.3.25 single layer, portrait placed WHOLE in the empty area --- */
     const cssTxt = fs.readFileSync(path.join(__dirname, '..', 'app', 'style.css'), 'utf8');
+    assert('detail v1.3.28: CSS pins — the detail toprow aligns the «رجوع» pill to the inline-start edge (rtl right / ltr left), NOT the middle',
+      /html\[dir="rtl"\]\s+\.detail-toprow\s*\{\s*text-align:\s*right/.test(cssTxt) &&
+      /html\[dir="ltr"\]\s+\.detail-toprow\s*\{\s*text-align:\s*left/.test(cssTxt));
     assert('backdrop v1.3.26: CSS pins — the base layer stays cover (the wide case); the portrait class places the WHOLE picture (contain) TRANSPARENT under the text (opacity 0.4); no fill, no blur',
       /\.detail-backdrop\s*\{[^}]*object-fit:\s*cover/.test(cssTxt) &&
       /\.detail-backdrop\.is-portrait\s*\{[^}]*object-fit:\s*contain/.test(cssTxt) &&

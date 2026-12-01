@@ -72,6 +72,13 @@
    top-anchored crop class, and no fill element exists in the
    DOM. Driven with stubbed natural sizes + dispatched
    load/error events, like the 1.3.22 section it replaces.
+   1.3.25: the owner rejected the top-anchored cover too (the
+   zoomed slice sat UNDER the text): a portrait image now
+   gains the PLACEMENT class — the WHOLE picture (contain,
+   full opacity) standing in the empty area opposite the
+   poster card, the shade re-shaped into the text zone's own
+   backing; a wide image keeps the plain cover. The CSS pins
+   and the class gate below were re-pointed accordingly.
    Boots the REAL app (index.html + portraits.js + logos.js + app.js
    inlined) against a fake Xtream server (stubbed XMLHttpRequest)
    and drives it the way the owner does: home tiles, sidebar rows,
@@ -1064,13 +1071,16 @@ function back() {
      and from the section favorites — never a detail page, never
      a play step first; Back unwinds one level at a time to where
      the user came from.
-     (b) The detail backdrop's single-layer treatment (v1.3.24
+     (b) The detail backdrop's single-layer treatment (v1.3.25
      re-spec; the two-layer assertions that stood here for
-     1.3.22/1.3.23 were replaced), driven with stubbed natural
-     sizes + dispatched load events (jsdom never loads images
-     itself): no fill element in the DOM; portrait -> cover +
-     top-anchored class; wide -> plain cover; error -> the
-     layer hidden, the flat fallback untouched. */
+     1.3.22/1.3.23 and the cover assertions for 1.3.24 were
+     replaced), driven with stubbed natural sizes + dispatched
+     load events (jsdom never loads images itself): no fill
+     element in the DOM; portrait -> the placement class (the
+     WHOLE picture, contain + full opacity, anchored to the
+     empty side, the shade re-shaped into a text backing);
+     wide -> plain cover; error -> the layer hidden, the flat
+     fallback untouched. */
   {
     /* --- (a1) grid entry, multi-season --- */
     document.querySelector('.home-tile[data-nav="series"]').click();
@@ -1138,12 +1148,19 @@ function back() {
     back();
     await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'home after favs entry');
 
-    /* --- (b) detail backdrop: v1.3.24 single layer, top-anchored portrait --- */
+    /* --- (b) detail backdrop: v1.3.25 single layer, portrait placed WHOLE in the empty area --- */
     const cssTxt = fs.readFileSync(path.join(__dirname, '..', 'app', 'style.css'), 'utf8');
-    assert('backdrop v1.3.24: CSS pins — one cover layer; the portrait class only top-anchors the crop; no fill, no blur, no contain anywhere',
+    assert('backdrop v1.3.25: CSS pins — the base layer stays cover (the wide case); the portrait class places the WHOLE picture (contain + opacity 1); no fill, no blur',
       /\.detail-backdrop\s*\{[^}]*object-fit:\s*cover/.test(cssTxt) &&
-      /\.detail-backdrop\.is-portrait\s*\{[^}]*object-position:\s*50%\s+0%/.test(cssTxt) &&
-      !/detail-backdrop-fill/.test(cssTxt) && !/\.detail-backdrop\.is-portrait\s*\{[^}]*contain/.test(cssTxt));
+      /\.detail-backdrop\.is-portrait\s*\{[^}]*object-fit:\s*contain/.test(cssTxt) &&
+      /\.detail-backdrop\.is-portrait\s*\{[^}]*opacity:\s*1/.test(cssTxt) &&
+      !/detail-backdrop-fill/.test(cssTxt));
+    assert('backdrop v1.3.25: CSS pins — the portrait anchor is dir-keyed to the EMPTY side (rtl -> physical left 0%, ltr -> physical right 100%)',
+      /html\[dir="rtl"\]\s+\.detail-backdrop\.is-portrait\s*\{[^}]*object-position:\s*0%\s+50%/.test(cssTxt) &&
+      /html\[dir="ltr"\]\s+\.detail-backdrop\.is-portrait\s*\{[^}]*object-position:\s*100%\s+50%/.test(cssTxt));
+    assert('backdrop v1.3.25: CSS pins — the portrait shade is a TEXT-ZONE BACKING (transparent over the artwork side, solid over the text side; dir-mirrored angles, same stops)',
+      /#detail-backdrop\.is-portrait\s*~\s*\.detail-shade\s*\{[^}]*linear-gradient\(90deg,\s*rgba\(11,\s*18,\s*32,\s*0\)\s*0%,\s*rgba\(11,\s*18,\s*32,\s*0\)\s*34%,\s*rgba\(11,\s*18,\s*32,\s*0\.88\)\s*66%,\s*rgba\(11,\s*18,\s*32,\s*0\.97\)\s*100%\)/.test(cssTxt) &&
+      /html\[dir="ltr"\]\s+#detail-backdrop\.is-portrait\s*~\s*\.detail-shade\s*\{[^}]*linear-gradient\(270deg/.test(cssTxt));
     document.querySelector('.home-tile[data-nav="movies"]').click();
     await waitFor(() => tileById('602'), 6000, '602 for the backdrop gate');
     tileById('602').click();
@@ -1151,21 +1168,21 @@ function back() {
     await waitFor(() => $('detail-backdrop').getAttribute('src') === 'http://img.example/movie602.jpg',
       6000, 'backdrop src set');
     const bdEl = $('detail-backdrop');
-    assert('backdrop v1.3.24: NO fill element exists in the DOM (one picture only) and the layer starts un-anchored',
+    assert('backdrop v1.3.25: NO fill element exists in the DOM (one picture only) and the layer starts un-placed',
       !$('detail-backdrop-fill') && !document.querySelector('.detail-backdrop-fill') &&
       !bdEl.classList.contains('is-portrait'));
     Object.defineProperty(bdEl, 'naturalWidth', { value: 200, configurable: true });
     Object.defineProperty(bdEl, 'naturalHeight', { value: 300, configurable: true });
     bdEl.dispatchEvent(new window.Event('load'));
-    assert('backdrop v1.3.24: a PORTRAIT image gains the top-anchor class (cover crop keeps the figures in frame)',
+    assert('backdrop v1.3.25: a PORTRAIT image gains the placement class (whole picture in the empty area)',
       bdEl.classList.contains('is-portrait') && bdEl.style.display !== 'none');
     Object.defineProperty(bdEl, 'naturalWidth', { value: 640, configurable: true });
     Object.defineProperty(bdEl, 'naturalHeight', { value: 360, configurable: true });
     bdEl.dispatchEvent(new window.Event('load'));
-    assert('backdrop v1.3.24: a WIDE image keeps the plain cover — portrait class removed',
+    assert('backdrop v1.3.25: a WIDE image keeps the plain cover — portrait class removed',
       !bdEl.classList.contains('is-portrait'));
     bdEl.dispatchEvent(new window.Event('error'));
-    assert('backdrop v1.3.24: an image error hides the layer (flat fallback untouched)',
+    assert('backdrop v1.3.25: an image error hides the layer (flat fallback untouched)',
       bdEl.style.display === 'none');
     delete bdEl.naturalWidth; delete bdEl.naturalHeight;
     back();

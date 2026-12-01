@@ -422,6 +422,64 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }
   auditScreen('PLAYER BAR');
   assert('remote audit: PLAYER — the walk stayed on bar buttons', visitedHas('pb-'), [...rVisited]);
+  /* --- v1.3.27: the remote's SERVICE keys in the real player —
+     transport (179/415/19 drive play/pause; ⏩ 417 / ⏪ 412 seek
+     by the 30s skip — the fixture clip is exactly 30s, so the
+     seeks land on seekBy's own clamps), volume (448/447 step
+     the stored volume, bubble shows) and channel-up on a movie
+     (a no-op). Raw keydowns with the webOS codes — the same
+     defineProperty pattern as rBack. --- */
+  const mKey = async (code) => {
+    await tp.evaluate((c) => {
+      const ev = new KeyboardEvent('keydown', { bubbles: true, cancelable: true });
+      Object.defineProperty(ev, 'keyCode', { value: c });
+      document.dispatchEvent(ev);
+    }, code);
+    await sleep(200);
+  };
+  const mState = () => tp.evaluate(() => {
+    const v = document.querySelector('video');
+    return { t: v.currentTime, paused: v.paused, src: v.getAttribute('src') || '',
+             vol: localStorage.getItem('wesaltv_volume'),
+             bubble: document.getElementById('pb-bubble').className.includes('show'),
+             bar: document.getElementById('player-bar').className.includes('open') };
+  });
+  await mKey(179);   /* pause: freeze the clock so the seek landings are exact */
+  let ms = await mState();
+  assert('remote: play-pause key (179) pauses the playing video', ms.paused === true, ms);
+  assert('remote: seek precondition — playback had advanced past 1s (a dead ⏪ would leave it there)', ms.t > 1, ms);
+  await mKey(412);
+  ms = await mState();
+  assert('remote: ⏪ (412) rewinds by the skip interval (clamped at 0 on the 30s clip) and wakes the bar',
+    ms.t <= 1 && ms.bar, ms);
+  await mKey(417);
+  ms = await mState();
+  assert('remote: ⏩ (417) forwards by the skip interval (lands at the 30s end of the clip)',
+    ms.t >= 28, ms);
+  await tp.evaluate(() => { document.querySelector('video').currentTime = 5; });
+  await sleep(300);
+  await mKey(415);
+  ms = await mState();
+  assert('remote: play key (415) resumes playback', ms.paused === false, ms);
+  await mKey(19);
+  ms = await mState();
+  assert('remote: pause key (19) pauses playback', ms.paused === true, ms);
+  const volBefore = ms.vol === null ? 100 : parseInt(ms.vol, 10);
+  await mKey(448);
+  ms = await mState();
+  assert('remote: volume down (448) steps the stored volume by 5 and shows the bubble',
+    parseInt(ms.vol, 10) === Math.max(0, volBefore - 5) && ms.bubble, ms);
+  await mKey(447);
+  ms = await mState();
+  assert('remote: volume up (447) steps the stored volume back',
+    parseInt(ms.vol, 10) === Math.min(100, Math.max(0, volBefore - 5) + 5), ms);
+  const srcBefore = ms.src;
+  await mKey(427);
+  ms = await mState();
+  assert('remote: channel up (427) on a movie is a no-op (same stream, still in the player)',
+    ms.src === srcBefore &&
+    await tp.evaluate(() => document.getElementById('screen-player').classList.contains('active')), ms);
+  await mKey(179);   /* leave it playing for the banking step below */
   /* bank a REAL resume position for the pill below: the pill's
      designed threshold is pos >= 15s (app.js findContinueItem),
      so wait until playback itself passes it */
@@ -431,8 +489,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }, { timeout: 30000 }).catch(() => {});
   const banked = await tp.evaluate(() => Math.round(document.querySelector('video').currentTime));
   assert('remote audit: PLAYER — playback banked a >=17s position for the continue pill', banked >= 17, banked);
-  await rBack();
+  /* v1.3.27: STOP (413) leaves the player exactly like Back does */
+  await mKey(413);
   await tp.waitForSelector('#screen-detail.active', { timeout: 10000 });
+  const stopState = await tp.evaluate(() => ({
+    src: document.querySelector('video').getAttribute('src'),
+    player: document.getElementById('screen-player').classList.contains('active')
+  }));
+  assert('remote: stop key (413) exits the player and releases the stream',
+    !stopState.src && !stopState.player, stopState);
   await rBack();
   await tp.waitForSelector('#screen-browse.active', { timeout: 10000 });
   await rBack();
@@ -529,6 +594,22 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   assert('ch1 no-speed: the .m3u8 twin was NEVER requested',
     (srv.hits['/live/u/p/1.m3u8'] || 0) === 0, srv.hits['/live/u/p/1.m3u8']);
   assert('ch1 no-speed: still playing', !s.paused && s.readyState >= 2, s);
+  /* v1.3.27: CHANNEL keys zap through the open category's live
+     list — 427 steps 1 -> 3 (the News order), 428 steps back;
+     each zap is a fresh native start on the target's .ts URL */
+  const zapKey = async (code) => {
+    await page.evaluate((c) => {
+      const ev = new KeyboardEvent('keydown', { bubbles: true, cancelable: true });
+      Object.defineProperty(ev, 'keyCode', { value: c });
+      document.dispatchEvent(ev);
+    }, code);
+  };
+  await zapKey(427);
+  s = await waitPlaying('/live/u/p/3.ts');
+  assert('remote: channel up (427) zaps live 1 -> 3 and it plays', s.src.includes('/live/u/p/3.ts'), s.src);
+  await zapKey(428);
+  s = await waitPlaying('/live/u/p/1.ts');
+  assert('remote: channel down (428) zaps back 3 -> 1 and it plays', s.src.includes('/live/u/p/1.ts'), s.src);
   await back();
   await page.waitForSelector('.tile[data-id="2"]', { timeout: 10000 }).catch(() => {});
   /* browse reopens on News; switch to the Sports category for ch2 */

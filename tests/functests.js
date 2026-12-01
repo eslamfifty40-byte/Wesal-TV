@@ -79,6 +79,14 @@
    poster card, the shade re-shaped into the text zone's own
    backing; a wide image keeps the plain cover. The CSS pins
    and the class gate below were re-pointed accordingly.
+   1.3.27: the remote's STANDARD SERVICE keys all work in the
+   player — media transport (417/412, Chrome 228/227, 415, 19,
+   179), volume (447/448 step the stored volume with the value
+   bubble, 449 toggles the element's muted flag), channel zap
+   (427/428 through the open category's live list, wrapping,
+   stacking no Back levels) and stop (413 = exitPlayer). The
+   section below drives them all with raw keydowns, in and out
+   of the player, on VOD and on live.
    Boots the REAL app (index.html + portraits.js + logos.js + app.js
    inlined) against a fake Xtream server (stubbed XMLHttpRequest)
    and drives it the way the owner does: home tiles, sidebar rows,
@@ -1455,6 +1463,157 @@ function back() {
       JSON.stringify(calls));
     ['play', 'pause', 'load'].forEach(m => { proto[m] = orig[m]; });
     await toHome('home after mini');
+  }
+
+  /* ----- v1.3.27: the remote's STANDARD SERVICE keys — the
+     owner: «عايز الريموت يبقى شغال طبيعي على البرنامج ينفذ كل
+     الخدمات الطبيعي». Before 1.3.27 the global handler consumed
+     NONE of the dedicated keys, so the physical buttons were
+     dead: media transport (⏩ 417 / ⏪ 412, Chrome 228 / 227,
+     play 415, pause 19, play-pause 179), volume (447 / 448 /
+     449 mute), channel zap (427 / 428, live only) and stop
+     (413). Player-screen only; outside the player the volume
+     keys are not even consumed. ----- */
+  {
+    const vid = document.querySelector('video');
+    let mkT = 0;
+    Object.defineProperty(vid, 'currentTime', { configurable: true, get: () => mkT, set: v => { mkT = v; } });
+    Object.defineProperty(vid, 'duration', { configurable: true, get: () => 1200 });
+    const mediaKey = code => {
+      const ev = new window.KeyboardEvent('keydown', { bubbles: true, cancelable: true });
+      Object.defineProperty(ev, 'keyCode', { value: code });
+      document.dispatchEvent(ev);
+      return ev;
+    };
+    const volStored = () => window.localStorage.getItem('wesaltv_volume');
+    const volNow = () => { const s = parseInt(volStored(), 10); return isNaN(s) ? 100 : s; };
+    /* outside the player: ⏩ at home seeks nothing */
+    mkT = 300;
+    mediaKey(417);
+    assert('remote: ⏩ (417) at home does nothing (transport keys are player-only)', mkT === 300, 't=' + mkT);
+    /* --- a movie in the player --- */
+    document.querySelector('.home-tile[data-nav="movies"]').click();
+    await waitFor(() => tileById('601'), 6000, 'movies for remote keys');
+    tileById('601').click();
+    await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'remote detail');
+    playDetail();
+    await waitFor(() => $('screen-player').classList.contains('active'), 6000, 'remote player');
+    const skip = parseInt(($('pb-seek-fwd').textContent || '+30').replace(/[^0-9]/g, ''), 10) || 30;
+    mkT = 300;
+    const evFf = mediaKey(417);
+    assert('remote: ⏩ (417) seeks forward by the skip interval and is consumed',
+      mkT === 300 + skip && evFf.defaultPrevented, 't=' + mkT + ' skip=' + skip);
+    mediaKey(417);
+    assert('remote: a repeated ⏩ (held key repeats the keydown) seeks again', mkT === 300 + 2 * skip, 't=' + mkT);
+    mediaKey(412);
+    assert('remote: ⏪ (412) seeks back by the skip interval', mkT === 300 + skip, 't=' + mkT);
+    mediaKey(228);
+    assert('remote: Chrome ⏩ (228) seeks forward too', mkT === 300 + 2 * skip, 't=' + mkT);
+    mediaKey(227);
+    assert('remote: Chrome ⏪ (227) seeks back too', mkT === 300 + skip, 't=' + mkT);
+    /* play / pause / play-pause ride togglePlay() — spy deltas */
+    const proto = window.HTMLMediaElement.prototype;
+    const calls = { play: 0, pause: 0 };
+    const origPlay = proto.play, origPause = proto.pause;
+    proto.play = function () { calls.play++; return origPlay.apply(this, arguments); };
+    proto.pause = function () { calls.pause++; return origPause.apply(this, arguments); };
+    let pausedStub = true;
+    Object.defineProperty(vid, 'paused', { configurable: true, get: () => pausedStub });
+    let s0 = { play: calls.play, pause: calls.pause };
+    mediaKey(415);
+    assert('remote: play key (415) plays a paused video', calls.play === s0.play + 1 && calls.pause === s0.pause, JSON.stringify(calls));
+    pausedStub = false;
+    s0 = { play: calls.play, pause: calls.pause };
+    mediaKey(415);
+    assert('remote: play key while already playing does not re-play', calls.play === s0.play && calls.pause === s0.pause, JSON.stringify(calls));
+    mediaKey(19);
+    assert('remote: pause key (19) pauses a playing video', calls.pause === s0.pause + 1 && calls.play === s0.play, JSON.stringify(calls));
+    pausedStub = true;
+    s0 = { play: calls.play, pause: calls.pause };
+    mediaKey(19);
+    assert('remote: pause key while already paused does not re-pause', calls.pause === s0.pause && calls.play === s0.play, JSON.stringify(calls));
+    mediaKey(179);
+    assert('remote: play-pause key (179) toggles paused -> play', calls.play === s0.play + 1, JSON.stringify(calls));
+    pausedStub = false;
+    s0 = { play: calls.play, pause: calls.pause };
+    mediaKey(179);
+    assert('remote: play-pause key (179) toggles playing -> pause', calls.pause === s0.pause + 1, JSON.stringify(calls));
+    proto.play = origPlay; proto.pause = origPause;
+    delete vid.paused;
+    /* volume keys: the bar path (stored value + bubble move) */
+    const v0 = volNow();
+    mediaKey(448);
+    const vDown = Math.max(0, v0 - 5);
+    assert('remote: volume down (448) steps the stored volume by 5',
+      parseInt(volStored(), 10) === vDown, 'stored=' + volStored());
+    assert('remote: the value bubble shows the new volume',
+      $('pb-bubble').className.includes('show') && $('pb-bubble').textContent.includes(String(vDown)),
+      $('pb-bubble').textContent);
+    mediaKey(447);
+    assert('remote: volume up (447) steps it back', parseInt(volStored(), 10) === Math.min(100, vDown + 5), 'stored=' + volStored());
+    /* mute toggles the element flag */
+    assert('remote: video starts unmuted', vid.muted === false);
+    mediaKey(449);
+    assert('remote: mute key (449) mutes the video element', vid.muted === true);
+    mediaKey(449);
+    assert('remote: mute key again unmutes', vid.muted === false);
+    /* volume keys with the volume popup open ride adjustPopup */
+    $('pb-vol').click();
+    assert('remote: the volume popup opens from its bar button', $('pb-popup').className.includes('open'));
+    const v1 = volNow();
+    mediaKey(447);
+    const vUp = Math.min(100, v1 + 5);
+    assert('remote: volume up with the popup open moves the popup value too',
+      parseInt(volStored(), 10) === vUp && $('pb-pop-value').textContent === String(vUp),
+      'stored=' + volStored() + ' pop=' + $('pb-pop-value').textContent);
+    back();   /* closes the popup, stays in the player */
+    assert('remote: Back closed the popup, still in the player',
+      !$('pb-popup').className.includes('open') && $('screen-player').classList.contains('active'));
+    /* channel keys on a VOD context: ignored, nothing changes */
+    const titleBefore = $('player-title').textContent, srcBefore = vid.getAttribute('src');
+    mediaKey(427);
+    assert('remote: channel up (427) on a movie is a no-op',
+      $('player-title').textContent === titleBefore && vid.getAttribute('src') === srcBefore &&
+      $('screen-player').classList.contains('active'));
+    /* stop key: a clean exit, exactly like Back's exitPlayer */
+    mediaKey(413);
+    assert('remote: stop key (413) exits the player to the detail page',
+      $('screen-detail').classList.contains('active') && !$('screen-player').classList.contains('active'));
+    assert('remote: stop released the stream (src removed)', !vid.getAttribute('src'));
+    await toHome('home after remote VOD');
+    /* --- a live channel: seeks are inert, zap walks the list --- */
+    document.querySelector('.home-tile[data-nav="live"]').click();
+    await waitFor(() => tileById('503'), 6000, 'live for remote keys');
+    tileById('503').click();
+    await waitFor(() => $('screen-player').classList.contains('active'), 6000, 'remote live player');
+    mkT = 300;
+    mediaKey(417);
+    assert('remote: ⏩ on a LIVE channel does not seek (live is inert)',
+      mkT === 300 && (vid.getAttribute('src') || '').includes('/503.ts'), 't=' + mkT + ' src=' + vid.getAttribute('src'));
+    mediaKey(427);
+    assert('remote: channel up (427) zaps to the next channel in the open category',
+      (vid.getAttribute('src') || '').includes('/504.ts') && $('player-title').textContent === '[EG] Al Nahar',
+      'src=' + vid.getAttribute('src') + ' title=' + $('player-title').textContent);
+    mediaKey(427);
+    assert('remote: channel up again zaps onward', (vid.getAttribute('src') || '').includes('/505.ts'), 'src=' + vid.getAttribute('src'));
+    mediaKey(428);
+    assert('remote: channel down (428) zaps back', (vid.getAttribute('src') || '').includes('/504.ts'), 'src=' + vid.getAttribute('src'));
+    mediaKey(428); mediaKey(428);
+    assert('remote: channel down reaches the first channel', (vid.getAttribute('src') || '').includes('/501.ts'), 'src=' + vid.getAttribute('src'));
+    mediaKey(428);
+    assert('remote: channel down at the top WRAPS to the last channel', (vid.getAttribute('src') || '').includes('/510.ts'), 'src=' + vid.getAttribute('src'));
+    mediaKey(427);
+    assert('remote: channel up at the end WRAPS to the first channel', (vid.getAttribute('src') || '').includes('/501.ts'), 'src=' + vid.getAttribute('src'));
+    back();
+    assert('remote: ONE Back after zapping leaves the player (zap stacked no nav levels)',
+      $('screen-browse').classList.contains('active'), document.querySelector('.screen.active') && document.querySelector('.screen.active').id);
+    delete vid.currentTime; delete vid.duration;
+    await toHome('home after remote live');
+    /* volume keys outside the player: not consumed, no change */
+    const vBefore = volStored();
+    const evVol = mediaKey(447);
+    assert('remote: volume up OUTSIDE the player is not consumed and changes nothing',
+      volStored() === vBefore && !evVol.defaultPrevented, 'stored=' + volStored());
   }
 
   /* ----- (item 4) the speed control is GONE ----- */

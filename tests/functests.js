@@ -87,6 +87,10 @@
    stacking no Back levels) and stop (413 = exitPlayer). The
    section below drives them all with raw keydowns, in and out
    of the player, on VOD and on live.
+   1.3.29: Left/Right SEEK in the player (Up/Down walk the bar
+   row), and the bar wakes only on real interaction — a
+   pipeline-switch loadedmetadata and pointer jitter under
+   ~30px must not pop it (the bar-wake addendum section).
    Boots the REAL app (index.html + portraits.js + logos.js + app.js
    inlined) against a fake Xtream server (stubbed XMLHttpRequest)
    and drives it the way the owner does: home tiles, sidebar rows,
@@ -1617,6 +1621,209 @@ function back() {
     const evVol = mediaKey(447);
     assert('remote: volume up OUTSIDE the player is not consumed and changes nothing',
       volStored() === vBefore && !evVol.defaultPrevented, 'stored=' + volStored());
+  }
+
+  /* ----- v1.3.29: Left/Right SEEK in the player + Up/Down walk
+     the bar row + the bar never wakes by itself (addendum).
+     The owner's report on 1.3.28: «المفروض لما ادوس يمين وشمال
+     علشان أجري بالفيديو مش بيتحرك معايا — لازم ادوس يدوي
+     علشان أجري» (Left/Right only walked focus along the bar;
+     a seek needed focus standing exactly on the track) and
+     «كل شوية الرسالة اللي تحت دي بتظهر — المفروض تظهر لما
+     أحرك الماوس» (the bar popped up on its own: pipeline-switch
+     loadedmetadata woke it, and any pointer jitter woke it).
+     dir is RTL here (restored by the volume section): Left (37)
+     is FORWARD, Right (39) is BACK via fwdCode/backCode. ----- */
+  {
+    const vid = document.querySelector('video');
+    let axT = 0;
+    Object.defineProperty(vid, 'currentTime', { configurable: true, get: () => axT, set: v => { axT = v; } });
+    Object.defineProperty(vid, 'duration', { configurable: true, get: () => 1200 });
+    const aKey = code => {
+      const ev = new window.KeyboardEvent('keydown', { bubbles: true, cancelable: true });
+      Object.defineProperty(ev, 'keyCode', { value: code });
+      document.dispatchEvent(ev);
+      return ev;
+    };
+    const focusId = () => (document.querySelector('.focused') || {}).id || '';
+    const barOpen = () => $('player-bar').className.includes('open');
+    /* --- a movie in the player; focus lands on the toggle --- */
+    document.querySelector('.home-tile[data-nav="movies"]').click();
+    await waitFor(() => tileById('601'), 6000, 'movies for 1.3.29 arrows');
+    tileById('601').click();
+    await waitFor(() => $('screen-detail').classList.contains('active'), 6000, '1.3.29 detail');
+    playDetail();
+    await waitFor(() => $('screen-player').classList.contains('active'), 6000, '1.3.29 player');
+    assert('arrows: the player lands focus on the play/pause toggle', focusId() === 'pb-toggle', focusId());
+    const skip = parseInt(($('pb-seek-fwd').textContent || '+30').replace(/[^0-9]/g, ''), 10) || 30;
+    /* (a) Left/Right seek from the toggle — focus does NOT walk */
+    axT = 300;
+    aKey(37);
+    assert('arrows: Left (forward in RTL) standing on the toggle seeks +skip', axT === 300 + skip, 't=' + axT);
+    assert('arrows: the seek did NOT move focus off the toggle', focusId() === 'pb-toggle', focusId());
+    aKey(39);
+    assert('arrows: Right (back in RTL) standing on the toggle seeks -skip', axT === 300, 't=' + axT);
+    /* (b) hidden bar: ONE press wakes AND seeks (the bar is
+       hidden through its real 4s auto-hide — the app is
+       IIFE-wrapped, its internals are not harness-reachable) */
+    const hideBarWait = async label => { await waitFor(() => !barOpen(), 9000, label); };
+    await hideBarWait('bar auto-hide before the wake+seek press');
+    assert('arrows: the bar auto-hid before the wake+seek press', !barOpen());
+    aKey(37);
+    assert('arrows: hidden-bar Left wakes the bar AND seeks in one press',
+      barOpen() && axT === 300 + skip, 'open=' + barOpen() + ' t=' + axT);
+    /* (c) Up/Down walk the bar row in DOM order, wrapping */
+    const walk = [];
+    for (let i = 0; i < 6; i++) { aKey(40); walk.push(focusId()); }
+    assert('arrows: Down walks the whole bar row in DOM order',
+      JSON.stringify(walk) === JSON.stringify(['pb-seek-back', 'pb-track', 'pb-seek-fwd', 'pb-vol', 'pb-bright', 'pb-shrink']),
+      JSON.stringify(walk));
+    aKey(40);
+    assert('arrows: Down at the row end WRAPS to the toggle', focusId() === 'pb-toggle', focusId());
+    aKey(38);
+    assert('arrows: Up at the row start WRAPS to the last control', focusId() === 'pb-shrink', focusId());
+    aKey(38);
+    assert('arrows: Up walks one control back', focusId() === 'pb-bright', focusId());
+    /* (e) standing on brightness, Left/Right still ADJUST (v1.3.6) */
+    const b0 = parseInt(window.localStorage.getItem('wesaltv_brightness') || '100', 10);
+    aKey(37);
+    const b1 = parseInt(window.localStorage.getItem('wesaltv_brightness') || '100', 10);
+    assert('arrows: Left on the brightness button still adjusts the value and does NOT seek',
+      b1 === Math.min(160, b0 + 5) && axT === 300 + skip, 'b=' + b0 + '->' + b1 + ' t=' + axT);
+    aKey(39);
+    assert('arrows: Right on the brightness button does NOT seek either', axT === 300 + skip, 't=' + axT);
+    /* --- addendum: pointer jitter must not wake the bar --- */
+    const mv = (type, x, y) => {
+      vid.dispatchEvent(new window.MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y }));
+    };
+    mv('mousemove', 1000, 600);            /* bar open: the wake anchor syncs here */
+    await hideBarWait('bar auto-hide before the jitter probes');
+    assert('bar wake: the bar auto-hid before the jitter probes', !barOpen());
+    mv('mousemove', 1005, 603);            /* ~6px */
+    assert('bar wake: a ~6px pointer jitter does NOT wake the bar', !barOpen());
+    mv('mouseover', 1006, 604);            /* the synthetic slide-out twin */
+    assert('bar wake: a near-parked mouseover does NOT wake the bar', !barOpen());
+    mv('mousemove', 1020, 612);            /* ~23px from the anchor: still under */
+    assert('bar wake: a ~23px drift does NOT wake the bar yet', !barOpen());
+    mv('mousemove', 1045, 620);            /* ~49px from the anchor */
+    assert('bar wake: a real pointer move past ~30px wakes the bar', barOpen());
+    await hideBarWait('bar auto-hide before the keydown probe');
+    aKey(40);
+    assert('bar wake: a keydown still wakes the hidden bar (v1.3.4 lesson)', barOpen());
+    await toHome('home after 1.3.29 arrows');
+    /* --- (d) LIVE: Left/Right do not seek; the row walk skips
+       the context-hidden .pb-vod controls --- */
+    document.querySelector('.home-tile[data-nav="live"]').click();
+    await waitFor(() => tileById('503'), 6000, 'live for 1.3.29');
+    tileById('503').click();
+    await waitFor(() => $('screen-player').classList.contains('active'), 6000, '1.3.29 live player');
+    axT = 300;
+    aKey(37); aKey(39);
+    assert('arrows: Left/Right on a LIVE channel do not seek', axT === 300, 't=' + axT);
+    const liveWalk = [];
+    for (let i = 0; i < 3; i++) { aKey(40); liveWalk.push(focusId()); }
+    assert('arrows: the live bar-row walk SKIPS the hidden seek/track controls',
+      JSON.stringify(liveWalk) === JSON.stringify(['pb-vol', 'pb-bright', 'pb-shrink']),
+      JSON.stringify(liveWalk));
+    aKey(40);
+    assert('arrows: the live walk WRAPS to the toggle', focusId() === 'pb-toggle', focusId());
+    await toHome('home after 1.3.29 live');
+    /* --- addendum: the resume-note wake gate. FLOW A (a fresh
+       open — the note's metadata is the open's FIRST pipeline):
+       the note text lands AND the bar may wake, as today. --- */
+    const rs = rawStore('wesaltv_resume_v1');
+    rs[ACCOUNT_KEY] = rs[ACCOUNT_KEY] || {};
+    rs[ACCOUNT_KEY]['movies|601'] = { pos: 600, dur: 1200, ts: Date.now() };
+    setStore('wesaltv_resume_v1', rs);
+    document.querySelector('.home-tile[data-nav="movies"]').click();
+    await waitFor(() => tileById('601'), 6000, 'movies for note wake');
+    tileById('601').click();
+    await waitFor(() => $('screen-detail').classList.contains('active'), 6000, 'note detail');
+    playDetail();
+    await waitFor(() => $('screen-player').classList.contains('active'), 6000, 'note player');
+    await hideBarWait('bar auto-hide before the first-pipeline metadata');
+    axT = 0;
+    vid.dispatchEvent(new window.Event('loadedmetadata'));
+    assert('bar wake: the first-pipeline metadata applies the resume seek', axT === 600, 't=' + axT);
+    assert('bar wake: the first-pipeline metadata sets the resume note text',
+      $('pb-note').textContent.includes('10:00'), $('pb-note').textContent);
+    assert('bar wake: the FIRST-pipeline metadata may wake the bar (the open is an interaction)',
+      barOpen());
+    await toHome('home after first-pipeline note');
+    const rsA = rawStore('wesaltv_resume_v1');
+    if (rsA[ACCOUNT_KEY]) { delete rsA[ACCOUNT_KEY]['movies|601']; setStore('wesaltv_resume_v1', rsA); }
+    /* --- FLOW B (a mid-watch pipeline switch re-fires
+       loadedmetadata with the note still unconsumed): the seek
+       and the note text still land, but the bar must NOT wake.
+       Driven end-to-end with a fake Hls: a crafted episode
+       continue entry (episode snapshots carry url+type) opens
+       in hls mode; a fatal hls network error then runs the
+       REAL switchToNative -> startPlayback re-entry, exactly
+       like a watchdog / pipeline restart on the TV. --- */
+    let hlsErrHandler = null;
+    let hlsMade = 0;
+    function FakeHls() { hlsMade++; }
+    FakeHls.isSupported = () => true;
+    FakeHls.Events = { ERROR: 'hlsError' };
+    FakeHls.ErrorTypes = { NETWORK_ERROR: 'networkError', MEDIA_ERROR: 'mediaError' };
+    FakeHls.prototype.loadSource = function () {};
+    FakeHls.prototype.attachMedia = function () {};
+    FakeHls.prototype.on = function (ev, fn) { if (ev === 'hlsError') hlsErrHandler = fn; };
+    FakeHls.prototype.destroy = function () {};
+    window.Hls = FakeHls;
+    const hs = rawStore('wesaltv_history_v1');
+    hs[ACCOUNT_KEY] = hs[ACCOUNT_KEY] || [];
+    hs[ACCOUNT_KEY] = hs[ACCOUNT_KEY].filter(e => !(e && e.kind === 'episode' && String(e.id) === '777001'));
+    hs[ACCOUNT_KEY].unshift({ kind: 'episode', id: '777001', name: 'Crafted Switch Ep', logo: '', cat: null,
+                              url: 'http://fixture.invalid/series/u/p/777001.ts', type: 'hls' });
+    setStore('wesaltv_history_v1', hs);
+    const rsB = rawStore('wesaltv_resume_v1');
+    rsB[ACCOUNT_KEY] = rsB[ACCOUNT_KEY] || {};
+    rsB[ACCOUNT_KEY]['episode|777001'] = { pos: 600, dur: 1200, ts: Date.now() };
+    setStore('wesaltv_resume_v1', rsB);
+    /* the pill refreshes when home renders — round-trip out
+       and back so it picks up the seeded stores */
+    document.querySelector('.home-tile[data-nav="movies"]').click();
+    await waitFor(() => $('screen-browse').classList.contains('active'), 6000, 'round trip out');
+    back();
+    await waitFor(() => $('screen-home').classList.contains('active'), 6000, 'round trip home');
+    await waitFor(() => $('home-continue').style.display !== 'none' &&
+      ($('home-continue-label').textContent || '').includes('Crafted'),
+      6000, 'crafted continue pill');
+    assert('bar wake: the crafted continue entry shows on the home pill',
+      ($('home-continue-label').textContent || '').includes('Crafted'),
+      $('home-continue-label').textContent);
+    $('home-continue').click();
+    await waitFor(() => $('screen-player').classList.contains('active'), 6000, 'switch player');
+    assert('bar wake: the fake-Hls open registered its error handler', typeof hlsErrHandler === 'function');
+    await hideBarWait('bar auto-hide before the pipeline switch');
+    axT = 0;
+    /* a fatal hls error during the start phase is a failed
+       attempt: failStartAttempt schedules the recovery retry,
+       which re-enters startPlayback on the SAME open after the
+       backoff — the mid-watch restart this addendum is about */
+    hlsErrHandler(null, { fatal: true, type: 'networkError' });
+    assert('bar wake: the fatal hls error itself does not wake the bar', !barOpen());
+    await waitFor(() => hlsMade >= 2, 6000, 'the recovery retry re-entry');
+    assert('bar wake: the recovery retry re-entered playback (a second pipeline started)',
+      hlsMade >= 2, 'hlsMade=' + hlsMade);
+    assert('bar wake: the recovery re-entry does not wake the bar either', !barOpen());
+    vid.dispatchEvent(new window.Event('loadedmetadata'));
+    assert('bar wake: the switch metadata still applies the resume seek', axT === 600, 't=' + axT);
+    assert('bar wake: the switch metadata still sets the resume note text',
+      $('pb-note').textContent.includes('10:00'), $('pb-note').textContent);
+    assert('bar wake: a pipeline-switch loadedmetadata does NOT wake the bar', !barOpen());
+    vid.dispatchEvent(new window.Event('playing'));   /* close the start phase cleanly */
+    delete window.Hls;
+    await toHome('home after switch note');
+    const rsC = rawStore('wesaltv_resume_v1');
+    if (rsC[ACCOUNT_KEY]) { delete rsC[ACCOUNT_KEY]['episode|777001']; setStore('wesaltv_resume_v1', rsC); }
+    const hs2 = rawStore('wesaltv_history_v1');
+    if (hs2[ACCOUNT_KEY]) {
+      hs2[ACCOUNT_KEY] = hs2[ACCOUNT_KEY].filter(e => !(e && e.kind === 'episode' && String(e.id) === '777001'));
+      setStore('wesaltv_history_v1', hs2);
+    }
+    delete vid.currentTime; delete vid.duration;
   }
 
   /* ----- (item 4) the speed control is GONE ----- */

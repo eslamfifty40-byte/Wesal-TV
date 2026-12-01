@@ -401,27 +401,58 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const v = document.querySelector('video');
     return v && !v.paused && v.readyState >= 2;
   }, { timeout: 15000 }).catch(() => {});
-  await sleep(1200);   /* let the bar auto-hide so the wake press is real */
-  await tp.keyboard.press('ArrowRight');   /* designed: first arrow only WAKES the bar */
+  /* v1.3.29: wait for the REAL 4s auto-hide, so the wake press
+     below starts from a hidden bar */
+  await tp.waitForFunction(() => !document.getElementById('player-bar').className.includes('open'),
+    { timeout: 9000 }).catch(() => {});
+  const tBeforeSeek = await tp.evaluate(() => document.querySelector('video').currentTime);
+  await tp.keyboard.press('ArrowRight');   /* v1.3.29: a hidden-bar arrow WAKES and SEEKS in one press (RTL: Right = back) */
   await sleep(300);
   const barWoke = await tp.evaluate(() => ({
     open: document.getElementById('player-bar').className.includes('open'),
-    fid: (document.querySelector('#screen-player .focused') || {}).id || ''
+    fid: (document.querySelector('#screen-player .focused') || {}).id || '',
+    t: document.querySelector('video').currentTime
   }));
   assert('remote audit: PLAYER — an arrow wakes the bar and focus sits on a bar button',
     barWoke.open && barWoke.fid.startsWith('pb-'), barWoke);
+  assert('remote audit: PLAYER — the hidden-bar arrow ALSO seeked back (v1.3.29: wake+seek in one press)',
+    barWoke.t < tBeforeSeek || barWoke.t === 0, { before: tBeforeSeek, after: barWoke.t });
   rVisited.clear();
-  /* Left/Right standing on pb-vol / pb-bright adjust the value and
-     on pb-track they scrub (v1.3.6) — a stay there is design, so
-     those two stops get stayOk on horizontal presses only */
-  for (const k of ['ArrowLeft', 'ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'ArrowRight']) {
-    const cur = await rFocus();
-    const designStop = cur && (cur.id === 'pb-vol' || cur.id === 'pb-bright' || cur.id === 'pb-track') &&
-      (k === 'ArrowLeft' || k === 'ArrowRight');
-    await rStep(k, designStop ? { stayOk: true } : undefined);
+  /* v1.3.29: Left/Right SEEK on a VOD (focus stays — a stay is
+     design on EVERY bar stop now); Up/Down walk the bar row.
+     The walk rides Down through the whole row, wraps back with
+     Up, and ends with two seek presses standing on the shrink
+     button — every step is stayOk (the row walk is list-based,
+     not screen geometry). */
+  for (const k of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown',
+                   'ArrowUp', 'ArrowDown', 'ArrowRight', 'ArrowRight']) {
+    await rStep(k, { stayOk: true });
   }
   auditScreen('PLAYER BAR');
   assert('remote audit: PLAYER — the walk stayed on bar buttons', visitedHas('pb-'), [...rVisited]);
+  assert('remote audit: PLAYER — Up/Down reach the whole bar row (seek buttons, track, volume, brightness, shrink)',
+    visitedHas('pb-seek') && visitedHas('pb-track') && visitedHas('pb-vol') &&
+    visitedHas('pb-bright') && visitedHas('pb-shrink'), [...rVisited]);
+  /* --- v1.3.29 (addendum): the bar must NOT appear by itself —
+     pointer wake needs a real ~30px move from the last wake
+     position; jitter must not wake it. Driven with dispatched
+     mouse events at exact coordinates (deterministic). --- */
+  const ptrMove = async (type, x, y) => {
+    await tp.evaluate((a) => {
+      document.dispatchEvent(new MouseEvent(a.t, { bubbles: true, cancelable: true, clientX: a.x, clientY: a.y }));
+    }, { t: type, x, y });
+    await sleep(150);
+  };
+  const barIsOpen = () => tp.evaluate(() => document.getElementById('player-bar').className.includes('open'));
+  await ptrMove('mousemove', 800, 500);        /* bar open: the wake anchor syncs here */
+  await tp.waitForFunction(() => !document.getElementById('player-bar').className.includes('open'), { timeout: 9000 });
+  assert('bar wake: the bar auto-hides after ~4s idle', !(await barIsOpen()));
+  await ptrMove('mousemove', 805, 503);        /* ~6px jitter */
+  assert('bar wake: a sub-threshold pointer jitter does NOT wake the bar', !(await barIsOpen()));
+  await ptrMove('mouseover', 808, 504);        /* the synthetic slide-out twin */
+  assert('bar wake: a near-identical mouseover does NOT wake the bar', !(await barIsOpen()));
+  await ptrMove('mousemove', 860, 530);        /* ~67px from the anchor */
+  assert('bar wake: a real pointer move past ~30px wakes the bar', await barIsOpen());
   /* --- v1.3.27: the remote's SERVICE keys in the real player —
      transport (179/415/19 drive play/pause; ⏩ 417 / ⏪ 412 seek
      by the 30s skip — the fixture clip is exactly 30s, so the

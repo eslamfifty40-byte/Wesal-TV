@@ -1,0 +1,24 @@
+name: builds
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - WESAL-TV.apk
+      - WESAL-TV.ipk
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wesal TV — Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wesal-TV-Android
+          path: WESAL-TV.apk
+      - name: Wesal TV — LG TV IPK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wesal-TV-LG-TV
+          path: WESAL-TV.ipk

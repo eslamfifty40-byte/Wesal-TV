@@ -1665,8 +1665,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   });
   assert('backdrop v1.3.25: NO fill element exists in the DOM — one backdrop picture only',
     !bdP.fillInDom, JSON.stringify(bdP));
-  assert('backdrop v1.3.25: a PORTRAIT poster renders WHOLE — CONTAIN fit at FULL opacity (no crop, no dimming)',
-    bdP.fit === 'contain' && bdP.op === '1' && bdP.nh > bdP.nw, JSON.stringify(bdP));
+  assert('backdrop v1.3.26: a PORTRAIT poster renders WHOLE — CONTAIN fit, TRANSPARENT under the text (opacity 0.4, no crop)',
+    bdP.fit === 'contain' && bdP.op === '0.4' && bdP.nh > bdP.nw, JSON.stringify(bdP));
   assert('backdrop v1.3.25: the whole picture is DRAWN (contain math: drawn size fits the box and fills its height)',
     Math.abs(bdP.dh - bdP.bh) <= 1 && bdP.dw <= bdP.bw + 1 && bdP.dw < bdP.bw,
     JSON.stringify(bdP));
@@ -2101,8 +2101,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
              sw: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
              iw: window.innerWidth };
   });
-  assert('portrait detail v1.3.25: a portrait poster gets the SAME placement (contain, full opacity, anchored to the empty side, no fill, no overflow)',
-    pBd.fit === 'contain' && pBd.op === '1' &&
+  assert('portrait detail v1.3.26: a portrait poster gets the SAME placement (contain, transparent 0.4, anchored to the empty side, no fill, no overflow)',
+    pBd.fit === 'contain' && pBd.op === '0.4' &&
     pBd.pos === (pBd.dir === 'ltr' ? '100% 50%' : '0% 50%') &&
     !pBd.fillInDom && pBd.sw <= pBd.iw, pBd);
   await rp.tap('.detail-toprow .back-btn');

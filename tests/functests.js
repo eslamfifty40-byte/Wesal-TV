@@ -1150,10 +1150,10 @@ function back() {
 
     /* --- (b) detail backdrop: v1.3.25 single layer, portrait placed WHOLE in the empty area --- */
     const cssTxt = fs.readFileSync(path.join(__dirname, '..', 'app', 'style.css'), 'utf8');
-    assert('backdrop v1.3.25: CSS pins — the base layer stays cover (the wide case); the portrait class places the WHOLE picture (contain + opacity 1); no fill, no blur',
+    assert('backdrop v1.3.26: CSS pins — the base layer stays cover (the wide case); the portrait class places the WHOLE picture (contain) TRANSPARENT under the text (opacity 0.4); no fill, no blur',
       /\.detail-backdrop\s*\{[^}]*object-fit:\s*cover/.test(cssTxt) &&
       /\.detail-backdrop\.is-portrait\s*\{[^}]*object-fit:\s*contain/.test(cssTxt) &&
-      /\.detail-backdrop\.is-portrait\s*\{[^}]*opacity:\s*1/.test(cssTxt) &&
+      /\.detail-backdrop\.is-portrait\s*\{[^}]*opacity:\s*0\.4/.test(cssTxt) &&
       !/detail-backdrop-fill/.test(cssTxt));
     assert('backdrop v1.3.25: CSS pins — the portrait anchor is dir-keyed to the EMPTY side (rtl -> physical left 0%, ltr -> physical right 100%)',
       /html\[dir="rtl"\]\s+\.detail-backdrop\.is-portrait\s*\{[^}]*object-position:\s*0%\s+50%/.test(cssTxt) &&

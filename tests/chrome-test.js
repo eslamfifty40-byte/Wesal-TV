@@ -2295,7 +2295,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ap.on('pageerror', e => console.log('  [accounts pageerror] ' + e.message));
   await ap.addInitScript(() => {
     try { localStorage.setItem('wesal_accounts', JSON.stringify([
-      { name: 'Wesal TV', server: 'https://tv.wesaltv.workers.dev', user: '246810', pass: 'x' },
+      { name: 'Wesal TV', server: 'https://wesal-tv.pages.dev', user: '246810', pass: 'x' },
       { name: 'show plus', server: 'http://pic.ibb-pic.uk', user: 'u2', pass: 'y' }
     ])); } catch (e) {}
   });
@@ -2559,7 +2559,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   gap.on('pageerror', e => console.log('  [guard-acc pageerror] ' + e.message));
   await gap.addInitScript(() => {
     try { localStorage.setItem('wesal_accounts', JSON.stringify([
-      { name: 'Wesal TV', server: 'https://tv.wesaltv.workers.dev', user: '246810', pass: 'x' },
+      { name: 'Wesal TV', server: 'https://wesal-tv.pages.dev', user: '246810', pass: 'x' },
       { name: 'show plus', server: 'http://pic.ibb-pic.uk', user: 'u2', pass: 'y' }
     ])); } catch (e) {}
   });

@@ -612,7 +612,7 @@ function back() {
   enterOn($('add-server'));
   assert('Enter after the guard window advances normally', document.activeElement === $('add-user'));
   /* with the name locked (our gateway), server -> username directly */
-  $('add-server').value = 'https://tv.wesaltv.workers.dev';
+  $('add-server').value = 'https://wesal-tv.pages.dev';
   $('add-server').dispatchEvent(new window.Event('input', { bubbles: true }));
   assert('the gateway server re-locks the name',
     $('add-name').readOnly === true && !$('add-name').classList.contains('focusable'));
@@ -2125,7 +2125,7 @@ function back() {
   assert('v1.3.17: form complete — name/server/user/password/save all present',
     ['add-name', 'add-server', 'add-user', 'add-pass', 'add-save-btn'].every(id => !!$2(id)));
   assert('v1.3.17: server field present, prefilled with the gateway default',
-    $2('add-server').value === 'https://tv.wesaltv.workers.dev', $2('add-server').value);
+    $2('add-server').value === 'https://wesal-tv.pages.dev', $2('add-server').value);
   $2('add-server').value = 'http://example.com:8080';
   $2('add-server').dispatchEvent(new w2.Event('input', { bubbles: true }));
   assert('v1.3.17: server field accepts a typed value; the name unlocks for a foreign server',

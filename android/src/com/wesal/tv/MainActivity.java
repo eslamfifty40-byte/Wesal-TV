@@ -16,6 +16,12 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
 
 /**
  * Wesal TV for Android — a thin native shell around the bundled web app
@@ -85,15 +91,56 @@ public class MainActivity extends Activity {
             });
         }
 
-        /** v1.3.32: in-app updater — open the new APK download in
-            the system browser/downloader. */
+        /** v1.3.33: in-app updater — download the new APK INSIDE
+            the app with progress, then install from inside. */
         @JavascriptInterface
-        public void openUrl(final String url) {
+        public void downloadUpdate(final String url) {
             if (url == null || !url.startsWith("https://")) return;
+            new Thread(new Runnable() {
+                @Override public void run() {
+                    try {
+                        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                        c.setInstanceFollowRedirects(true);
+                        c.setConnectTimeout(15000); c.setReadTimeout(30000);
+                        int total = c.getContentLength();
+                        InputStream in = c.getInputStream();
+                        File out = new File(getCacheDir(), "wesal-update.apk");
+                        FileOutputStream fos = new FileOutputStream(out);
+                        byte[] buf = new byte[65536]; int n; long done = 0; int last = -1;
+                        while ((n = in.read(buf)) > 0) {
+                            fos.write(buf, 0, n); done += n;
+                            if (total > 0) {
+                                final int pct = (int) (done * 100 / total);
+                                if (pct != last) { last = pct;
+                                    runOnUiThread(new Runnable() { @Override public void run() {
+                                        webView.evaluateJavascript("window.__wesalUpdateProgress(" + pct + ")", null);
+                                    }});
+                                }
+                            }
+                        }
+                        fos.close(); in.close();
+                        runOnUiThread(new Runnable() { @Override public void run() {
+                            webView.evaluateJavascript("window.__wesalUpdateProgress(100)", null);
+                        }});
+                    } catch (Exception e) {
+                        runOnUiThread(new Runnable() { @Override public void run() {
+                            webView.evaluateJavascript("window.__wesalUpdateError()", null);
+                        }});
+                    }
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void installUpdate() {
             runOnUiThread(new Runnable() {
                 @Override public void run() {
                     try {
-                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                        Uri uri = Uri.parse("content://com.wesal.tv.updateprovider/wesal-update.apk");
+                        Intent i = new Intent(Intent.ACTION_VIEW);
+                        i.setDataAndType(uri, "application/vnd.android.package-archive");
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(i);
                     } catch (Exception ignored) {}
                 }
             });

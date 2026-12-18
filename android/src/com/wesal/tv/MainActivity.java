@@ -84,6 +84,20 @@ public class MainActivity extends Activity {
                 }
             });
         }
+
+        /** v1.3.32: in-app updater — open the new APK download in
+            the system browser/downloader. */
+        @JavascriptInterface
+        public void openUrl(final String url) {
+            if (url == null || !url.startsWith("https://")) return;
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                    } catch (Exception ignored) {}
+                }
+            });
+        }
     }
 
     @Override
